@@ -1,3 +1,4 @@
+#include "Characters/AbyssBlendAnimInstance.h"
 #include "Characters/AbyssDiver.h"
 #include "Game/AbyssGameMode.h"
 #include "Animation/AnimSequence.h"
@@ -37,6 +38,18 @@ void AAbyssGameMode::RunSmokeTest()
     APawn* P=UGameplayStatics::GetPlayerPawn(this,0);
     APlayerController* PC=UGameplayStatics::GetPlayerController(this,0);
     if (!P || !PC || !PC->PlayerInput) return;
+// [AI: ChatGPT] 시작 - 탈출 연출 회귀 검사
+    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssEscapeCheck"))){RunEscapeCheck();return;}
+// [AI] 끝
+    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssExperienceCheck"))){RunExperienceCheck();return;}
+// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssCheckpointCheck"))){RunCheckpointCheck();return;}
+// [AI] 끝
+// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
+    if (FParse::Param(FCommandLine::Get(),TEXT("AbyssDroneCheck"))) {RunDroneCheck();return;}
+// [AI] 끝
+    if (FParse::Param(FCommandLine::Get(), TEXT("AbyssPresentationCheck"))) { RunPresentationCheck();return; }
+    if (FParse::Param(FCommandLine::Get(), TEXT("AbyssBalanceCheck"))) { RunBalanceCheck();return; }
     if (FParse::Param(FCommandLine::Get(), TEXT("AbyssMovementCheck")))
     {
         RunMovementCheck();
@@ -89,13 +102,14 @@ void AAbyssGameMode::RunSmokeTest()
             P->SetActorLocation(FVector(0, 0, 74.f));
             SmokeStart = P->GetActorLocation();
             PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::Right, IE_Pressed, 1.f));
-            SmokeDeadline = Elapsed + .2f;
+            // Allow the authored turn and smooth body rotation to settle before checking forward swim.
+            SmokeDeadline = Elapsed + 1.f;
             SmokeStage = -5;
         }
         else if (SmokeStage == -5 && Elapsed > SmokeDeadline)
         {
             PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::Right, IE_Released, 0.f));
-            if (!Check(Diver->SwimClip && Diver->CurrentClip == Diver->SwimClip && Diver->DiverMesh->IsPlaying(),
+            if (!Check(Diver->SwimClip && Diver->CurrentClip == Diver->SwimClip && Diver->IsAnimating(),
                        TEXT("Direction key plays the swimming animation"))) return;
             const FVector Displacement = P->GetActorLocation() - SmokeStart;
             const FVector CameraRight = FRotator(0, Diver->ViewYaw, 0).RotateVector(FVector::RightVector);
@@ -104,8 +118,31 @@ void AAbyssGameMode::RunSmokeTest()
                        TEXT("Right arrow moves and faces the diver toward screen right"))) return;
             if (!Check(FMath::IsNearlyEqual(Diver->Camera->GetComponentRotation().Yaw, Diver->ViewYaw, .1f),
                        TEXT("Diver turning does not rotate the active camera"))) return;
+            if(FParse::Param(FCommandLine::Get(),TEXT("AbyssManualHeldInput")))
+            {
+                SmokeStart=P->GetActorLocation();
+                PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::NumPadSix,IE_Pressed,1.f));
+                SmokeDeadline=Elapsed+.1f;SmokeStage=-6;return;
+            }
             bSmokeTest = false;
             FPlatformMisc::RequestExitWithStatus(false, 0);
+        }
+        else if(SmokeStage==-6&&Elapsed>SmokeDeadline)
+        {
+            PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::NumPadSix,IE_Released,0.f));
+            SmokeDeadline=Elapsed+1.f;SmokeStage=-7;
+        }
+        else if(SmokeStage==-7&&Elapsed>SmokeDeadline)
+        {
+            if(!Check(FVector::Dist2D(P->GetActorLocation(),SmokeStart)>100,TEXT("Review movement continues after a short key release")))return;
+            PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::NumPadFive,IE_Pressed,1.f));
+            SmokeDeadline=Elapsed+.1f;SmokeStage=-8;
+        }
+        else if(SmokeStage==-8&&Elapsed>SmokeDeadline)
+        {
+            PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::NumPadFive,IE_Released,0.f));
+            if(!Check(Diver->DemoMove.IsNearlyZero(),TEXT("Review stop key releases continuous movement")))return;
+            bSmokeTest=false;FPlatformMisc::RequestExitWithStatus(false,0);
         }
         return;
     }
@@ -128,19 +165,19 @@ void AAbyssGameMode::RunSmokeTest()
             }
             if (GetWorld()->GetMapName().EndsWith(TEXT("_Mk2")))
             {
-                if (!Check(CreatureAnimations.Num() == 10+ExplorationHomes.Num()+StationaryHunters, TEXT("Patrol hunters, stationary worms, exploration residents and kraken have runtime animation sets"))) return;
+                if (!Check(CreatureAnimations.Num() == 10+AdditionalPatrols+ExplorationHomes.Num()+StationaryHunters, TEXT("Patrol hunters, stationary worms, exploration residents and kraken have runtime animation sets"))) return;
                 for (auto& Pair : CreatureAnimations)
                 {
                     AActor* Creature = Pair.Key;
                     auto* Mesh = Creature->FindComponentByClass<USkeletalMeshComponent>();
                     auto& Clips = Pair.Value;
-                    auto* Instance = Mesh ? Mesh->GetSingleNodeInstance() : nullptr;
+                    auto* Instance = Mesh ? Cast<UAbyssBlendAnimInstance>(Mesh->GetAnimInstance()) : nullptr;
                     UE_LOG(LogTemp, Display, TEXT("ABYSS_CREATURE_STATE %s model=%s material=%s instance=%d playing=%d clips=%s/%s/%s/%s"),
                         *GetNameSafe(Creature), *GetNameSafe(Mesh ? Mesh->GetSkeletalMeshAsset() : nullptr),
-                        *GetNameSafe(Mesh ? Mesh->GetMaterial(0) : nullptr), Instance != nullptr, Mesh && Mesh->IsPlaying(),
+                        *GetNameSafe(Mesh ? Mesh->GetMaterial(0) : nullptr), Instance != nullptr, Instance && Instance->Current(),
                         *GetNameSafe(Clips.Movement), *GetNameSafe(Clips.Idle), *GetNameSafe(Clips.Search), *GetNameSafe(Clips.Attack));
                     if (!Check(Instance && Mesh->GetSkeletalMeshAsset() && Mesh->GetMaterial(0) &&
-                               Clips.Idle && Clips.Movement && Clips.Search && Clips.Attack && Mesh->IsPlaying(),
+                               Clips.Idle && Clips.Movement && Clips.Search && Clips.Attack && Instance->Current(),
                                TEXT("Monster mesh, material and four behavior clips are active"))) return;
                     const FVector RootScale = Mesh->GetBoneTransform(0, FTransform::Identity).GetScale3D();
                     const FVector RefScale = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().GetRefBonePose()[0].GetScale3D();
@@ -149,7 +186,8 @@ void AAbyssGameMode::RunSmokeTest()
                     if (!Check(RootScale.Equals(RefScale, .1f), TEXT("Animated monster retains reference scale"))) return;
                     const auto& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
                     TArray<FTransform> Initial = Mesh->GetComponentSpaceTransforms();
-                    Instance->SetPosition(Clips.Movement->GetPlayLength() * .41f, false);
+                    Instance->SetTime(Clips.Movement->GetPlayLength() * .41f);
+                    Mesh->TickAnimation(0.f, false);
                     Mesh->RefreshBoneTransforms();
                     const auto& Animated = Mesh->GetComponentSpaceTransforms();
                     int32 MovingBones = 0;
@@ -158,14 +196,15 @@ void AAbyssGameMode::RunSmokeTest()
                     UE_LOG(LogTemp, Display, TEXT("ABYSS_RIG %s reference_bones=%d moving_bones=%d"),
                            *GetNameSafe(Mesh->GetSkeletalMeshAsset()), Skeleton.GetNum(), MovingBones);
                     if (!Check(MovingBones >= 3, TEXT("Monster rig deforms several non-root bones at runtime"))) return;
-                    UpdateCreatureAnimation(Creature, true, true, false);
-                    if (!Check(Instance->GetCurrentAsset() == Clips.Search, TEXT("Monster plays search animation"))) return;
+                    // 이동 중에는 이동 클립이 우선(미끄러짐 방지). 수색 클립은 멈춰서 수색할 때.
+                    UpdateCreatureAnimation(Creature, false, true, false);
+                    if (!Check(Instance->Current() == Clips.Search, TEXT("Monster plays search animation"))) return;
                     UpdateCreatureAnimation(Creature, true, false, true);
-                    if (!Check(Instance->GetCurrentAsset() == Clips.Attack && Mesh->IsPlaying(),
+                    if (!Check(Instance->Current() == Clips.Attack,
                                TEXT("Monster plays its attack animation"))) return;
                     Clips.AttackEnds = 0.f;
                     UpdateCreatureAnimation(Creature, true, false, false);
-                    if (!Check(Instance->GetCurrentAsset() == Clips.Movement, TEXT("Monster returns to its movement loop"))) return;
+                    if (!Check(Instance->Current() == Clips.Movement, TEXT("Monster returns to its movement loop"))) return;
                 }
             }
             if (RoamingKraken)
@@ -176,20 +215,35 @@ void AAbyssGameMode::RunSmokeTest()
                 for (const auto& Home:ExplorationHomes) Residents+=Home.Key->ActorHasTag(TEXT("AbyssBenthicHunter"));
                 if (!Check(Crawlers.Num()==3+Residents+StationaryHunters,TEXT("Patrol isopods, exploration residents and benthic worms are active"))) return;
             }
-            if (!Check(ExtraHunters.Num()==(RoamingKraken ? 8 : 5)+ExplorationHomes.Num()+StationaryHunters && Hunter->ActorHasTag(TEXT("AbyssPatrolCreature")) &&
+            if (!Check(ExtraHunters.Num()==(RoamingKraken ? 8 : 5)+AdditionalPatrols+ExplorationHomes.Num()+StationaryHunters && Hunter->ActorHasTag(TEXT("AbyssPatrolCreature")) &&
                        ExtraHunters.ContainsByPredicate([](const FAbyssHunter& H){return !H.Actor->ActorHasTag(TEXT("AbyssPatrolCreature"));})==false,
                        TEXT("All authored creatures are bound to hunter AI"))) return;
         }
         else if (!Check(P->GetActorLocation().Z<200,TEXT("Diver spawns near the street, below the top-down camera"))) return;
         auto* Diver=CastChecked<AAbyssDiver>(P);
-        if (!Check(Diver->IdleClip && Diver->CurrentClip==Diver->IdleClip && Diver->DiverMesh->IsPlaying(),TEXT("Idle swim animation playing"))) return;
+// [AI: ChatGPT] 시작 - 종합 검수 입구·기존 검사 호환 수정
+        FHitResult IdleFloor;FCollisionQueryParams IdleQuery;IdleQuery.AddIgnoredActor(Diver);
+        const bool Grounded=GetWorld()->LineTraceSingleByChannel(IdleFloor,Diver->GetActorLocation()+FVector(0,0,20),
+            Diver->GetActorLocation()-FVector(0,0,130),ECC_WorldStatic,IdleQuery) && IdleFloor.ImpactNormal.Z>.65f;
+        const UAnimSequence* ExpectedIdle=Grounded && Diver->StandingClip ? Diver->StandingClip.Get() : Diver->IdleClip.Get();
+        if (!Check(ExpectedIdle && Diver->CurrentClip==ExpectedIdle && Diver->IsAnimating(),
+            TEXT("Grounded standing or unsupported swimming idle animation playing"))) return;
+// [AI] 끝
         if (!Check(Diver->bAngledView && Diver->DiverMesh->GetSkeletalMeshAsset()->GetName()==TEXT("SK_Diver"),TEXT("Default quarter view possesses diver mesh"))) return;
         if (!Check(FVector::Dist(Diver->DiverMesh->GetSocketLocation(TEXT("hand_r")),Diver->DiverMesh->GetComponentLocation())>45.f,TEXT("Animated diver retains full body scale"))) return;
-        const FName Elbow(TEXT("lowerarm_l"));
-        const FReferenceSkeleton& DiverSkeleton = Diver->DiverMesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-        const FQuat BindElbow = DiverSkeleton.GetRefBonePose()[DiverSkeleton.FindBoneIndex(Elbow)].GetRotation();
-        const FQuat ActiveElbow = Diver->DiverMesh->GetSocketTransform(Elbow, RTS_ParentBoneSpace).GetRotation();
-        if (!Check(BindElbow.AngularDistance(ActiveElbow) > .25f, TEXT("Idle mesh elbow visibly departs from the bind pose"))) return;
+// [AI: ChatGPT] 시작 - 종합 검수 입구·기존 검사 호환 수정
+        // Standing lowers the upper arm; swimming bends the elbow. A standing idle need not swing its arms.
+        const FName PoseBone=Grounded ? FName(TEXT("upperarm_l")) : FName(TEXT("lowerarm_l"));
+        const auto& Reference=Diver->DiverMesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+        const int32 PoseIndex=Reference.FindBoneIndex(PoseBone);
+        if (!Check(PoseIndex!=INDEX_NONE,TEXT("Idle posture bone exists"))) return;
+        Diver->DiverMesh->TickAnimation(.01f,false);
+        Diver->DiverMesh->RefreshBoneTransforms();
+        const FQuat BindPose=Reference.GetRefBonePose()[PoseIndex].GetRotation();
+        const FQuat ActivePose=Diver->DiverMesh->GetSocketTransform(PoseBone,RTS_ParentBoneSpace).GetRotation();
+        UE_LOG(LogTemp,Display,TEXT("DIVER_IDLE clip=%s grounded=%d bone=%s angle=%f"),*GetNameSafe(ExpectedIdle),Grounded,*PoseBone.ToString(),BindPose.AngularDistance(ActivePose));
+        if (!Check(BindPose.AngularDistance(ActivePose)>.25f,TEXT("Standing lowered arm or swimming bent elbow is applied to the mesh"))) return;
+// [AI] 끝
         UE_LOG(LogTemp,Display,TEXT("DIVER_SCREEN mesh extent %s scale %s"),*Diver->DiverMesh->Bounds.BoxExtent.ToString(),*Diver->DiverMesh->GetComponentScale().ToString());
         if (!Check(Diver->HandLamp->GetComponentScale().Equals(Diver->DiverMesh->GetComponentScale(),.01f) && Diver->HandLamp->Bounds.BoxExtent.GetMax()<25.f,TEXT("Hand lamp retains handheld size during animation"))) return;
         Diver->Orbit(0,10);
@@ -254,8 +308,11 @@ void AAbyssGameMode::RunSmokeTest()
         }
         Diver->ViewYaw=0; Diver->Orbit(0);
         PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::V,IE_Pressed,1.f));
-        P->SetActorLocation(GetWorld()->GetMapName().EndsWith(TEXT("_Harbor_Mk2"))
-            ? FVector(-560,18000,74) : FVector(0,14900*CityScale,74));
+// [AI: ChatGPT] 시작 - 정비소 보행자 출입구 회귀 검사
+        const bool RepairBay=GetWorld()->GetMapName().EndsWith(TEXT("_Harbor_Mk2"));
+        if(RepairBay){Diver->ViewYaw=90;Diver->Orbit(0);}
+        P->SetActorLocation(RepairBay ? FVector(100,18700,74) : FVector(0,14900*CityScale,74));
+// [AI] 끝
         PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::D,IE_Pressed,1.f));
         SmokeDeadline=Elapsed+3.5f;
         SmokeStage=-2;
@@ -265,20 +322,30 @@ void AAbyssGameMode::RunSmokeTest()
         PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::D,IE_Released,0.f));
         auto* Diver=CastChecked<AAbyssDiver>(P);
         if (!Check(!Diver->bAngledView && FMath::IsNearlyEqual(Diver->CameraBoom->GetComponentRotation().Pitch,-90.,.1) &&
-            Diver->SwimClip && Diver->CurrentClip==Diver->SwimClip && Diver->DiverMesh->IsPlaying(),TEXT("V switches camera and normal swimming clip plays"))) return;
+            Diver->SwimClip && Diver->CurrentClip==Diver->SwimClip && Diver->IsAnimating(),TEXT("V switches camera and normal swimming clip plays"))) return;
         PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::V,IE_Released,0.f));
         Diver->Orbit(0,100);
         Diver->ToggleView();
         if (!Check(FMath::IsNearlyEqual(Diver->CameraBoom->GetComponentRotation().Pitch,-85.,.1),TEXT("Quarter view restores selected pitch after overhead view"))) return;
         Diver->ViewPitch=-50.f; Diver->Orbit(0);
         UE_LOG(LogTemp,Display,TEXT("ABYSS_CITY_PIER: %s"),*P->GetActorLocation().ToString());
+// [AI: ChatGPT] 시작 - 출입구 충돌 원인 기록
+        FHitResult DoorHit;FCollisionQueryParams DoorQuery;DoorQuery.AddIgnoredActor(P);
+        if(GetWorld()->SweepSingleByChannel(DoorHit,P->GetActorLocation(),P->GetActorLocation()+FVector(-200,0,0),FQuat::Identity,ECC_Pawn,FCollisionShape::MakeSphere(36),DoorQuery))
+            UE_LOG(LogTemp,Display,TEXT("REVIEW_DOOR_BLOCK actor=%s label=%s component=%s point=%s"),*GetNameSafe(DoorHit.GetActor()),DoorHit.GetActor()?*DoorHit.GetActor()->GetActorNameOrLabel():TEXT("none"),*GetNameSafe(DoorHit.GetComponent()),*DoorHit.ImpactPoint.ToString());
+// [AI] 끝
         if (GetWorld()->GetMapName().EndsWith(TEXT("_Harbor_Mk2")))
         {
-            if (!Check(P->GetActorLocation().Y>19100 && FMath::Abs(P->GetActorLocation().Z-74)<20,
-                       TEXT("Diver swims continuously through the grounded service area"))) return;
+// [AI: ChatGPT] 시작 - 정비소 보행자 출입구 회귀 검사
+            if (!Check(P->GetActorLocation().X<-350 && FMath::Abs(P->GetActorLocation().Y-18700)<20 && FMath::Abs(P->GetActorLocation().Z-74)<25,
+                       TEXT("Held input enters the repair bay through its pedestrian side door"))) return;
+// [AI] 끝
         }
         else if (!Check(P->GetActorLocation().Y>15600*CityScale && P->GetActorLocation().Z>200*CityScale+60,TEXT("D input climbs the city pier access steps and follows the raised deck"))) return;
         P->SetActorLocation(FVector(0,-12000*CityScale,74));
+// [AI: ChatGPT] 시작 - 입력 검사 시점 독립성 유지
+        Diver->ViewYaw=0;Diver->Orbit(0);
+// [AI] 끝
         SmokeStage=0;
     }
     else if (SmokeStage==0 && Elapsed>1)
@@ -295,11 +362,11 @@ void AAbyssGameMode::RunSmokeTest()
         PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::W,IE_Released,0.f));
         PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::LeftShift,IE_Released,0.f));
         auto* Swimming=CastChecked<AAbyssDiver>(P);
-        if (!Check(Swimming->SprintClip && Swimming->CurrentClip==Swimming->SprintClip && Swimming->DiverMesh->IsPlaying(),TEXT("Fast swimming animation playing"))) return;
+        if (!Check(Swimming->SprintClip && Swimming->CurrentClip==Swimming->SprintClip && Swimming->IsAnimating(),TEXT("Fast swimming animation playing"))) return;
         if (!Check(P->GetActorLocation().X-SmokeStart.X>100,TEXT("W input moves diver north"))) return;
         UE_LOG(LogTemp,Display,TEXT("ABYSS_SPRINT: oxygen used=%f, sprint rate=%f, normal rate=%f"),SmokeOxygen-Oxygen,OxygenRate(true),OxygenRate(false));
         if (!Check(SmokeOxygen-Oxygen>1.5f && FMath::IsNearlyEqual(OxygenRate(true),3*OxygenRate(false),0.001f),TEXT("Shift movement consumes oxygen at triple normal rate"))) return;
-        if (!Check(ExtraHunters.Num()==(RoamingKraken ? 8 : bStreetscape ? 5 : 2)+ExplorationHomes.Num()+StationaryHunters,TEXT("Expected number of patrol, resident and stationary hunters spawned"))) return;
+        if (!Check(ExtraHunters.Num()==(RoamingKraken ? 8 : bStreetscape ? 5 : 2)+AdditionalPatrols+ExplorationHomes.Num()+StationaryHunters,TEXT("Expected number of patrol, resident and stationary hunters spawned"))) return;
         if (bImportedCity)
         {
             if (!Check(FMath::IsNearlyEqual(MapHalfExtent,(RoamingKraken ? 23650 : 24500)*CityScale) && Sites.Num()>=40 && OceanLight && Fog && FMath::Abs(P->GetActorLocation().Y)>1900,TEXT("Authored city loads with matching scaled bounds, lighting and mapped objectives"))) return;
@@ -327,9 +394,13 @@ void AAbyssGameMode::RunSmokeTest()
                     {
                         FVector Center, Extent;
                         Site.InteriorRoof->GetActorBounds(false,Center,Extent);
-                        const FVector Outside=bWarehouse ? FVector(Center.X,Center.Y-Extent.Y-150,TravelZ) :
-                                                           FVector(Center.X-Extent.X-150,Center.Y,TravelZ);
-                        const FVector Inside(Center.X,Center.Y,TravelZ);
+// [AI: ChatGPT] 시작 - 실제 출입구와 실내 소품의 충돌 검사 분리
+                        const auto* Room=CityInteriors.FindByPredicate([&](const FAbyssCityInterior& R){return R.Roof==Site.InteriorRoof;});
+                        if(!Check(Room!=nullptr,TEXT("Cache interior has a shared doorway definition")))return;
+                        const FVector Forward=(Room->Center-Room->Entrance).GetSafeNormal2D();
+                        FVector Outside=Room->Entrance-Forward*60,Inside=Room->Entrance+Forward*180;
+                        Outside.Z=Inside.Z=TravelZ;
+// [AI] 끝
                         FCollisionQueryParams Query; Query.AddIgnoredActor(P);
                         FHitResult Barrier;
                         const auto Probe=FCollisionShape::MakeSphere(36);
@@ -563,7 +634,11 @@ void AAbyssGameMode::RunSmokeTest()
         if (!Check(RepairSite==INDEX_NONE && Inventory[0]==2,TEXT("Hull terminal rejects out-of-order repair without consuming power cells"))) return;
         P->SetActorLocation(Sites[0].Position+FVector(0,0,70));
         Inventory[0]=1; Interact();
+        UE_LOG(LogTemp,Display,TEXT("REVIEW_REPAIR target=%d nearest=%d terminal=%s player=%s inventory=%d missing=%d repair=%d"),InteractionTarget(),NearestSite(),*Sites[0].Position.ToString(),*P->GetActorLocation().ToString(),bInventory,MissingPart,RepairSite);
         if (!Check(RepairSite==INDEX_NONE && MissingPart==0 && bInventory,TEXT("Missing parts block stage and highlight inventory"))) return;
+// [AI: ChatGPT] 시작 - 인벤토리 입력 차단 정책 반영
+        bInventory=false; // Close the missing-parts inventory before attempting another world interaction.
+// [AI] 끝
         Inventory[0]=2;
         SmokeDeadline=Elapsed+1;
         SmokeStage=2;

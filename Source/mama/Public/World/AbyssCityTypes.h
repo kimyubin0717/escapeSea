@@ -26,4 +26,6 @@ struct FAbyssCityInterior
     FVector Center=FVector::ZeroVector;
     FVector Extent=FVector::ZeroVector;
     bool bInside=false;
+    bool bRefuge=false;
+    FVector Entrance=FVector::ZeroVector;
 };

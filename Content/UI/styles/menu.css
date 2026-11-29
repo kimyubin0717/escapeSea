@@ -8,8 +8,13 @@
 .ocean-dust{position:absolute;inset:-150px;background-image:radial-gradient(circle,#8ad5d940 1px,transparent 2px),radial-gradient(circle,#72c7da22 1px,transparent 2px),radial-gradient(circle,#72c7da19 2px,transparent 3px);background-size:143px 167px,239px 211px,379px 313px;background-position:0 0,48px 83px,17px 150px;animation:marine-snow 45s linear infinite;opacity:.55}
 .ocean-vignette{position:absolute;inset:0;background:linear-gradient(90deg,#00090fe8,transparent 77%),radial-gradient(ellipse,transparent 30%,#00050bbd 100%)}
 .main-menu{position:absolute;left:145px;top:145px;width:470px}
+.menu-modal.audio-settings{top:220px;height:430px}
+.audio-settings p{color:#83abb8;font:15px/1.8 'Malgun Gothic',sans-serif}
+.audio-settings label{display:flex;justify-content:space-between;margin-top:28px;color:#b7eefa;font-size:18px}
+.audio-settings input[type=range]{width:100%;margin:14px 0 0;accent-color:#38e6bf}
+.audio-settings input:focus-visible{outline:2px solid #a1f3ff;outline-offset:5px}
 .menu-coordinate{font-size:11px;letter-spacing:4px;color:#6d9aa8}
-.main-menu h1{font-size:108px;font-weight:400;letter-spacing:24px;color:#cffaff;margin:26px 0 0;line-height:1.1;text-shadow:0 0 45px #44ddff2b}
+.main-menu h1{font-size:64px;font-weight:400;letter-spacing:6px;color:#cffaff;margin:26px 0 0;line-height:1.1;text-shadow:0 0 45px #44ddff2b}
 .menu-subtitle{font-size:19px;letter-spacing:6px;color:#7ec9d6;margin:14px 0 38px}
 .menu-rule{width:65px;height:1px;background:#7cd6e4;box-shadow:0 0 15px #51defc;margin-bottom:23px}
 .main-menu nav{display:flex;flex-direction:column;gap:6px}
@@ -17,6 +22,9 @@
 .main-menu nav button small{font:10px Consolas,monospace;letter-spacing:2px;color:#6793a0}
 .main-menu nav button:hover:not(:disabled),.main-menu nav button:focus-visible{background:linear-gradient(90deg,#39c9e32d,#0a3c4a13);border-color:#5fc4d84d;border-left:2px solid #a1f3ff;color:#dcfcff;transform:translateX(6px);outline:none;box-shadow:-8px 0 25px #52ddfa08}
 .main-menu nav button:disabled{opacity:.35;cursor:default}
+/* [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현 */
+.runtime .main-menu nav button{padding-top:14px;padding-bottom:14px}
+/* [AI] 끝 */
 .menu-save-note{font-size:11px;color:#567c89;line-height:1.8;margin-top:20px;max-width:420px}
 .menu-bottom{position:absolute;left:56px;right:56px;bottom:36px;display:flex;justify-content:space-between;color:#4c7480;font-size:11px;letter-spacing:3px}
 .menu-modal-shade{position:absolute;inset:0;background:#000b13b8;backdrop-filter:blur(9px);z-index:25}

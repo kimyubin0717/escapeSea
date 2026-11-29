@@ -35,6 +35,10 @@ void AAbyssGameMode::RunExplorationCheck()
     if (SmokeStage==-3 && Elapsed>1.f)
     {
         SmokeStart=Player->GetActorLocation();
+        bool CacheTransformsMatch=true;
+        for(const auto& Site:Sites)if(Site.Kind==FAbyssSite::LootCache&&Site.Visual&&Site.OpenedVisual)
+            CacheTransformsMatch&=Site.Visual->GetActorTransform().Equals(Site.OpenedVisual->GetActorTransform(),.01f);
+        if(!Check(CacheTransformsMatch,TEXT("All closed and open cache models share the initialized transform")))return;
         const FAbyssSite* Guide=FirstDiveTarget();
         if (!Check(Guide && Guide->Kind==FAbyssSite::Fins,TEXT("First-dive guide begins with dock fins"))) return;
         Sites[66].bUsed=true;
@@ -45,8 +49,11 @@ void AAbyssGameMode::RunExplorationCheck()
         if (!Check(Guide && Guide->Kind==FAbyssSite::LootCache,TEXT("Equipped diver is guided to the nearest supply cache"))) return;
         bHasWelder=false;
         Sites[66].bUsed=false;
-        if (!Check(Sites.Num()==71 && Sites[66].Kind==FAbyssSite::Fins && Sites[67].Kind==FAbyssSite::Welder,
-            TEXT("Old site and equipment save indices preserved; three caches appended"))) return;
+// [AI: ChatGPT] 시작 - 종합 검수 입구·기존 검사 호환 수정
+        if (!Check(Sites.Num()>=71 && Sites[66].Kind==FAbyssSite::Fins && Sites[67].Kind==FAbyssSite::Welder &&
+            Sites[68].Kind==FAbyssSite::LootCache && Sites[69].Kind==FAbyssSite::LootCache && Sites[70].Kind==FAbyssSite::LootCache,
+            TEXT("Legacy equipment and three exploration cache indices preserved; later sites may append"))) return;
+// [AI] 끝
         int32 NewCaches=0, Planned=0, CaveSite=INDEX_NONE, Crawlers=0, Swimmers=0;
         for (int32 I=0; I<Sites.Num(); ++I)
         {
@@ -54,7 +61,9 @@ void AAbyssGameMode::RunExplorationCheck()
             if (Site.bAmbushPlanned) ++Planned;
             if (Site.Visual && Site.Visual->ActorHasTag(TEXT("AbyssExplorationCache")))
             {
-                ++NewCaches;
+// [AI: ChatGPT] 시작 - 추가 보급함과 기존 저장 인덱스 구분
+                if(!Site.Visual->ActorHasTag(TEXT("AbyssLateCache")))++NewCaches;
+// [AI] 끝
                 if (!Check(Site.Kind==FAbyssSite::LootCache && Site.OpenedVisual,
                     TEXT("New treasure has open model and legacy-compatible cache kind"))) return;
                 if (Site.Visual->ActorHasTag(TEXT("AbyssInterior_SeaCave"))) CaveSite=I;
@@ -202,10 +211,10 @@ void AAbyssGameMode::RunExplorationCheck()
             if (SmokeStage==7) Player->SetActorLocation(FVector(-16800,17680,320));
             if (SmokeStage==9)
             {
-                Player->SetActorLocation(FVector(24700,0,74));
+                Player->SetActorLocation(FVector(23400,0,74));
                 Player->ViewPitch=-90;Player->Orbit(0);
-                // Isolate the material seam outside the playable border from its perimeter shadows.
-                if (auto* PC=UGameplayStatics::GetPlayerController(this,0)) PC->ConsoleCommand(TEXT("viewmode unlit"));
+                // Inspect the playable boundary in normal game lighting, including its real perimeter shadows.
+                if (auto* PC=UGameplayStatics::GetPlayerController(this,0)) PC->ConsoleCommand(TEXT("viewmode lit"));
             }
             if (SmokeStage>=11)
             {

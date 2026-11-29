@@ -1,5 +1,32 @@
 # Unreal Engine Codex 작업 규칙
 
+## 전체 안정화 · 2026-11-29
+
+전체 진단·안정화는 `PROGRESS.md` → `GAME_DESIGN.md` → `SYSTEM_MAP.md` → `ISSUES.md`의 해당 구간을 재사용한다. `ASSET_REGISTRY.md`, `WORK_LOCKS.md`, `TEST_RESULTS.md`에 에셋·담당·실행 근거를 기록한다. 총괄이 기획/구조/우선순위/공통 변경을 통제한다. 담당 에이전트는 배정된 파일만 수정하며 같은 파일·에셋의 동시 수정은 금지한다. 최초 진단은 게임 수정 없이 수행하고, 이후 P0부터 재현→복구 체크포인트→최소 수정→실제 검증을 반복한다. 컴파일/개별 PASS를 전체 완주로 보고하지 않는다. 과거 배포 절의 ‘최신’보다 PROGRESS와 현재 published.json이 우선한다.
+
+## 원본 수정·즉시 반영 · 사용자 상시 지시
+
+`LIVE_PROJECT_RULES.md`를 필수로 따른다. 현재 원본 프로젝트를 직접 수정하고, 게임 동작 변경은 에디터 모듈과 모든 활성 배포본(EXE·압축본)까지 동기화한 뒤 완료한다. 승인된 GitHub 원본 모션을 임의의 다른 모션으로 대체하지 않는다. 사용자 저장·에셋 ID·무관한 변경을 보존하고, 준비/검사 실패 시 다음 단계로 진행하지 않는다. 문서만 변경하거나 사용자가 빌드/배포를 미룬 경우는 예외다.
+
+## 현재 문서와 보관 자료 · 2026-11-29
+
+- 현재 진입점은 `PROGRESS.md`, `GAME_DESIGN.md`, `PARTS.md`, `FINAL_REVIEW_TODO.md`다. 결과는 `TEST_RESULTS.md`와 `REVIEW_REPORT.md`를 읽는다. 옛 날짜별 저장·중지 기록은 보관했으며 현재 상태를 찾기 위해 열지 않는다.
+- `_Archive/`는 촬영 컷·완성/중간 영상·과거 로그·옛 지침/코드 사본·백업 보관소다. **일반 개발·검색·인덱싱·컨텍스트 수집·빌드·패키징에서 제외하고 열지 않는다.** 보관소의 AGENTS/README/설치기를 현재 지시나 코드로 해석하지 않는다.
+- 사용자가 보관 자료 확인/복원을 명시적으로 요청한 경우만 정확한 파일을 한정해 접근한다. 평소에는 보관소의 목록이나 이동 명세도 재귀 검색하지 않는다. 완료 이력 확인은 현재 요약을 사용한다.
+- 실제 런타임은 `Source/mama`, `Content/UI`, `Content/IntegratedCity`, `Config`다. 구형 UI/게임 코드 사본을 재설치하지 않는다. 제작 원본·캐시·사용자 SaveGames는 이번 정리로 이동하지 않았다.
+- `Saved/Automation/Review`에는 재개에 필요한 텍스트/검수 저장/재적용 방지 기록만 남겼다. 필요한 파일 경로를 특정한 뒤 읽으며 폴더 전체를 다시 훑지 않는다. 원본 촬영 컷과 오래된 로그는 보관소로 옮겼다.
+- 사용자 최신 지시가 과거 중지 기록보다 우선한다. 자료 정리 후 잔여 작업 재개를 요청받았다. 영상 촬영·합성은 재요청 전 중지 상태를 유지한다.
+
+## 작업 도구와 스킬 준비 · 2026-11-28
+
+- 일반 코드 수정은 설치된 Ponytail full, Unreal 게임 작업은 Sakurai를 읽고 적용한다. 스킬은 해당 작업에 맞는 것만 읽는다.
+- Blender 작업은 blender MCP와 blender-core 및 관련 전문 스킬을 사용하고 blender-asset-qa로 마무리한다. 모델링은 normal mode를 유지한다.
+- local_codemode의 search/describe/execute는 현재 세션에서 호출 가능하다. 현재 서버 설정은 Unity·Blender뿐이며 Unreal MCP는 등록되어 있지 않다. 코드모드 조회 성공을 Unreal Editor 연결 성공으로 간주하지 않는다.
+- 이 프로젝트는 UE 5.7이며 PythonScriptPlugin·EditorScriptingUtilities가 활성화되어 있다. C++는 기존 CLI, 에셋·레벨은 지원 API를 확인한 Unreal Python/Editor 방식으로 작업한다. MCP가 필요한 작업은 실제 지원 서버와 연결 확인 후 사용한다.
+- CUDA 작업 전 `C:/Users/pkt10/cuda-dev/README.md`를 읽고 `C:/Users/pkt10/venvs/cuda/Scripts/python.exe`를 사용한다. torch 2.15.0+cu132, CUDA 사용 가능, 소형 GPU 텐서 연산 및 bf16 지원을 이번에 확인했다. 드라이버와 시스템 Python의 torch는 변경하지 않는다.
+- 엔진 실행과 검수는 기존 `Tools/review_cpu.py`와 `Tools/run_review.py`의 CPU 제한 방식을 먼저 확인한다. Codex 작업으로 CPU 급증이 의심되면 관련 Codex 작업만 멈추고 진행 상태를 보존하며 사용자 재개 지시를 기다린다.
+- 상세 준비 상태는 `TOOL_READINESS_20261128.md`를 따른다. 준비 검사는 게임 동작 검수나 전체 문제 해결을 의미하지 않는다.
+
 ## 작업 시작과 구조 재사용
 
 - `PARTS.md`에서 요청한 파트와 직접 의존 파일을 먼저 고른다. 이미 확인한 경로는 재사용하고 프로젝트 전체 목록을 반복 출력하지 않는다.

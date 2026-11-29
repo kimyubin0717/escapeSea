@@ -6,6 +6,19 @@
 class AActor;
 class UPointLightComponent;
 class UAnimSequence;
+class ULightComponent;
+
+struct FAbyssCavePatrol
+{
+    FVector Goal=FVector::ZeroVector;
+    float Refresh=0;
+};
+
+struct FAbyssStreetLightInterest
+{
+    TWeakObjectPtr<ULightComponent> Light;
+    float Until=0,NextCheck=0;
+};
 
 USTRUCT()
 struct FAbyssCreatureAnimation

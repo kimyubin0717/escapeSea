@@ -27,9 +27,15 @@ public:
     UPROPERTY() TObjectPtr<USkeletalMeshComponent> DiverMesh;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> HandLamp;
     UPROPERTY() TObjectPtr<UAnimSequence> IdleClip;
+    UPROPERTY() TObjectPtr<UAnimSequence> StandingClip;
+    UPROPERTY() TObjectPtr<UAnimSequence> GroundPickupClip;
     UPROPERTY() TObjectPtr<UAnimSequence> SwimClip;
     UPROPERTY() TObjectPtr<UAnimSequence> SprintClip;
     UPROPERTY() TObjectPtr<UAnimSequence> CurrentClip;
+    UPROPERTY() TMap<FName,TObjectPtr<UAnimSequence>> ActionClips;
+    void PlayAction(FName Action);
+    bool IsAnimating() const;
+    float ActionRemaining=0.f;
     UPROPERTY() TObjectPtr<UCameraComponent> Camera;
     UPROPERTY() TObjectPtr<USpringArmComponent> CameraBoom;
     UPROPERTY() TObjectPtr<USpotLightComponent> Flashlight;
@@ -49,6 +55,13 @@ public:
     void ToggleView();
     void MoveDiver(const FVector& Delta);
     bool bSprinting = false;
+    // 명시적 검수/시연 전용 이동 벡터. 일반 실행은 0이며 실제 키 입력이 우선한다.
+    FVector DemoMove=FVector::ZeroVector;
+    bool bDemoSprint=false;
 private:
+    // [AI: ChatGPT] 시작 - 줍기 포즈의 발끝 바닥 침투 방지
+    void KeepPickupAboveFloor();
+    // [AI] 끝
     bool bHadGameplayFocus=false;
+    float FocusSettling=0.f;
 };

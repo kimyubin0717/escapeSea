@@ -1,4 +1,5 @@
 # Unreal generated project files
+/_Archive/
 /Binaries/
 /Build/Windows/FileOpenOrder/
 /DerivedDataCache/
@@ -11,6 +12,7 @@ Plugins/**/Binaries/
 /.vs/
 /.idea/
 *.sln
+*.slnx
 *.suo
 *.user
 *.VC.db
@@ -19,8 +21,19 @@ Plugins/**/Binaries/
 # Local caches, credentials, and temporary backups
 __pycache__/
 node_modules/
+/.cache/
+/.pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
+/.coverage
+/.claude/settings.local.json
 *.pyc
 *.log
+*.tmp
+*.temp
+*.bak
+*.dmp
+*.pdb
 *.blend1
 *.blend2
 .env
@@ -30,3 +43,5 @@ node_modules/
 # Local release output
 /EscapeSeaRelease/
 /이스케이프 씨.zip
+
+/CodexBalanceBackup/

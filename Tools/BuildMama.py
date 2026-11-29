@@ -1,6 +1,9 @@
 """Build from an ASCII staging path, then install just the editor build artifacts."""
 import hashlib, json, os, shutil, subprocess
 from pathlib import Path
+# [AI: ChatGPT] 시작 - 빌드 자식 작업 CPU 제한
+from review_cpu import launch_review
+# [AI] 끝
 
 project=Path(__file__).resolve().parent.parent
 engine=Path("C:/Program Files/Epic Games/UE_5.7/Engine")
@@ -17,7 +20,7 @@ def copy(src,dst):
         dst.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(src,dst)
 copy(project/"mama.uproject",stage/"mama.uproject")
-for part in ("Source","Config","Content/UI"):
+for part in ("Source","Config","Content/UI","Content/Audio/EscapeSea/Source"):
     src,dst=project/part,stage/part
     for directory, children, names in os.walk(src):
         if Path(directory)==src and part=="Source" and "SourceArt" in children:
@@ -31,7 +34,10 @@ for part in ("Source","Config","Content/UI"):
             p.unlink()
 command=[str(build),"mamaEditor","Win64","Development","-Project="+str(stage/"mama.uproject"),
          "-NoHotReloadFromIDE","-NoUBA","-MaxParallelActions=2","-WaitMutex"]
-subprocess.run(command,check=True,creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
+# [AI: ChatGPT] 시작 - 빌드 자식 작업 CPU 제한
+process, budget = launch_review(command, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
+if process.wait() != 0: raise SystemExit('Unreal build failed.')
+# [AI] 끝
 src=stage/"Binaries/Win64"
 target=project/"Binaries/Win64"
 built=json.loads((src/"UnrealEditor.modules").read_text(encoding="utf-8-sig"))

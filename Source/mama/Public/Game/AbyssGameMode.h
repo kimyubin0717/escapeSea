@@ -23,19 +23,50 @@ class MAMA_API AAbyssGameMode : public AGameModeBase
 public:
     AAbyssGameMode();
     UPROPERTY() TObjectPtr<UAbyssInventoryComponent> Cargo;
+// [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
+    UPROPERTY() TObjectPtr<class UAbyssExperienceComponent> Experience;
+    bool bPauseMenu=false,bHasStarted=false;
+    int32 NoticePriority=0;
+    void OpenPauseMenu();
+    void ResumeFromPause();
+    int32 InteractionTarget() const;
+    FString InteractionPrompt() const;
+    void RunExperienceCheck();
+// [AI: ChatGPT] 시작 - 탈출 연출 회귀 검사
+    void RunEscapeCheck();
+// [AI] 끝
+// [AI] 끝
+// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     UPROPERTY() TObjectPtr<UAbyssConditionsComponent> Conditions;
+    UPROPERTY() TObjectPtr<class UAbyssDroneComponent> DroneSupport;
+    void RunDroneCheck();
+// [AI] 끝
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
+// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+    bool bWorldReady=false;
+    bool bStartupUIReady=false;
+    UPROPERTY() TObjectPtr<AActor> CheckpointMarker;
+    FVector CheckpointPosition=FVector::ZeroVector;
+    void InitializeCheckpoint();
+    bool AtCheckpoint() const;
+    bool SaveAtCheckpoint();
+    void RunCheckpointCheck();
+// [AI] 끝
     void Interact();
+    bool TryCollectPart(int32 Kind);
     void UseOxygen();
     void ToggleFlashlight();
     void AdvanceBattery(float DeltaSeconds);
     void AdvanceSalvage(float DeltaSeconds);
     void SubmitSalvage();
     void FinishSalvage(bool bSuccess);
-    void Notify(const FString& Message);
+// [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
+    void Notify(const FString& Message,FName Kind=TEXT("info"),int32 Priority=20);
+// [AI] 끝
     int32 NearestSite() const;
     const FAbyssSite* FirstDiveTarget() const;
+    const FAbyssSite* SurvivalTarget() const;
     FString SitePrompt(int32 Index) const;
     UStaticMeshComponent* Shape(const FVector& Position, const FVector& Scale, const FLinearColor& Color, bool bSolid = true, const FString& Mesh = TEXT("Cube"));
     AActor* Label(const FVector& Position, const FString& Text, const FColor& Color, float Size = 55);
@@ -48,11 +79,56 @@ public:
     bool bHasWelder=false;
     float SwimSpeed(bool Sprint) const;
     void SpawnCityHunters();
+// [AI: ChatGPT] 시작 - 탐험 순찰 밀도 보강
+    int32 AdditionalPatrols=0;
+    TArray<TWeakObjectPtr<class ULightComponent>> StreetLights;
+    TMap<TWeakObjectPtr<AActor>,FAbyssStreetLightInterest> StreetLightInterests;
+    TMap<TWeakObjectPtr<AActor>,FAbyssCavePatrol> CavePatrols;
+    bool StreetLightTarget(AActor* Enemy,FVector& Target);
+// [AI] 끝
     void UpdateSubmarineModel();
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> SubmarineHull;
+    bool NearSubmarine(float Range) const;
+    bool IsInRepairBay() const;
+    void RunRepairSenseReview(float Dt);
+    void RunComfortReview(float Dt);
     bool bImportedCity = false;
     float CityScale = 1.f;
     float MapHalfExtent = 3450.f * 0.55f;
     void EndRun(bool bEscape, const FString& Reason);
+    bool BeginEscapeEncounter();
+    void TickEscapeEncounter(float Dt);
+    void SteerEscape(int32 Side);
+    void SkipEscapeShot();
+    void ResetEscapeEncounter();
+    int32 EscapePhase=0;
+    float EscapeClock=0, EscapeProgress=0, EscapeTimeLeft=18, EscapeWheelAngle=0, EscapeAlarmClock=0, EscapeInputClock=0;
+    int32 EscapeLastSide=0;
+    bool bEscapeEncounterComplete=false;
+    UPROPERTY() TObjectPtr<class ACameraActor> EscapeCamera;
+    UPROPERTY() TObjectPtr<AActor> EscapeProps;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> EscapeWheel;
+    UPROPERTY() TArray<TObjectPtr<class USkeletalMeshComponent>> EscapeGrips;
+    UPROPERTY() TObjectPtr<class USkeletalMeshComponent> EscapeKraken;
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> EscapeLights;
+    UPROPERTY() TArray<TObjectPtr<AActor>> EscapeVessels;
+    UPROPERTY() TArray<TObjectPtr<AActor>> EscapeDoors;
+    TArray<FTransform> EscapeVesselOrigins,EscapeDoorOrigins;
+    FVector EscapeOrigin=FVector::ZeroVector;
+    FVector EscapeGripAnchor=FVector::ZeroVector;
+    FVector EscapeOutsideOffset=FVector(1550,-1900,1000);
+    void PlayCue(FName Cue);
+    void RunPresentationCheck();
+    void CreateInteractionEffects();
+    void UpdateInteractionEffects();
+    void TriggerWorldEffect(FName Cue,const FVector& Location);
+    UPROPERTY() TObjectPtr<AActor> FXAnchor;
+    UPROPERTY() TArray<TObjectPtr<class UStaticMeshComponent>> FXParticles;
+    UPROPERTY() TArray<TObjectPtr<class UMaterialInstanceDynamic>> FXMaterials;
+    TArray<FVector> FXOrigins,FXVelocities;
+    TArray<float> FXAges,FXLives;
+    int32 NextFXParticle=0;
+    UPROPERTY() TMap<FName,TObjectPtr<class USoundBase>> SoundCues;
     void RunSmokeTest();
     int32 NextRepairStage() const;
     void DamageDiver(float Amount);
@@ -62,10 +138,15 @@ public:
 
     UPROPERTY() TArray<FAbyssSite> Sites;
     UPROPERTY() TObjectPtr<AActor> RoamingKraken;
+    TArray<FVector> KrakenRoute;
+    float KrakenRouteLength=0.f;
+    void BuildKrakenRoute();
     float KrakenHeight=-1.f;
+    FVector KrakenShove=FVector::ZeroVector;
     float KrakenRadius() const;
     FVector AdvanceKraken(float Dt);
     int32 CacheLayoutSeed=0;
+    int32 ResourceLayoutVersion=2;
     void SetCacheLayout(int32 Seed);
     void AppendExplorationCaches();
     bool SpawnCacheAmbush(int32 SiteIndex);
@@ -73,6 +154,15 @@ public:
     void RunExplorationCheck();
     void RunMovementCheck();
     void RunAuditCheck();
+// [AI: ChatGPT] 시작 - 분류별 전수 검수 기록
+    void RunCensusCheck(float Dt);
+    // [AI: ChatGPT] 시작 - 실제 줍기·몬스터 리깅 재검수
+    void RunRigRecheck(float Dt);
+    // [AI] 끝
+    void RunRouteReview(float Dt);
+    void RunDemoReel(float Dt);
+// [AI] 끝
+    void RunBalanceCheck();
     UPROPERTY(EditDefaultsOnly, Category="Exploration", meta=(ClampMin="0", ClampMax="1"))
     float CacheAmbushChance = 0.15f;
     UPROPERTY(EditDefaultsOnly, Category="Exploration", meta=(ClampMin="0", ClampMax="3"))
@@ -102,6 +192,9 @@ public:
     bool Repaired[3] = {false, false, false};
     float Health = 100;
     float DamageCooldown = 0;
+// [AI: ChatGPT] 시작 - 실제 피격과 무적 시간 표시 분리
+    float HurtFeedbackRemaining=0;
+// [AI] 끝
     float MissingPartsUntil = 0;
     int32 MissingPart = INDEX_NONE;
     int32 SmokeRepairStage = 0;

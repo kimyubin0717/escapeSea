@@ -84,6 +84,9 @@ for index, (suffix, prop) in enumerate((('BaseColor', 'BASE_COLOR'), ('Normal', 
     node.set_editor_property('texture', texture)
     node.set_editor_property('sampler_type', getattr(u.MaterialSamplerType, 'SAMPLERTYPE_' + ('NORMAL' if suffix == 'Normal' else 'LINEAR_COLOR' if suffix == 'Roughness' else 'COLOR')))
     assert edit.connect_material_property(node, 'R' if suffix == 'Roughness' else 'RGB', getattr(u.MaterialProperty, 'MP_' + prop))
+# [AI: ChatGPT] 시작 - 반복 셰이더 컴파일 원인 수정
+edit.set_material_usage(material,u.MaterialUsage.MATUSAGE_SKELETAL_MESH)
+# [AI] 끝
 edit.recompile_material(material)
 slots = mesh.get_editor_property('materials')
 for index in range(len(slots)):

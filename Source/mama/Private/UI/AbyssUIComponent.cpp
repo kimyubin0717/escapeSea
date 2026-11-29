@@ -1,4 +1,7 @@
 #include "UI/AbyssUIComponent.h"
+// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
+#include "Drone/AbyssDroneComponent.h"
+// [AI] 끝
 #include "Game/AbyssGameMode.h"
 #include "Inventory/AbyssInventoryComponent.h"
 #include "SWebBrowser.h"
@@ -16,6 +19,16 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "UnrealClient.h"
+#include "Sound/SoundMix.h"
+// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+#include "UI/AbyssLoadingScreen.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Text/STextBlock.h"
+#include "Styling/CoreStyle.h"
+// [AI] 끝
 
 namespace
 {
@@ -29,11 +42,21 @@ void UAbyssUIComponent::BeginPlay()
     Super::BeginPlay();
     if(IsRunningCommandlet() || FParse::Param(FCommandLine::Get(),TEXT("nullrhi")))return;
     if(!GEngine || !GEngine->GameViewport)return;
+// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+    UILoadBeganAt=FPlatformTime::Seconds();
+// [AI] 끝
     FString Path=FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir()/TEXT("UI/index.html"));
     Path.ReplaceInline(TEXT("\\"),TEXT("/"));Path.ReplaceInline(TEXT(" "),TEXT("%20"));
-    Browser=SNew(SWebBrowser).InitialURL(TEXT("file:///")+Path+TEXT("?runtime=1"))
+    // [AI: ChatGPT] 시작 - QTE 실제 브라우저 배치 검수 플래그
+    Browser=SNew(SWebBrowser).InitialURL(TEXT("file:///")+Path+TEXT("?runtime=1")+(FParse::Param(FCommandLine::Get(),TEXT("AbyssPickupReview"))?TEXT("&qtecheck=1"):TEXT("")))
+    // [AI] 끝
         .ShowControls(false).ShowAddressBar(false).ShowInitialThrobber(false)
-        .SupportsTransparency(true).BackgroundColor(FColor::Transparent).BrowserFrameRate(60)
+// [AI: ChatGPT] 시작 - UI 상태 전송 경량화
+        .SupportsTransparency(true).BackgroundColor(FColor::Transparent).BrowserFrameRate(30)
+// [AI] 끝
+// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+        .OnLoadError_Lambda([this](){bLoadFailed=true;})
+// [AI] 끝
         .OnBeforePopup_Lambda([](FString,FString){return true;})
         .OnConsoleMessage_Lambda([this](const FString& Message,const FString&,int32,EWebBrowserConsoleLogSeverity)
         {
@@ -41,6 +64,18 @@ void UAbyssUIComponent::BeginPlay()
             {
                 bReady=true;UE_LOG(LogTemp,Display,TEXT("ABYSS_UI_CONNECTED: HTML menu, HUD, inventory and runtime bridge ready"));SendState();return;
             }
+// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+            if(Message==TEXT("ABYSS_UI_PRESENTED"))
+            {
+                if(auto* G=Game();G && G->bWorldReady && bReady)
+                {
+                    bPresented=true;G->bStartupUIReady=true;
+                    if(LoadingCover)LoadingCover->SetVisibility(EVisibility::Collapsed);
+                    UE_LOG(LogTemp,Display,TEXT("ABYSS_LOADING_COMPLETE: world and first UI state presented"));
+                }
+                return;
+            }
+// [AI] 끝
             const FString Prefix=TEXT("ABYSS_ACTION:");
             if(Message.StartsWith(Prefix))
             {
@@ -49,24 +84,46 @@ void UAbyssUIComponent::BeginPlay()
             }
             else if(Message.StartsWith(TEXT("ABYSS_UI_CHECK:")))UE_LOG(LogTemp,Display,TEXT("%s"),*Message);
         });
-    ViewportWidget=Browser;
+// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+    LoadingCover=SNew(SOverlay)
+        +SOverlay::Slot()[AbyssLoading::MakeScreen(FText::FromString(TEXT("시작 화면과 잠수 장비를 준비하는 중입니다")))]
+        +SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(30)
+        [SNew(SVerticalBox)
+            .Visibility_Lambda([this](){return bLoadFailed ? EVisibility::Visible : EVisibility::Collapsed;})
+            +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,12)
+            [SNew(STextBlock).Text(FText::FromString(TEXT("화면을 준비하지 못했습니다. 다시 불러오거나 게임을 종료할 수 있습니다."))).ColorAndOpacity(FLinearColor(.9f,.7f,.6f))]
+            +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+            [SNew(SHorizontalBox)
+                +SHorizontalBox::Slot().AutoWidth().Padding(10)
+                [SNew(SButton).Text(FText::FromString(TEXT("다시 불러오기"))).OnClicked_Lambda([this](){RetryLoadingUI();return FReply::Handled();})]
+                +SHorizontalBox::Slot().AutoWidth().Padding(10)
+                [SNew(SButton).Text(FText::FromString(TEXT("게임 종료"))).OnClicked_Lambda([](){FPlatformMisc::RequestExit(false);return FReply::Handled();})]
+            ]
+        ];
+    ViewportWidget=SNew(SOverlay)+SOverlay::Slot()[Browser.ToSharedRef()]+SOverlay::Slot()[LoadingCover.ToSharedRef()];
+// [AI] 끝
     GEngine->GameViewport->AddViewportWidgetContent(ViewportWidget.ToSharedRef(),100);
     UE_LOG(LogTemp,Display,TEXT("ABYSS_UI_LOADING: %s"),*Path);
 }
 void UAbyssUIComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
     if(Reason!=EEndPlayReason::Quit)SaveRun();
+    if(EffectsMix)UGameplayStatics::PopSoundMixModifier(this,EffectsMix);
     if(GEngine && GEngine->GameViewport && ViewportWidget.IsValid())GEngine->GameViewport->RemoveViewportWidgetContent(ViewportWidget.ToSharedRef());
-    Browser.Reset();ViewportWidget.Reset();Super::EndPlay(Reason);
+    Browser.Reset();ViewportWidget.Reset();LoadingCover.Reset();Super::EndPlay(Reason);
 }
 void UAbyssUIComponent::TickComponent(float Dt,ELevelTick TickType,FActorComponentTickFunction* ThisTick)
 {
     Super::TickComponent(Dt,TickType,ThisTick);
     auto G=Game();if(!G)return;
-    if(G->Cargo)G->Cargo->Sync(G->Inventory);
+// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+    if(!bPresented && FPlatformTime::Seconds()-UILoadBeganAt>30)bLoadFailed=true;
+// [AI] 끝
     if(Browser.IsValid())
     {
-        const bool Interactive=G->bMenu || G->bInventory || G->bEnded;
+// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
+        const bool Interactive=G->bMenu || G->bInventory || G->bEnded || G->EscapePhase>0 || G->DroneSupport->bChoiceOpen || G->DroneSupport->bAiming;
+// [AI] 끝
         if(Interactive!=bInteractive || !bReady)
         {
             bInteractive=Interactive;Browser->SetVisibility(Interactive ? EVisibility::Visible : EVisibility::HitTestInvisible);
@@ -81,6 +138,31 @@ void UAbyssUIComponent::TickComponent(float Dt,ELevelTick TickType,FActorCompone
     SaveClock+=Dt;if(SaveClock>=5){SaveClock=0;SaveRun();}
 }
 #include "Save/AbyssSaveService.h"
-bool UAbyssUIComponent::HasSave() const { return FAbyssSaveService::HasSave(this); }
-bool UAbyssUIComponent::SaveRun() { return FAbyssSaveService::SaveRun(this); }
+bool UAbyssUIComponent::HasSave() const {RefreshSaveInfo();return AutoSaveInfo->GetBoolField(TEXT("available"));}
+bool UAbyssUIComponent::SaveRun() {const bool Saved=FAbyssSaveService::SaveRun(this);if(Saved)SaveInfoReadAt=-100;return Saved;}
 bool UAbyssUIComponent::LoadRun() { return FAbyssSaveService::LoadRun(this); }
+// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+bool UAbyssUIComponent::HasCheckpoint() const {RefreshSaveInfo();return CheckpointSaveInfo->GetBoolField(TEXT("available"));}
+bool UAbyssUIComponent::LoadCheckpoint() {return FAbyssSaveService::LoadRun(this,true);}
+void UAbyssUIComponent::RetryLoadingUI()
+{
+    bReady=false;bPresented=false;bLoadFailed=false;bInteractive=false;UILoadBeganAt=FPlatformTime::Seconds();
+// [AI: ChatGPT] 시작 - UI 상태 전송 경량화
+    LastStatePayload.Reset();
+// [AI] 끝
+    if(auto* G=Game())G->bStartupUIReady=false;
+    if(LoadingCover)LoadingCover->SetVisibility(EVisibility::Visible);
+    if(Browser)Browser->Reload();
+}
+// [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
+void UAbyssUIComponent::RefreshSaveInfo() const
+{
+    const double Now=FPlatformTime::Seconds();if(AutoSaveInfo && CheckpointSaveInfo && Now-SaveInfoReadAt<1)return;
+// [AI: ChatGPT] 시작 - UI 상태 전송 경량화
+    if(AutoSaveInfo && CheckpointSaveInfo && Game() && !Game()->bMenu && !Game()->bEnded)return;
+// [AI] 끝
+    SaveInfoReadAt=Now;AutoSaveInfo=FAbyssSaveService::ReadSummary(this);CheckpointSaveInfo=FAbyssSaveService::ReadSummary(this,true);
+    SaveHistory=FAbyssSaveService::ReadHistory(this);
+}
+// [AI] 끝
+// [AI] 끝

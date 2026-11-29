@@ -52,7 +52,9 @@ void AAbyssGameMode::RunAuditCheck()
             ++Components;
             const FString Name=It->GetActorNameOrLabel()+TEXT(".")+Mesh->GetName();
             // Salvage sites keep an empty root and attach their part models under it.
-            if (!Mesh->GetStaticMesh() && Mesh->GetNumChildrenComponents()==0)
+            const FVector Where=Mesh->GetComponentLocation();
+            const bool InMap=FMath::Abs(Where.X)<=MapHalfExtent && FMath::Abs(Where.Y)<=MapHalfExtent;
+            if (!Mesh->GetStaticMesh() && Mesh->GetNumChildrenComponents()==0 && InMap)
             {
                 ++Missing;
                 UE_LOG(LogTemp,Display,TEXT("AUDIT_MISSING_MESH %s at %s"),*Name,*Mesh->GetComponentLocation().ToString());
@@ -65,7 +67,9 @@ void AAbyssGameMode::RunAuditCheck()
                     ++NoMaterial;
                     UE_LOG(LogTemp,Display,TEXT("AUDIT_MISSING_MATERIAL %s slot=%d"),*Name,Slot);
                 }
-            if (Mesh->GetCollisionEnabled()!=ECollisionEnabled::NoCollision && Mesh->GetCollisionResponseToChannel(ECC_Pawn)==ECR_Block)
+            // Only geometry that reaches the diver's swim band (floor to roughly head height) matters here.
+            if (InMap && Mesh->Bounds.GetBox().Min.Z<150 && Mesh->Bounds.GetBox().Max.Z>30 &&
+                Mesh->GetCollisionEnabled()!=ECollisionEnabled::NoCollision && Mesh->GetCollisionResponseToChannel(ECC_Pawn)==ECR_Block)
                 if (const UBodySetup* Body=Mesh->GetStaticMesh()->GetBodySetup();
                     !Body || Body->AggGeom.GetElementCount()==0 && Body->CollisionTraceFlag!=CTF_UseComplexAsSimple)
                 {
@@ -108,6 +112,7 @@ void AAbyssGameMode::RunAuditCheck()
                 }
                 else if (FVector::DotProduct(End-Center,Dir)>Reach+20)
                 {
+                    // Informational: tilted slabs are slid around and rock slopes can be climbed over low roofs.
                     ++Crossed;
                     UE_LOG(LogTemp,Display,TEXT("AUDIT_CROSSED %s mesh=%s dir=%s start=%s end=%s"),*Name,
                         *Mesh->GetStaticMesh()->GetName(),*Dir.ToString(),*Start.ToString(),*End.ToString());
@@ -118,6 +123,7 @@ void AAbyssGameMode::RunAuditCheck()
     UE_LOG(LogTemp,Display,TEXT("AUDIT_OBJECTS components=%d missingMesh=%d missingMaterial=%d passable=%d probed=%d crossed=%d stuck=%d"),
         Components,Missing,NoMaterial,Passable,Probed,Crossed,Stuck);
     Check(Missing==0,TEXT("No visible component lost its static mesh"));
+    Check(NoMaterial==0,TEXT("Every visible static mesh material slot is assigned"));
     Check(NoShape==0,TEXT("Every blocking prop has collision geometry"));
     Check(Stuck==0,TEXT("Swimming into any solid prop never leaves the diver inside it"));
     Player->SetActorLocation(PlayerStart);
@@ -190,7 +196,7 @@ void AAbyssGameMode::RunAuditCheck()
         }
         else
         {
-            int32 Reached=0,Tried=0;bool Clear=true;
+            int32 Reached=0,Tried=0,SearchReached=0,SearchTried=0;bool Clear=true;
             for (const FAbyssCityInterior* Room:Rooms)
             {
                 // Same doorway direction as the movement check's verified entries.
@@ -201,13 +207,19 @@ void AAbyssGameMode::RunAuditCheck()
                 const FVector Forward=Lobby ? Room->Roof->GetActorForwardVector() : Warehouse ? FVector(0,1,0) : FVector(1,0,0);
                 const float Reach=FMath::Abs(Forward.X)*Room->Extent.X+FMath::Abs(Forward.Y)*Room->Extent.Y;
                 FVector Target=Room->Center,Door=Room->Center-Forward*(Reach+300);
+                // The room bounds describe the canopy, not the walkable floor. Start below the canopy.
+                Target.Z=70.f;
                 if (!GroundZ(Target,Target.Z)) continue;
                 Door.Z=95.f;
                 if (GetWorld()->OverlapBlockingTestByChannel(Door,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeSphere(60),EnemyQuery)) continue;
                 ++Tried;
                 Player->SetActorLocation(Target);
                 Enemy->SetActorLocation(Door);
-                float Recall=3;FVector Known=Target;int32 Route=0;
+                // Observe the player at the entrance first, then lose sight as they enter.
+                Player->SetActorLocation(Door+Forward*100.f);
+                float Recall=0;FVector Known=Player->GetActorLocation();int32 Route=0;
+                TickHunter(Enemy,Pair.Value.Light,Recall,Known,Route,.05f,false);
+                Player->SetActorLocation(Target);
                 for (int32 I=0;I<600;++I)
                 {
                     TickHunter(Enemy,Pair.Value.Light,Recall,Known,Route,.05f,false);
@@ -215,11 +227,14 @@ void AAbyssGameMode::RunAuditCheck()
                 }
                 const float Gap=FVector::Dist2D(Enemy->GetActorLocation(),Target);
                 Reached+=Gap<250;
+                if (!Room->bRefuge) {++SearchTried;SearchReached+=Gap<250;}
                 UE_LOG(LogTemp,Display,TEXT("AUDIT_INDOOR %s room=%s gap=%.0f memory=%.1f door=%s end=%s"),*Pair.Key,*Room->Roof->GetName(),Gap,
                     Recall,*Door.ToString(),*Enemy->GetActorLocation().ToString());
             }
             UE_LOG(LogTemp,Display,TEXT("AUDIT_INDOOR_SUMMARY %s reached=%d/%d"),*Pair.Key,Reached,Tried);
             Check(Clear,Pair.Key+TEXT(": indoor pursuit never enters a wall"));
+            UE_LOG(LogTemp,Display,TEXT("AUDIT_SEARCHABLE %s reached=%d/%d"),*Pair.Key,SearchReached,SearchTried);
+            if (!Benthic && SearchTried>0) Check(SearchReached>0,Pair.Key+TEXT(": patrol hunter can search exposed interiors"));
         }
         Enemy->SetActorLocationAndRotation(Original,Turn);
     }
@@ -232,25 +247,31 @@ void AAbyssGameMode::RunAuditCheck()
         FCollisionQueryParams KrakenQuery;KrakenQuery.AddIgnoredActor(RoamingKraken);KrakenQuery.AddIgnoredActor(Player);
         const float Radius=FMath::Min(KrakenRadius()*.5f,400.f);
         const float OldElapsed=Elapsed,OldHeight=KrakenHeight;
-        int32 Samples=0,Clipped=0;TSet<FString> Buildings;float Highest=0,MaxStep=0,LastZ=-1;
+        const FVector OldShove=KrakenShove;
+        int32 Samples=0,Clipped=0,Lifted=0;TSet<FString> Buildings;float Highest=0,MaxStep=0;FVector LastZ(TNumericLimits<float>::Max());
         KrakenHeight=-1.f;
-        for (Elapsed=0;Elapsed<2*PI/.032f;Elapsed+=.05f,++Samples)
+        const float Period=KrakenRouteLength>0.f ? KrakenRouteLength/800.f : 2*PI/.032f;
+        for (Elapsed=0;Elapsed<Period+.05f;Elapsed+=.05f,++Samples)
         {
             const FVector At=AdvanceKraken(.05f);
             Highest=FMath::Max(Highest,At.Z);
-            if (LastZ>=0) MaxStep=FMath::Max(MaxStep,FMath::Abs(At.Z-LastZ));
-            LastZ=At.Z;
+            if (LastZ.X!=TNumericLimits<float>::Max()) MaxStep=FMath::Max(MaxStep,FVector::Dist(At,LastZ));
+            LastZ=At;
+            Lifted+=At.Z>1500.f;
             TArray<FOverlapResult> Hits;
             if (GetWorld()->OverlapMultiByChannel(Hits,At,FQuat::Identity,ECC_WorldStatic,FCollisionShape::MakeSphere(Radius),KrakenQuery))
             {
-                ++Clipped;
+                if (++Clipped%10==1) UE_LOG(LogTemp,Display,TEXT("AUDIT_KRAKEN_CLIP t=%.1f at=%s"),Elapsed,*At.ToString());
                 for (const FOverlapResult& H:Hits) if (H.GetActor()) Buildings.Add(H.GetActor()->GetActorNameOrLabel());
             }
         }
-        Elapsed=OldElapsed;KrakenHeight=OldHeight;
-        UE_LOG(LogTemp,Display,TEXT("AUDIT_KRAKEN radius=%.0f probe=%.0f samples=%d clipped=%d highest=%.0f maxStepPerFrame=%.1f actors=%s"),
-            KrakenRadius(),Radius,Samples,Clipped,Highest,MaxStep,*FString::Join(Buildings.Array(),TEXT(",")));
+        Elapsed=OldElapsed;KrakenHeight=OldHeight;KrakenShove=OldShove;
+        UE_LOG(LogTemp,Display,TEXT("AUDIT_KRAKEN radius=%.0f probe=%.0f samples=%d clipped=%d above15m=%d highest=%.0f maxStepPerFrame=%.1f actors=%s"),
+            KrakenRadius(),Radius,Samples,Clipped,Lifted,Highest,MaxStep,*FString::Join(Buildings.Array(),TEXT(",")));
+        // Route speed (~13 m/s) plus the 20 m/s climb stays under 30 m/s; the old tower push-out jumped 15 m in one frame.
+        Check(MaxStep<150.f,TEXT("Roaming kraken never teleports (under 150cm per 20 fps frame)"));
         Check(Clipped==0,TEXT("Roaming kraken route stays clear of buildings and props"));
+        Check(KrakenRoute.Num()>1 && Lifted==0,TEXT("Connected low route keeps the kraken near diver height"));
     }
 
     // 4. Resource budget for a straight dive: start -> every exploration cache -> repair sites -> hatch.

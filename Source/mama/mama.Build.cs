@@ -10,9 +10,12 @@ public class mama : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore" });
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "WebBrowser", "Json", "JsonUtilities", "ApplicationCore" });
+		// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "WebBrowser", "Json", "JsonUtilities", "ApplicationCore", "MoviePlayer" });
+		// [AI] 끝
 		PrivateIncludePaths.AddRange(new string[] { ModuleDirectory, System.IO.Path.Combine(ModuleDirectory, "Private") });
 		RuntimeDependencies.Add("$(ProjectDir)/Content/UI/...", StagedFileType.NonUFS);
+		RuntimeDependencies.Add("$(ProjectDir)/Content/Audio/EscapeSea/Source/...", StagedFileType.NonUFS);
 
 		// Uncomment if you are using Slate UI
 		// PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });

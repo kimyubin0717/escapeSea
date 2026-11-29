@@ -14,34 +14,44 @@ bool UAbyssInventoryComponent::Fits(const FAbyssCargoItem& Item,int32 X,int32 Y)
 bool UAbyssInventoryComponent::Add(int32 Kind)
 {
     if(Kind<0 || Kind>4) return false;
-    FAbyssCargoItem Item;Item.Id=FString::Printf(TEXT("cargo-%d"),++Serial);Item.Kind=Kind;
+    FAbyssCargoItem Item;Item.Kind=Kind;
+    do { Item.Id=FString::Printf(TEXT("cargo-%d"),++Serial); }
+    while(Items.ContainsByPredicate([&](const FAbyssCargoItem& Existing){return Existing.Id==Item.Id;}));
     for(int32 Y=0;Y<7;++Y) for(int32 X=0;X<7;++X)
-        if(Fits(Item,X,Y)){Item.X=X;Item.Y=Y;Items.Add(Item);return true;}
+// [AI: ChatGPT] 시작 - 인벤토리 직렬화·임시 할당 경량화
+        if(Fits(Item,X,Y)){Item.X=X;Item.Y=Y;Items.Add(Item);++Revision;return true;}
+// [AI] 끝
     return false;
 }
 bool UAbyssInventoryComponent::Move(const FString& Id,int32 X,int32 Y)
 {
-    for(auto& Item:Items) if(Item.Id==Id && Fits(Item,X,Y)){Item.X=X;Item.Y=Y;return true;}
+// [AI: ChatGPT] 시작 - 인벤토리 직렬화·임시 할당 경량화
+    for(auto& Item:Items) if(Item.Id==Id && Fits(Item,X,Y)){if(Item.X!=X||Item.Y!=Y){Item.X=X;Item.Y=Y;++Revision;}return true;}
+// [AI] 끝
     return false;
 }
 void UAbyssInventoryComponent::Sync(const int32* Counts)
 {
+// [AI: ChatGPT] 시작 - 인벤토리 직렬화·임시 할당 경량화
+    int32 Have[5]={0,0,0,0,0};
+    for(const auto& Item:Items)++Have[Item.Kind];
     for(int32 K=0;K<5;++K)
     {
         const int32 Wanted=K==4 ? 1 : Counts[K];
-        int32 Have=Items.FilterByPredicate([K](const auto& I){return I.Kind==K;}).Num();
-        for(int32 I=Items.Num()-1;I>=0 && Have>Wanted;--I) if(Items[I].Kind==K){Items.RemoveAt(I);--Have;}
+        for(int32 I=Items.Num()-1;I>=0 && Have[K]>Wanted;--I) if(Items[I].Kind==K){Items.RemoveAt(I);--Have[K];++Revision;}
     }
     // Place the large flashlight first on initial creation.
     for(int32 K=4;K>=0;--K)
     {
-        int32 Have=Items.FilterByPredicate([K](const auto& I){return I.Kind==K;}).Num();
         const int32 Wanted=K==4 ? 1 : Counts[K];
-        while(Have<Wanted && Add(K)) ++Have;
+        while(Have[K]<Wanted && Add(K)) ++Have[K];
     }
+// [AI] 끝
 }
 FString UAbyssInventoryComponent::ToJson() const
 {
+// [AI: ChatGPT] 시작 - 인벤토리 직렬화·임시 할당 경량화
+    if(CachedRevision==Revision)return CachedJson;
     TArray<TSharedPtr<FJsonValue>> Values;
     for(const auto& I:Items)
     {
@@ -49,7 +59,9 @@ FString UAbyssInventoryComponent::ToJson() const
         O->SetNumberField(TEXT("x"),I.X);O->SetNumberField(TEXT("y"),I.Y);O->SetNumberField(TEXT("w"),I.Width());O->SetNumberField(TEXT("h"),I.Height());
         Values.Add(MakeShared<FJsonValueObject>(O));
     }
-    FString Json; FJsonSerializer::Serialize(Values,TJsonWriterFactory<>::Create(&Json)); return Json;
+    CachedJson.Reset();FJsonSerializer::Serialize(Values,TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&CachedJson));
+    CachedRevision=Revision;return CachedJson;
+// [AI] 끝
 }
 bool UAbyssInventoryComponent::Restore(const FString& Json,const int32* Counts)
 {
@@ -66,5 +78,7 @@ bool UAbyssInventoryComponent::Restore(const FString& Json,const int32* Counts)
         if(!Fits(Item,Item.X,Item.Y)){Items=Old;return false;} Items.Add(Item);++Actual[K];
     }
     for(int32 K=0;K<5;++K) if(Actual[K]!=(K==4 ? 1 : Counts[K])){Items=Old;return false;}
-    Serial+=100;return true;
+// [AI: ChatGPT] 시작 - 인벤토리 직렬화·임시 할당 경량화
+    Serial+=100;++Revision;return true;
+// [AI] 끝
 }

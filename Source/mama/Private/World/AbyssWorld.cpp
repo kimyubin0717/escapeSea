@@ -132,7 +132,7 @@ void AAbyssGameMode::AddSite(const FVector& Position, int32 Kind, const FString&
     S.Position = Abyss::Map(Position);
     S.Kind = Kind;
     S.Name = Name;
-    if (Kind<3)
+    if (Kind<3 && !bImportedCity)
         Shape(Position+FVector(0,0,8),FVector(1.25,1.25,0.16),FLinearColor(0.08,0.18,0.22),false,TEXT("Cylinder"));
     FLinearColor Color = Kind == 3 ? FLinearColor(0.15, 1, 0.55) : (Kind == 4 ? FLinearColor(0.04, 0.4, 0.15) : Abyss::Gold);
     if (Kind >= 5) Color = Abyss::Teal;
@@ -142,7 +142,8 @@ void AAbyssGameMode::AddSite(const FVector& Position, int32 Kind, const FString&
     UPointLightComponent* L = NewObject<UPointLightComponent>(S.Visual);
     L->SetupAttachment(C);
     L->SetRelativeLocation(FVector(0,0,150));
-    L->SetIntensity(Kind >= 5 ? 350 : 1000);
+    L->SetIntensity(bImportedCity ? 0.f : Kind >= 5 ? 350.f : 1000.f);
+    L->SetCastShadows(false);
     L->SetLightColor(Color);
     L->SetAttenuationRadius(400);
     L->RegisterComponent();
@@ -326,10 +327,36 @@ void AAbyssGameMode::BuildImportedCity()
     TArray<AActor*> Caches, Roofs, Opened, Walls, Uppers;
     for (TActorIterator<AActor> It(GetWorld()); It; ++It)
     {
+// [AI: ChatGPT] 시작 - 정비소 출입구 방향 복구
+        if(It->ActorHasTag(TEXT("AbyssInterior_RepairBay")) && It->ActorHasTag(TEXT("AbyssInteriorWall")))
+        {
+            auto* Wall=It->FindComponentByClass<UStaticMeshComponent>();
+            if(Wall && Wall->GetStaticMesh() && Wall->GetStaticMesh()->GetName()==TEXT("SM_RepairBay_Walls") && It->GetActorScale3D().Y>0)
+            {
+                // FBX handedness mirrored the south shutter and pedestrian opening relative to their placed actors.
+                const FVector Size=It->GetActorScale3D().GetAbs();
+                const FVector From=It->GetActorLocation()+FVector(1070*Size.X,-710*Size.Y,70),To=It->GetActorLocation()+FVector(870*Size.X,-710*Size.Y,70);
+                FCollisionQueryParams DoorQuery;
+                if(const APawn* Diver=UGameplayStatics::GetPlayerPawn(this,0))DoorQuery.AddIgnoredActor(Diver);
+                if(GetWorld()->SweepTestByChannel(From,To,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeSphere(36),DoorQuery))
+                {
+                    const FVector Scale=It->GetActorScale3D();Wall->SetMobility(EComponentMobility::Movable);
+                    It->SetActorScale3D(FVector(Scale.X,-Scale.Y,Scale.Z));
+                    const bool Clear=!GetWorld()->SweepTestByChannel(From,To,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeSphere(36),DoorQuery);
+                    if(!Clear)It->SetActorScale3D(Scale);
+                    UE_LOG(LogTemp,Display,TEXT("REPAIR_BAY_DOOR_ORIENTATION %s"),Clear?TEXT("restored"):TEXT("unchanged; authored passage still blocked"));
+                }
+            }
+        }
+// [AI] 끝
         if (It->ActorHasTag(TEXT("AbyssRoamingKraken"))) RoamingKraken=*It;
         if ((It->ActorHasTag(TEXT("AbyssCacheSafe")) || It->ActorHasTag(TEXT("AbyssCacheCrate"))) &&
             !It->ActorHasTag(TEXT("AbyssExplorationCache"))) Caches.Add(*It);
         if (It->ActorHasTag(TEXT("AbyssUpperStorey"))) Uppers.Add(*It);
+        if(const auto* Part=It->FindComponentByClass<UStaticMeshComponent>();Part&&Part->GetStaticMesh()&&Part->GetStaticMesh()->GetName()==TEXT("SM_RepairBay_Gantry"))
+        {
+            It->Tags.AddUnique(TEXT("AbyssInteriorWall"));It->Tags.AddUnique(TEXT("AbyssInterior_RepairBay"));
+        }
         if (It->ActorHasTag(TEXT("AbyssInteriorRoof"))) Roofs.Add(*It);
         if (It->ActorHasTag(TEXT("AbyssInteriorWall"))) Walls.Add(*It);
         if (It->ActorHasTag(TEXT("AbyssCutawayMaterial")))
@@ -363,6 +390,8 @@ void AAbyssGameMode::BuildImportedCity()
     });
     for (const auto& Site : AuthoredSites) PlaceSite(Site.Position, Site.Kind);
     DressSalvageSites(Sites);
+    Roofs.Sort([](const AActor& A,const AActor& B){return A.GetName()<B.GetName();});
+    int32 LobbyOrdinal=0;
     for (AActor* Roof : Roofs)
     {
         if (Roof->ActorHasTag(TEXT("AbyssInterior_SeaCave"))) Walls.AddUnique(Roof);
@@ -372,6 +401,32 @@ void AAbyssGameMode::BuildImportedCity()
             if (Tag.ToString().StartsWith(TEXT("AbyssInterior_Lobby_")))
                 for (AActor* Upper : Uppers) if (Upper->ActorHasTag(Tag)) Interior.UpperStorey=Upper;
         Roof->GetActorBounds(false,Interior.Center,Interior.Extent);
+        // Roof bounds include eaves; use the actual shell floor to avoid cutaway outside the walls.
+        if(auto* RoofMesh=Roof->FindComponentByClass<UStaticMeshComponent>();RoofMesh&&RoofMesh->GetStaticMesh())
+        {
+            const FString Name=RoofMesh->GetStaticMesh()->GetName();
+            if(Name==TEXT("SM_CityMarketRoof")||Name==TEXT("SM_CityBankRoof"))
+            {
+                const FVector Scale=Roof->GetActorScale3D(),Forward=Roof->GetActorForwardVector(),Right=Roof->GetActorRightVector();
+                const float X=(Name==TEXT("SM_CityBankRoof")?600.f:500.f)*FMath::Abs(Scale.X);
+                const float Y=(Name==TEXT("SM_CityBankRoof")?500.f:400.f)*FMath::Abs(Scale.Y);
+                Interior.Extent.X=FMath::Abs(Forward.X)*X+FMath::Abs(Right.X)*Y;
+                Interior.Extent.Y=FMath::Abs(Forward.Y)*X+FMath::Abs(Right.Y)*Y;
+            }
+        }
+        for (FName Tag:Roof->Tags)
+            if (Tag.ToString().StartsWith(TEXT("AbyssInterior_Lobby_")))
+                Interior.bRefuge=(LobbyOrdinal++%4)==0;
+// [AI: ChatGPT] 시작 - 종합 검수 입구·기존 검사 호환 수정
+        // These older rooms have south doors but unrotated roof actors.
+        const bool SouthDoor=Roof->ActorHasTag(TEXT("AbyssInterior_PortAuth_Lobby")) ||
+            Roof->Tags.ContainsByPredicate([](FName Tag){return Tag.ToString().Contains(TEXT("Warehouse"));});
+        const FVector Forward=SouthDoor ? FVector(0,1,0) : Roof->GetActorForwardVector();
+        const float Reach=FMath::Abs(Forward.X)*Interior.Extent.X+FMath::Abs(Forward.Y)*Interior.Extent.Y;
+        Interior.Entrance=Interior.Center-Forward*(Reach+90.f);
+        Interior.Entrance.Z=95.f;
+        if(Roof->ActorHasTag(TEXT("AbyssInterior_RepairBay")))Interior.Entrance=FVector(Interior.Center.X+Interior.Extent.X+90,Interior.Center.Y-710*FMath::Abs(Roof->GetActorScale3D().Y),95);
+// [AI] 끝
         for (AActor* Wall : Walls)
         {
             const bool bSameRoom=Roof->Tags.ContainsByPredicate([&](FName Tag)
@@ -417,6 +472,7 @@ void AAbyssGameMode::BuildImportedCity()
         }
         if (Site.OpenedVisual)
         {
+            if(auto* Root=Site.OpenedVisual->GetRootComponent())Root->SetMobility(EComponentMobility::Movable);
             Site.OpenedVisual->SetActorTransform(Cache->GetActorTransform());
             Site.OpenedVisual->SetActorHiddenInGame(true);
         }
@@ -424,18 +480,22 @@ void AAbyssGameMode::BuildImportedCity()
     if (GetWorld()->GetMapName().EndsWith(TEXT("_Mk2")))
     {
         bWelderRequired=true;
+        FVector GearOrigin(-440,19100,74);
+        TArray<AActor*> GearStarts;UGameplayStatics::GetAllActorsWithTag(this,TEXT("AbyssPlayerSpawn"),GearStarts);
+        if(!GearStarts.IsEmpty())GearOrigin=GearStarts[0]->GetActorLocation();
         for (int32 Kind : {FAbyssSite::Fins, FAbyssSite::Welder})
         {
             const bool Fins=Kind==FAbyssSite::Fins;
             const FString Name=Fins ? TEXT("SM_Fin") : TEXT("SM_Welder");
             auto* Asset=LoadObject<UStaticMesh>(nullptr,*(TEXT("/Game/IntegratedCity/Equipment/Meshes/")+Name));
             if (!ensure(Asset)) continue;
-            FVector Deck(-740,Fins ? 19040 : 19300,4);
+            FVector Deck=GearOrigin+FVector(-300,Fins?-60:200,-70);
             FHitResult Ground;
             if (GetWorld()->LineTraceSingleByChannel(Ground,Deck+FVector(0,0,140),Deck-FVector(0,0,200),ECC_WorldStatic))
                 Deck.Z=Ground.ImpactPoint.Z;
             auto* Actor=GetWorld()->SpawnActor<AActor>();
             auto* Mesh=NewObject<UStaticMeshComponent>(Actor);
+            Mesh->SetMobility(EComponentMobility::Movable);
             Actor->SetRootComponent(Mesh);
             Mesh->SetStaticMesh(Asset);
             Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -452,6 +512,7 @@ void AAbyssGameMode::BuildImportedCity()
     AppendExplorationCaches();
     SetCacheLayout(FMath::Rand());
     SpawnCityHunters();
+    CreateInteractionEffects();
 }
 
 
@@ -468,6 +529,26 @@ void AAbyssGameMode::SetResourceDropLayout(int32 Seed)
     for (int32 Index = Slots.Num()-1; Index > 0; --Index) Slots.Swap(Index, Random.RandRange(0, Index));
 
     const int32 DropsPerType = FMath::Min(8, Slots.Num()/3);
+    // New dives spread refills across the four districts; old saves retain their original seeded layout.
+    if (ResourceLayoutVersion>=2)
+    {
+        TArray<int32> Selected[2],Remaining=Slots;
+        // Reserve one of each kind per district before filling extra drops. Never steal a sparse district's pair.
+        for (int32 Type=0;Type<2;++Type)
+            for (int32 District=0;District<4 && Selected[Type].Num()<DropsPerType;++District)
+            {
+                const int32 Pick=Remaining.IndexOfByPredicate([&](int32 Id)
+                {
+                    const FVector At=Sites[Id].Position;
+                    return (At.X>=0 ? 1 : 0)+(At.Y>=0 ? 2 : 0)==District;
+                });
+                if (Pick!=INDEX_NONE) {Selected[Type].Add(Remaining[Pick]);Remaining.RemoveAt(Pick);}
+            }
+        for (int32 Type=0;Type<2;++Type)
+            while (Selected[Type].Num()<DropsPerType && !Remaining.IsEmpty())
+            {Selected[Type].Add(Remaining[0]);Remaining.RemoveAt(0);}
+        Slots=MoveTemp(Selected[0]);Slots.Append(Selected[1]);Slots.Append(Remaining);
+    }
     for (int32 Index = 0; Index < Slots.Num(); ++Index)
     {
         FAbyssSite& Site = Sites[Slots[Index]];

@@ -6,13 +6,13 @@ const assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
 const code=fs.readFileSync(path.join(root,'Content/UI/scripts/runtime.js'),'utf8');
 function setup(runtime){
-  const messages=[],nodes=new Map();
+  const messages=[],nodes=new Map(),frames=[];
   const node=id=>{if(!nodes.has(id))nodes.set(id,{checked:true,style:{}});return nodes.get(id);};
-  const ctx=vm.createContext({URLSearchParams,location:{search:runtime?'?runtime=1':''},console:{log:s=>messages.push(s)},document:{body:{classList:{add(){}}}},requestAnimationFrame(){},performance:{now:()=>0},render(){},notifyToast(){}});
+  const ctx=vm.createContext({URLSearchParams,location:{search:runtime?'?runtime=1':''},console:{log:s=>messages.push(s)},document:{body:{classList:{add(){}}}},requestAnimationFrame(fn){frames.push(fn);},performance:{now:()=>0},render(){},notifyToast(){}});
   vm.runInContext(`
     let snapshotForTest=null,draggingForTest=false,rendersForTest=0;
     function render(){rendersForTest++;}
-    let state={oxygen:100},phase=0,view='menu',runActive=false,eventToasts=[],bag={selected:'a',items:[],definition:()=>({name:'item'})};
+    let state={oxygen:100},phase=0,view='menu',menuPanel='',runActive=false,eventToasts=[],bag={selected:'a',items:[],definition:()=>({name:'item'})};
     const $=id=>getNode(id),screen={querySelector:selector=>selector==='.zone'?getNode('zone'):selector==='.dragging'&&draggingForTest?{}:null};
     const base=()=>({oxygen:100});
     let localCalls=0;
@@ -22,7 +22,7 @@ function setup(runtime){
     function action(){} function moveCargo(){} function animate(){state.oxygen=-30;}
   `,Object.assign(ctx,{getNode:node}));
   ctx.window=ctx;vm.runInContext(code,ctx);
-  return {ctx,messages,node,run:s=>vm.runInContext(s,ctx)};
+  return {ctx,messages,node,frames,run:s=>vm.runInContext(s,ctx)};
 }
 const preview=setup(false);
 assert.equal(preview.ctx.abyssRuntime,undefined,'Preview must not install runtime bridge');
@@ -48,7 +48,22 @@ rt.ctx.abyssRuntime.receive({oxygen:35,menu:true,hasSave:false,phase:0,salvageTa
 assert.equal(rt.run('bag.selected'),null);
 assert.equal(rt.run('readSavedRun()'),null);
 assert.equal(rt.run('view'),'menu');
+const menuRenders=rt.run('rendersForTest');
+for(let i=0;i<20;i++)rt.ctx.abyssRuntime.receive({oxygen:35,menu:true,hasSave:false},[]);
+assert.equal(rt.run('rendersForTest'),menuRenders,'Repeated menu state must not restart background animations');
+rt.ctx.abyssRuntime.receive({oxygen:35,menu:true,hasSave:true},[]);
+assert.equal(rt.run('rendersForTest'),menuRenders+1,'Continue availability must still refresh');
+rt.run("menuPanel='settings';menuAction('settings')");
+const settingsRenders=rt.run('rendersForTest');
+rt.ctx.abyssRuntime.receive({oxygen:35,menu:true},[]);
+assert.equal(rt.run('rendersForTest'),settingsRenders,'Runtime updates must preserve a slider being dragged');
+rt.ctx.sendAudioSettings({music:25,effects:0});
+assert.deepEqual(JSON.parse(JSON.parse(rt.messages.at(-1).slice('ABYSS_ACTION:'.length)).payload),{music:25,effects:0});
 const rawState={oxygen:88.4624,battery:102.2495,health:64.9,guide:'부두 오리발을 [E]로 챙기세요 · 12m',menu:false,phase:0,salvageTarget:.4,salvageWindow:.17};
+rt.ctx.abyssRuntime.receive({...rawState,hurt:1},[]);
+assert.equal(rt.node('hitFeedback').style.opacity,'1','A hit activates the persistent red screen edge');
+rt.ctx.abyssRuntime.receive({...rawState,hurt:1,menu:true},[]);
+assert.equal(rt.node('hitFeedback').style.opacity,'0','Menu hides hit feedback');
 rt.ctx.abyssRuntime.receive(rawState,[]);
 assert.equal(rt.run('state.oxygen'),89);
 assert.equal(rt.run('state.battery'),103);
@@ -64,11 +79,55 @@ rt.run('draggingForTest=false');
 rt.ctx.abyssRuntime.receive({...rawState,inventory:true},[]);
 assert.equal(rt.run('rendersForTest'),renderCount+1,'Rendering resumes when the drag ends');
 const layout=fs.readFileSync(path.join(root,'Content/UI/scripts/app.js'),'utf8').match(/function fitScreen\(\)\{[\s\S]*?\n\}/)[0];
-for(const [width,height] of [[1280,720],[720,1280],[2560,1080]]){
+for(const [width,height] of [[1280,720],[720,1280],[2560,1080],[1280,800]]){
   const target={style:{}};
   vm.runInNewContext(layout+';fitScreen();',{screen:target,$:()=>({clientWidth:width,clientHeight:height})});
   const scale=Number(target.style.transform.slice(6,-1));
   assert.ok(1600*scale<=width && 900*scale<=height,'Inventory canvas fits both viewport dimensions');
+  target.className='title-screen';
+  vm.runInNewContext(layout+';fitScreen();',{screen:target,$:()=>({clientWidth:width,clientHeight:height})});
+  assert.ok(Math.abs(parseFloat(target.style.width)*scale-width)<.001,'Title background fills viewport width');
+  assert.ok(Math.abs(parseFloat(target.style.height)*scale-height)<.001,'Title background fills viewport height');
 }
-console.log('PASS: preview isolation, C++ state, salvage bounds, inventory, input, menu, save routing, integer display and viewport fit');
+// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
+rt.ctx.abyssRuntime.receive({...rawState,drone:{aiming:true}},[]);
+const aimRenders=rt.run('rendersForTest');
+rt.ctx.abyssRuntime.receive({...rawState,drone:{aiming:true},notice:'지정 불가 · 평평한 지점을 선택하세요'},[]);
+assert.equal(rt.run('rendersForTest'),aimRenders,'Targeting must preserve pointer elements between snapshots');
+assert.equal(rt.node('drone-aim-notice').textContent,'지정 불가 · 평평한 지점을 선택하세요','Rejected target explains the failure without recreating the aim UI');
+rt.ctx.abyssRuntime.receive({...rawState,drone:{aiming:false}},[]);
+assert.equal(rt.run('rendersForTest'),aimRenders+1,'Closing targeting restores the normal HUD');
+// [AI] 끝
+// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+const startup=setup(true);
+startup.ctx.abyssRuntime.receive(null,[]);
+assert.equal(startup.frames.length,0,'Invalid snapshots cannot finish loading');
+startup.ctx.abyssRuntime.receive({menu:true,hasSave:false,hasCheckpoint:false},[]);
+assert.deepEqual(startup.messages,['ABYSS_UI_READY'],'Loading stays active until the first UI frame');
+assert.equal(startup.frames.length,1);
+startup.frames.shift()();
+assert.equal(startup.messages.at(-1),'ABYSS_UI_PRESENTED','First UI frame acknowledges that loading may finish');
+startup.ctx.abyssRuntime.receive({menu:true,hasSave:false,hasCheckpoint:false},[]);
+assert.equal(startup.frames.length,0,'Presented acknowledgement is sent only once');
+const checkpointRenders=startup.run('rendersForTest');
+startup.ctx.abyssRuntime.receive({menu:true,hasSave:false,hasCheckpoint:true},[]);
+assert.equal(startup.run('rendersForTest'),checkpointRenders+1,'Checkpoint availability refreshes the menu');
+startup.run("menuAction('checkpoint')");
+assert.equal(JSON.parse(startup.messages.at(-1).slice('ABYSS_ACTION:'.length)).action,'checkpoint','Checkpoint load goes to C++');
+// [AI] 끝
+console.log('PASS: UI runtime, drone feedback, first-frame loading acknowledgement and checkpoint routing');
+// [AI: ChatGPT] 시작 - HUD 재생성 절감 회귀 검사
+const economical=setup(true),hud={menu:false,oxygen:90,battery:100,health:100,elapsed:5.1,drone:{cooldown:9.1,hurtAge:2.1,chaseAge:3.1}};
+economical.ctx.abyssRuntime.receive(hud,[]);const initialHud= economical.run('rendersForTest');
+for(let i=0;i<8;i++)economical.ctx.abyssRuntime.receive({...hud,elapsed:5.1+i*.1,drone:{cooldown:9.1,hurtAge:2.1+i,chaseAge:3.1+i}},[]);
+assert.equal(economical.run('rendersForTest'),initialHud,'Invisible time fractions and recommendation history do not recreate the HUD');
+economical.ctx.abyssRuntime.receive({...hud,oxygen:89},[]);
+assert.equal(economical.run('rendersForTest'),initialHud+1,'A visible resource change still updates the HUD');
+economical.ctx.abyssRuntime.receive({...hud,menu:true},[]);const paused= economical.run('rendersForTest');
+economical.ctx.abyssRuntime.receive(hud,[]);
+assert.equal(economical.run('rendersForTest'),paused+1,'Resume always replaces the menu with the HUD');
+economical.ctx.abyssRuntime.receive({...hud,hurt:1,escapePhase:2},[]);
+assert.equal(economical.node('hitFeedback').style.opacity,'0','Cinematic cabin warning does not retain a diver damage overlay');
+console.log('PASS: unchanged HUD reuse, live resource changes, resume and cinematic hit-overlay isolation');
+// [AI] 끝
 

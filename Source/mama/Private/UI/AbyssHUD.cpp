@@ -1,4 +1,8 @@
 #include "UI/AbyssHUD.h"
+// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
+#include "Drone/AbyssDroneComponent.h"
+// [AI] 끝
+#include "Status/AbyssConditionsComponent.h"
 #include "UI/AbyssUIComponent.h"
 #include "Player/AbyssController.h"
 #include "Game/AbyssGameLookup.h"
@@ -10,7 +14,7 @@ void AAbyssHUD::DrawHUD()
 {
     Super::DrawHUD();
     const auto* Controller = Cast<AAbyssController>(GetOwningPlayerController());
-    if (Controller && Controller->GameUI && Controller->GameUI->IsConnected()) return;
+    const bool bHtmlHUD=Controller && Controller->GameUI && Controller->GameUI->IsConnected();
     const AAbyssGameMode* Game = Abyss::Game(this);
     if (!Canvas || !GEngine || !Game || Canvas->SizeX <= 0 || Canvas->SizeY <= 0) return;
 
@@ -48,12 +52,104 @@ void AAbyssHUD::DrawHUD()
         const float Fill = FMath::Clamp(Value, 0.f, 1.f);
         if (Fill > 0) Box(X, Y, Width*Fill, 4, Color);
     };
+    const APawn* Diver = UGameplayStatics::GetPlayerPawn(this, 0);
+    const FAbyssSite* Supply=Game->SurvivalTarget();
+    const FAbyssSite* GuideSite = Supply ? Supply : Game->FirstDiveTarget();
+    const auto* Drone=Game->DroneSupport.Get();
+    auto DrawNavigationMap=[&](float MapX,float MapY)
+    {
+        Card(MapX, MapY, 197, 188, Line);
+        Text(Game->bImportedCity ? TEXT("ABYSSAL CITY") : TEXT("SEAFLOOR"), MapX+14, MapY+10, Mint, .83f);
+        const float MX = MapX+98, MY = MapY+103;
+        Text(TEXT("N"), MX-4, MY-73, Muted, .67f);
+        for (int32 I=-2; I<=2; ++I)
+        {
+            const float Offset = I*25.f;
+            Box(MX+Offset, MY-62, 1, 124, Line);
+            Box(MX-72, MY+Offset, 144, 1, Line);
+        }
+        const float Extent = FMath::Max(1.f, Game->MapHalfExtent);
+        auto Dot = [&](const FVector& Pos, float Size, FLinearColor Color)
+        {
+            const float X = MX + FMath::Clamp(Pos.Y / Extent, -1., 1.)*70;
+            const float Y = MY - FMath::Clamp(Pos.X / Extent, -1., 1.)*59;
+            Box(X-Size/2, Y-Size/2, Size, Size, Color);
+        };
+        for (const FAbyssSite& Site : Game->Sites)
+        {
+            if (Site.bUsed || Site.Kind == 4) continue;
+            const bool bSalvage = Site.Kind < 3 || Site.Kind == FAbyssSite::LootCache;
+            const bool bTerminal = Site.Kind >= 5 && Site.Kind <= 8;
+            const FLinearColor DotColor = Site.ResourceDrop == EAbyssResourceDrop::Battery ? FLinearColor(.39f,.66f,1.f) : bSalvage ? Amber : Mint;
+            Dot(Site.Position, bTerminal ? 5.f : 3.f, DotColor);
+        }
+        if (GuideSite)
+        {
+            Dot(GuideSite->Position, 12.f, Amber);
+            Dot(GuideSite->Position, 6.f, Panel);
+        }
+        if (Diver)
+        {
+            const FVector Position = Diver->GetActorLocation();
+            Dot(Position, 7, Ink);
+            if (Game->Sites.IsValidIndex(Game->HarborHatchIndex))
+            {
+                const int32 Meters = FMath::RoundToInt(FVector::Dist2D(Position, Game->Sites[Game->HarborHatchIndex].Position)/100.f);
+                Text(FString::Printf(TEXT("Nautilus hatch  %d m"), Meters), MapX+14, MapY+160, Mint, .78f);
+            }
+            const auto Sonar = [&](const AActor* Creature, float Range)
+            {
+                if (Creature && FVector::DistSquared2D(Position, Creature->GetActorLocation()) <= FMath::Square(Range))
+                    Dot(Creature->GetActorLocation(), 6, Danger);
+            };
+            Sonar(Game->Hunter, 950.f);
+            for (const FAbyssHunter& Enemy : Game->ExtraHunters) Sonar(Enemy.Actor, 950.f);
+            Sonar(Game->RoamingKraken, 1800.f);
+        }
+    };
+    if(bHtmlHUD)
+    {
+        if(Game->bStartupUIReady&&!Game->bMenu&&!Game->bInventory&&!Game->bEnded&&Game->EscapePhase==0&&(!Drone||(!Drone->bChoiceOpen&&!Drone->bAiming)))
+            DrawNavigationMap(1375,350);
+        return;
+    }
     const auto Critical = [&](float Percent) { return Percent <= 30 ? Danger : Mint; };
     const float OxygenPercent = 100.f * Game->Oxygen / Game->OxygenCapacity;
     const float Lamp = 100.f * Game->BatteryRemaining / FMath::Max(1.f, Game->FlashlightDuration);
     const int32 Seconds = FMath::Max(0, FMath::FloorToInt(Game->Elapsed));
     const FString Time = FString::Printf(TEXT("%02d:%02d"), Seconds/60, Seconds%60);
+// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
+    if(Drone && Drone->bChoiceOpen)
+    {
+        Box(0,0,W,H,Panel);
+        Center(TEXT("탐사 드론 · 기능 하나 선택 · 선택 후 변경 불가"),W/2,80,Mint,1.3f);
+        for(int32 I=0;I<Drone->State.Candidates.Num();++I)
+        {
+            const int32 Id=Drone->State.Candidates[I];const float Y=160+I*170;
+            Card(100,Y,W-200,150,Line);
+            Text(FString::Printf(TEXT("[%d] %s"),I+1,*UAbyssDroneComponent::FeatureName(Id)),120,Y+15,Mint,1.2f);
+            Text(UAbyssDroneComponent::FeatureEffect(Id),120,Y+58,Ink,.75f);
+            if(Drone->State.Reasons.IsValidIndex(I))Text(Drone->State.Reasons[I],120,Y+103,Muted,.75f);
+        }
+        Center(TEXT("[1] [2] [3] 선택 · [ESC] 보류 · 후보 유지 · [G] 다시 열기 · 월드 일시 정지"),W/2,H-65,Muted,.9f);
+        return;
+    }
+    if(Drone && Drone->bAiming)
+    {
+        Card(W/2-450,H-130,900,90,Mint);
+        Center(TEXT("소음 지점 지정 · 14m 안의 바닥 클릭 · [X] / [ESC] 취소"),W/2,H-110,Ink,.9f);
+        if(Game->NoticeTime>0)Center(Game->Notice,W/2,H-75,Muted,.8f);
+        return;
+    }
+// [AI] 끝
 
+// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+    if(Game->AtCheckpoint())
+    {
+        Card(W/2-360,H-90,720,55,Mint);
+        Center(TEXT("[E] 잠수함 중간 저장 · 자동 저장과 별도 보관"),W/2,H-75,Ink,.95f);
+    }
+// [AI] 끝
     if (Game->bEnded)
     {
         const FLinearColor Accent = Game->bWon ? Mint : Danger;
@@ -78,12 +174,10 @@ void AAbyssHUD::DrawHUD()
             FString::Printf(TEXT("%d / 2"), Game->Inventory[I]), 252, Y,
             Game->Repaired[I] ? Mint : Tint, .85f);
     }
-    const APawn* Diver = UGameplayStatics::GetPlayerPawn(this, 0);
-    const FAbyssSite* GuideSite = Game->FirstDiveTarget();
     FString Hint = Stage<3 ? TEXT("Unlock safes and crates. Bring parts to port.") : TEXT("Return to the submarine to escape.");
     if (GuideSite && Diver)
     {
-        const TCHAR* Target = GuideSite->Kind == FAbyssSite::Fins ? TEXT("Dock fins") :
+        const TCHAR* Target = Supply ? (Supply->ResourceDrop==EAbyssResourceDrop::Oxygen ? TEXT("Oxygen refill") : TEXT("Lamp battery")) : GuideSite->Kind == FAbyssSite::Fins ? TEXT("Dock fins") :
             GuideSite->Kind == FAbyssSite::Welder ? TEXT("Dock welder") : TEXT("Supply cache");
         Hint = FString::Printf(TEXT("%s  %d m  |  Follow gold marker"), Target,
             FMath::RoundToInt(FVector::Dist2D(Diver->GetActorLocation(),GuideSite->Position)/100.0));
@@ -117,55 +211,7 @@ void AAbyssHUD::DrawHUD()
         Text(Game->Notice, 46, 191, Ink, .78f);
     }
 
-    const float MapX = W-225, MapY = H-260;
-    Card(MapX, MapY, 197, 188, Line);
-    Text(Game->bImportedCity ? TEXT("ABYSSAL CITY") : TEXT("SEAFLOOR"), MapX+14, MapY+10, Mint, .83f);
-    const float MX = MapX+98, MY = MapY+103;
-    Text(TEXT("N"), MX-4, MY-73, Muted, .67f);
-    for (int32 I=-2; I<=2; ++I)
-    {
-        const float Offset = I*25.f;
-        Box(MX+Offset, MY-62, 1, 124, Line);
-        Box(MX-72, MY+Offset, 144, 1, Line);
-    }
-    const float Extent = FMath::Max(1.f, Game->MapHalfExtent);
-    auto Dot = [&](const FVector& Pos, float Size, FLinearColor Color)
-    {
-        const float X = MX + FMath::Clamp(Pos.Y / Extent, -1., 1.)*70;
-        const float Y = MY - FMath::Clamp(Pos.X / Extent, -1., 1.)*59;
-        Box(X-Size/2, Y-Size/2, Size, Size, Color);
-    };
-    for (const FAbyssSite& Site : Game->Sites)
-    {
-        if (Site.bUsed || Site.Kind == 4) continue;
-        const bool bSalvage = Site.Kind < 3 || Site.Kind == FAbyssSite::LootCache;
-        const bool bTerminal = Site.Kind >= 5 && Site.Kind <= 8;
-        const FLinearColor DotColor = Site.ResourceDrop == EAbyssResourceDrop::Battery ? FLinearColor(.39f,.66f,1.f) : bSalvage ? Amber : Mint;
-        Dot(Site.Position, bTerminal ? 5.f : 3.f, DotColor);
-    }
-    if (GuideSite)
-    {
-        Dot(GuideSite->Position, 12.f, Amber);
-        Dot(GuideSite->Position, 6.f, Panel);
-    }
-    if (Diver)
-    {
-        const FVector Position = Diver->GetActorLocation();
-        Dot(Position, 7, Ink);
-        if (Game->Sites.IsValidIndex(Game->HarborHatchIndex))
-        {
-            const int32 Meters = FMath::RoundToInt(FVector::Dist2D(Position, Game->Sites[Game->HarborHatchIndex].Position)/100.f);
-            Text(FString::Printf(TEXT("Nautilus hatch  %d m"), Meters), MapX+14, MapY+160, Mint, .78f);
-        }
-        const auto Sonar = [&](const AActor* Creature, float Range)
-        {
-            if (Creature && FVector::DistSquared2D(Position, Creature->GetActorLocation()) <= FMath::Square(Range))
-                Dot(Creature->GetActorLocation(), 6, Danger);
-        };
-        Sonar(Game->Hunter, 950.f);
-        for (const FAbyssHunter& Enemy : Game->ExtraHunters) Sonar(Enemy.Actor, 950.f);
-        Sonar(Game->RoamingKraken, 1800.f);
-    }
+    DrawNavigationMap(W-225,H-260);
 
     Card(28, H-64, 470, 47, Line);
     Text(TEXT("WASD / ARROWS   Swim       MOUSE   Camera       V   View"), 41, H-57, Ink, .90f);
@@ -175,7 +221,23 @@ void AAbyssHUD::DrawHUD()
     if (Game->FinsRemaining>0)
         Text(FString::Printf(TEXT("Fins +50%%  /  %ds"), FMath::CeilToInt(Game->FinsRemaining)), 30, H-110, Mint, .86f);
     if (Game->bHidden) Text(TEXT("Hidden in kelp"), 30, H-88, Mint, .86f);
-    else if (Game->bInsideBuilding) Text(TEXT("Flooded shelter"), 30, H-88, Mint, .86f);
+    else if (Game->bInsideBuilding)
+        for (const FAbyssCityInterior& Room:Game->CityInteriors)
+            if (Room.bInside)
+            {
+                Text(Room.bRefuge ? TEXT("Refuge / oxygen still drains") : TEXT("Hunters can search this building"),30,H-88,Room.bRefuge ? Mint : Amber,.86f);
+                break;
+            }
+    const auto& Effect=Game->Conditions->GetState();
+    const bool Warning=Effect.Pending!=EAbyssCondition::None;
+    const uint8 Kind=static_cast<uint8>(Warning ? Effect.Pending : Effect.Active);
+    if (Kind>0 && Kind<=4)
+    {
+        const TCHAR* EffectNames[]={TEXT(""),TEXT("Darkness / use your lamp"),TEXT("Reversed controls / check your direction"),TEXT("Fast breathing / stop boosting"),TEXT("Cold / leave more space to escape")};
+        Card(W/2-280,H-240,560,80,Amber);
+        Center(EffectNames[Kind],W/2,H-225,Amber,.86f);
+        Center(FString::Printf(TEXT("%ds until %s"),FMath::CeilToInt(Effect.Remaining),Warning ? TEXT("onset / controls still normal") : TEXT("recovery")),W/2,H-195,Ink,.80f);
+    }
     const bool Salvaging = Game->SalvageSite != INDEX_NONE;
     const int32 Nearby = Game->NearestSite();
     if (Nearby != INDEX_NONE && !Salvaging && !Game->bInventory)
@@ -213,7 +275,7 @@ void AAbyssHUD::DrawHUD()
         Slot(0,Y+220,TEXT("Dive light"),FString::Printf(TEXT("%ds  [F]"),FMath::CeilToInt(Game->BatteryRemaining)),Mint);
         Slot(1,Y+220,TEXT("Swim fins"),Game->FinsRemaining>0 ? FString::Printf(TEXT("%ds left"),FMath::CeilToInt(Game->FinsRemaining)) : FString(TEXT("Inactive")),Game->FinsRemaining>0 ? Mint : Muted);
         Slot(2,Y+220,TEXT("Welder"),Game->bHasWelder ? TEXT("Equipped") : TEXT("At harbor"),Game->bHasWelder ? Mint : Amber);
-        Text(Stage<3 ? FString::Printf(TEXT("Next: terminal %02d  /  %s"),Stage+1,Names[Stage]) : FString(TEXT("Repairs complete. Return to the hatch.")),X+24,Y+332,Ink,.92f);
+        Text(Stage<3 ? FString::Printf(TEXT("Next: stage %02d  /  %s"),Stage+1,Names[Stage]) : FString(TEXT("Repairs complete. Return to the hatch.")),X+24,Y+332,Ink,.92f);
     }
     if (Salvaging)
     {

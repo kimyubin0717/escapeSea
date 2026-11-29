@@ -1,6 +1,19 @@
 'use strict';
 // Keep saved event identifiers in English; translate only their visible text.
 const KO_TEXT={
+  '[E] Equip fins / +50% swim speed for 60s':'[E] 오리발 장착 · 60초 동안 수영 속도 +50%',
+  'SAFE':'금고','SUPPLY CRATE':'보급 상자',
+  'Saved dive restored.':'저장된 잠수를 이어갑니다.',
+  'Search buildings for locked caches. Repair the white Nautilus Mk2 and escape.':'도시의 보급함에서 부품을 모아 잠수함을 수리하고 탈출하세요.',
+  'Fins equipped / swim speed +50% for 60 seconds':'오리발 장착 · 60초 동안 수영 속도가 50% 빨라집니다.',
+  'Welder secured / ready for submarine repairs':'용접기 확보 · 잠수함을 수리할 수 있습니다.',
+  'SALVAGE CHECK / Press SPACE inside the green zone. Failure attracts the stalker.':'초록 구간에서 [SPACE] · 실패하면 추적자가 소리를 듣고 다가옵니다.',
+  'CHECK FAILED / lock noise carries 28 m. Move away!':'잠금 해제 실패 · 소음이 멀리 퍼졌습니다. 자리를 피하세요!',
+  'Reserve oxygen tank used.':'예비 산소통을 사용해 산소를 회복했습니다.',
+  'STALKER HIT / swim away!':'피격! 장애물 뒤로 벗어나세요.',
+  'FLASHLIGHT LOW / less than 20 seconds. Press F to conserve power.':'손전등 배터리가 부족합니다. [F]로 꺼서 아끼세요.',
+  'FLASHLIGHT BATTERY DEPLETED. Find a spare battery.':'손전등 배터리가 소진됐습니다. 배터리 보급품을 찾아주세요.',
+  'FLASHLIGHT BATTERY EMPTY. Find a spare battery.':'손전등 배터리가 없습니다. 배터리 보급품을 찾아주세요.',
   'POWER CELL':'전력 전지','HULL ALLOY':'선체 합금','DRIVE PART':'추진 부품','OXYGEN TANK':'산소통','FLASHLIGHT':'손전등',
   'THE WORLD IS SUBMERGED. Salvage 2 of each part. Repair NAUTILUS. Escape.':'물에 잠긴 도시에서 부품을 종류별로 2개씩 모아 잠수함을 수리하고 탈출하세요.',
   'Not enough parts. Collect 2 POWER CELL.':'전력 전지가 부족합니다. 2개를 모아주세요.',
@@ -29,8 +42,13 @@ const KO_TEXT={
 };
 function ko(value){
   let text=String(value);
+// [AI: ChatGPT] 시작 - 상자 회수 안내 언어 일치
+  if(text==='[E] UNLOCK SUPPLY CRATE / timing check')return '[E] 보급함 열기 · 타이밍 맞추기';
+// [AI] 끝
   if(KO_TEXT[text])return KO_TEXT[text];
   text=text.replace(/^\[E\] UNLOCK REPAIR STAGE (\d+) \/ (.+?)(?: \((\d+)\/2\))?$/,(_,step,item,count)=>`[E] ${step}단계 수리 시작 · ${ko(item)}${count!==undefined?` (${count}/2개)`:''}`)
+    .replace(/^CHECK SUCCESS \/ (.+) stored in inventory\.$/,(_,item)=>`${ko(item)} 회수 완료 · 장비 보관함에 넣었습니다.`)
+    .replace(/^(.+) opened \/ (.+) added to equipment\.$/,(_,site,item)=>`${ko(site)} 개방 · ${ko(item)} 1개를 확보했습니다.`)
     .replace(/^Collect 2 (.+)\.$/,(_,item)=>`${ko(item)} 2개가 필요합니다.`)
     .replace(/^(.+) installed\. Subsystem restored\.$/,(_,item)=>`${ko(item)} 설치 완료 · 장치를 복구했습니다.`);
   for(const key of ['POWER CELL','HULL ALLOY','DRIVE PART','OXYGEN TANK','FLASHLIGHT'])text=text.replaceAll(key,KO_TEXT[key]);

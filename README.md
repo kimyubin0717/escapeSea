@@ -1,29 +1,28 @@
-# 디지털 트윈 프로젝트
+# mama · 현재 작업 안내
 
-Unreal Engine 5.7 기반 해저 탐험 게임 프로젝트입니다.
+Unreal Engine 5.7 해저 탐험 게임이다. `mama.uproject` 또는 `Play Abyss.cmd`로 연다.
 
-## 내려받기
+| 필요한 정보 | 읽을 파일 |
+|---|---|
+| 전체 안정화 현재 상태·재개 | [PROGRESS.md](PROGRESS.md) |
+| 공통 기획·시스템 연결 | [GAME_DESIGN.md](GAME_DESIGN.md), [SYSTEM_MAP.md](SYSTEM_MAP.md) |
+| 문제·실제 검사·담당 잠금 | [ISSUES.md](ISSUES.md), [TEST_RESULTS.md](TEST_RESULTS.md), [WORK_LOCKS.md](WORK_LOCKS.md) |
+| 에셋 보존·검수 근거 | [ASSET_REGISTRY.md](ASSET_REGISTRY.md) |
+| 현재 할 일과 완료 체크 | [FINAL_REVIEW_TODO.md](FINAL_REVIEW_TODO.md) |
+| 요청 파트의 수정 위치 | [PARTS.md](PARTS.md) |
+| 현재 수정·검수 결과와 CPU/메모리 | [REVIEW_REPORT.md](REVIEW_REPORT.md) |
+| 공통 AI 작업 규칙 | [AGENTS.md](AGENTS.md) |
 
-Git과 Git LFS를 설치한 뒤 다음 명령으로 내려받습니다.
+기본 맵은 `Harbor_Mk2`, 런타임 코드는 `Source/mama`, 실제 UI는 `Content/UI`다. `Source/SourceArt`는 제작 원본이며 일반 코드 검색에서 제외한다.
 
-```powershell
-git lfs install
-git clone https://github.com/kimyubin0717/escapeSea.git
-cd escapeSea
-git lfs pull
-```
+모든 AI의 원본 수정·에디터 및 배포 즉시 반영 규칙은 [LIVE_PROJECT_RULES.md](LIVE_PROJECT_RULES.md)를 따른다. Codex·Claude·Gemini·Cursor·Copilot 진입 지침에 같은 규칙을 연결했다.
 
-맵·모델·텍스처는 Git LFS로 관리합니다. 위 명령으로 실제 에셋을 내려받으세요.
+## 보관 자료
 
-## 실행
+촬영 컷·완성/중간 영상·과거 로그·날짜별 작업 이력·구형 UI/게임 코드·백업은 `_Archive/20261129_cleanup/` 한곳에 이동했다. 삭제하지 않았다. 이동 기록은 해당 보관소의 `MOVE_MANIFEST.json`에 있으나 일반 개발에서는 보관소와 명세를 열지 않는다. 사용자가 보관 자료 확인/복원을 명시한 경우만 정확한 파일에 한정해 접근한다.
 
-Unreal Engine 5.7과 Visual Studio C++ 빌드 도구가 필요합니다.
-`mama.uproject`를 열고 게임 모듈을 빌드하거나, 포함된 `Build Mama.cmd`의
-로컬 엔진 경로를 확인한 뒤 실행하세요. `Play Abyss.cmd`로 게임을 시작합니다.
-일부 실행·제작 도구에는 제작 PC의 절대 경로가 있으므로 다른 PC에서는 조정이 필요합니다.
+최초 정리와 완료 이미지167개 보관 이후, 이번 안정화에서 구형 문서·도구5개와 완료 검수 이미지174개(약128MiB)를 추가 보관했다. 현재 기획·진행·검증 문서와 필요한 정확한 증거만 읽는다. 정리 명세는 `Saved/Automation/Review/Stabilization/document-organization.json`과 `completed-media-organization.json`이다. 코드·활성 에셋·설정·사용자 SaveGames·사용 중 빌드/캐시는 유지했다. `AGENTS.md`와 다른 AI별 지침/제외 설정에도 같은 보관 정책을 적용했다. 파일 접근 제외 설정은 운영체제 수준의 접근 차단과 같지 않다.
 
-소스, 설정, 콘텐츠, 제작 원본, UI와 도구를 포함합니다.
-빌드 결과, IDE 파일, 캐시, 개인 저장 데이터는 제외하며 필요 시 다시 생성합니다.
+영상 촬영·합성은 재요청 전 중지 상태다. 과거 중지 문서 대신 현재 `FINAL_REVIEW_TODO.md`와 `REVIEW_REPORT.md`를 따른다.
 
-작업 구조와 진행 상황은 `AGENTS.md`, `PARTS.md`, `PROGRESS.md`를 참고하세요.
-이번 업로드는 로컬 `mama` 폴더의 스냅샷이며 게임 빌드나 플레이 검수를 새로 수행하지 않았습니다.
+현재 구현 기능 전체: [FEATURES.md](FEATURES.md). 새 기능의 검수·배포 진행은 PROGRESS.md를 따른다.

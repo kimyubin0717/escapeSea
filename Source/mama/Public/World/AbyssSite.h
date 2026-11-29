@@ -27,4 +27,13 @@ struct FAbyssSite
     UPROPERTY() TObjectPtr<AActor> LabelVisual;
     UPROPERTY() TObjectPtr<AActor> InteriorRoof;
     UPROPERTY() TObjectPtr<AActor> OpenedVisual;
+    UPROPERTY() TObjectPtr<AActor> GroundFX;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Glints;
+    UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> GroundMaterial;
+    bool bGoalHighlighted=false;
+// [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
+    int8 InteractionTint=0;
+// [AI] 끝
+    FVector HoverOrigin=FVector::ZeroVector;
+    bool bFloating=false;
 };
