@@ -59,7 +59,7 @@ function syncBag(){
 }
 function itemIcon(kind){
   const shapes={tank:'<rect x="29" y="18" width="42" height="68" rx="17"/><path d="M42 18V9h16v9M29 45h42M29 66h42M46 9V4h17"/>',flashlight:'<path d="M12 37h47l16-12h13v50H75L59 63H12zM59 37v26M75 25v50M22 37v26M32 37v26M88 32l9-7M88 50h12M88 68l9 7"/>',power:'<path d="M31 20h38v65H31zM42 20V12h16v8M54 30L40 55h14l-7 20 18-28H51z"/>',hull:'<path d="M19 28h62v48H19zM19 28l15-12h62v48L81 76M34 16v47M19 76l15-13h62"/>',drive:'<circle cx="50" cy="50" r="15"/><path d="M48 35C20 4 10 33 35 49M64 45c40-8 26-37 1-15M47 65c-12 39 22 41 20 8M35 58C0 79 25 99 41 74"/>'};
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">${shapes[kind]}</svg>`;
+  return shapes[kind]?`<img class="item-art" src="images/item-${kind}.png" alt="" draggable="false">`:'';
 }
 function inventoryVitals(){
   const oxygen=state.oxygen,battery=Math.ceil(state.battery/120*100);
@@ -68,9 +68,9 @@ function inventoryVitals(){
 // [AI: ChatGPT] ?? - ??? ???????????? UI ??
 function inventoryHTML(){
   const selected=bag.items.find(i=>i.id===bag.selected);
-  return `<div class="title">인벤토리 · 장비 보관함</div><div class="bag-subtitle">잠수부 07 · 홀로그램 보관함 · 7 × 7</div><div class="bag-capacity">${bag.used} / 49칸</div>
+  return `<div class="title">장비 보관함</div><div class="bag-subtitle">잠수부 07 · 홀로그램 보관함 · 7 × 7</div><div class="bag-capacity">${bag.used} / 49칸</div>
     <div class="cargo-grid" role="group" aria-label="7행 7열 인벤토리">${Array.from({length:49},(_,i)=>`<button class="cargo-cell" style="grid-column:${i%7+1};grid-row:${Math.floor(i/7)+1}" data-x="${i%7}" data-y="${Math.floor(i/7)}" aria-label="${Math.floor(i/7)+1}행 ${i%7+1}열로 선택 아이템 이동"></button>`).join('')}${bag.items.map(i=>`<button draggable="true" class="cargo-item ${i.kind} ${bag.selected===i.id?'selected':''}" data-item="${i.id}" style="grid-column:${i.x+1}/span ${i.w};grid-row:${i.y+1}/span ${i.h}" aria-label="${ko(i.name)}, ${i.w} × ${i.h}, ${i.y+1}행 ${i.x+1}열" aria-pressed="${bag.selected===i.id}">${itemIcon(i.kind)}<span>${ko(i.name)}</span><small>${i.w} × ${i.h}</small></button>`).join('')}</div>
-    <div class="cargo-details"><div class="cargo-eyebrow">선택한 아이템</div><div class="cargo-inspect">${selected?itemIcon(selected.kind):itemIcon('tank')}</div><h2>${selected?ko(selected.name):'보관함 · 총 49칸'}</h2><p>${selected?`${selected.w} × ${selected.h} · ${selected.w*selected.h}칸 차지`:'아이템 선택 후 빈칸을 클릭하거나<br>드래그해서 배치하세요.'}</p>${inventoryVitals()}<div class="cargo-manifest">${items.map((name,i)=>`<div class="${state.repaired[i]?'teal':state.parts[i]<2?'cargo-missing':''}">${name}<span>${state.parts[i]} / 2 · ${state.repaired[i]?'수리 완료':state.parts[i]<2?'재료 부족':'수리 가능'}</span></div>`).join('')}</div><p class="cargo-footprints">산소통 2 × 2 · 후레쉬 3 × 1<br>수리 부품 1 × 1 · 개별 보관</p></div>
+    <div class="cargo-details"><div class="cargo-eyebrow">선택한 아이템</div><div class="cargo-inspect">${selected?itemIcon(selected.kind):itemIcon('tank')}</div><h2>${selected?ko(selected.name):'보관함 49칸'}</h2><p>${selected?`${selected.w} × ${selected.h} · ${selected.w*selected.h}칸 차지`:'아이템 선택 후 빈칸을 클릭하거나<br>드래그해서 배치하세요.'}</p>${inventoryVitals()}<div class="cargo-manifest">${items.map((name,i)=>`<div class="${state.repaired[i]?'teal':state.parts[i]<2?'cargo-missing':''}">${name}<span>${state.parts[i]} / 2 · ${state.repaired[i]?'수리 완료':state.parts[i]<2?'재료 부족':'수리 가능'}</span></div>`).join('')}</div><p class="cargo-footprints">산소통 2 × 2 · 손전등 3 × 1<br>수리 부품 1 × 1 · 겹쳐 담을 수 없습니다</p></div>
     <div class="cargo-feedback" role="status">${esc(bagMessage||state.tutorial||state.notice||'각 아이템은 독립된 공간을 차지합니다. 겹침과 경계 밖 배치는 불가능합니다.')}</div><footer>[TAB] 닫기　 [Q] 산소통 사용　 [F] 손전등 <span>${state.tanks===0?'! 예비 산소통이 없습니다':'드래그로 이동 / 선택 후 빈칸 클릭'}</span></footer>`;
 }
 // [AI] ?
@@ -81,16 +81,19 @@ const esc = text => ko(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':
 const time = seconds => `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
 const color = ratio => ratio<=.3?'var(--red)':'var(--teal)';
 const meter = (ratio,c='var(--teal)') => `<div class="meter" style="--color:${c}"><div class="fill" style="width:${Math.max(0,Math.min(100,ratio*100))}%"></div></div>`;
+// 화면 글자의 [E]·[SPACE] 표기를 키캡으로 바꾼다. 태그와 속성은 건드리지 않는다.
+let endingShown=false;
+const keycaps = html => html.replace(/>[^<]+/g,t=>t.replace(/\[([A-Z]+|[1-3])\]/g,'<kbd>$1</kbd>'));
 const frame = (cls,html) => `<section class="frame ${cls}">${html}</section>`;
 // [AI: ChatGPT] ?? - ??? ???????????? UI ??
 function render(){
   if(view!=='game'||state.ended||state.oxygen>0)oxygenDamageStart=null;
   for(const key of ['oxygen','battery','health','tanks','part0','part1','part2','equipment','restart'])$(key).disabled=view==='menu';
-  if(view==='menu'){screen.className='title-screen';screen.innerHTML=menuHTML();fitScreen();return;}
+  if(view==='menu'){screen.className='title-screen';screen.innerHTML=keycaps(menuHTML());fitScreen();return;}
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-  if(state.drone?.open){screen.className='';screen.innerHTML=droneChoiceHTML(state.drone);fitScreen();screen.querySelector('[data-drone-choice]')?.focus();return;}
-  if(state.drone?.aiming){screen.className='';screen.innerHTML='<div class="drone-aim"><p>소음 지점 지정 · 14m 안의 보이는 바닥 클릭 · [ESC] 취소 · 월드는 계속 진행됩니다<br><span id="drone-aim-notice" role="status"></span></p></div>';fitScreen();return;}
-  if(state.escapePhase>0){screen.className='';screen.innerHTML=escapeShotHTML(state);fitScreen();return;}
+  if(state.drone?.open){screen.className='';screen.innerHTML=keycaps(droneChoiceHTML(state.drone));fitScreen();screen.querySelector('[data-drone-choice]')?.focus();return;}
+  if(state.drone?.aiming){screen.className='';screen.innerHTML=keycaps('<div class="drone-aim"><p>소음 지점 지정 · 14m 안의 보이는 바닥 클릭 · [ESC] 취소 · 월드는 계속 진행됩니다<br><span id="drone-aim-notice" role="status"></span></p></div>');fitScreen();return;}
+  if(state.escapePhase>0){screen.className='';screen.innerHTML=keycaps(escapeShotHTML(state));fitScreen();return;}
 // [AI] 끝
   syncBag();
   const s=state, next=s.repaired.findIndex(v=>!v);
@@ -103,12 +106,12 @@ function render(){
     const tips=['','손전등을 켜고 가까운 벽과 출입구를 확인하세요.','이동 키가 반대입니다. 잠깐 멈춰 방향을 확인하세요.','달리기를 멈추고 산소 잔량을 확인하세요.','느려진 이동에 맞춰 추적자와 거리를 두세요.'];
     html+=frame('condition',`<div role="status" aria-live="polite">${s.conditionWarning?'곧 발생 · ':''}${labels[s.condition]||''}</div><small>${Math.ceil(s.conditionRemaining||0)}초 ${s.conditionWarning?'후 시작 · 지금은 정상 조작 가능':'후 회복'}</small><p>${tips[s.condition]||''}</p>`);
   }
-  html+=frame('restore',`<div class="title">현재 목표 · 잠수함 수리</div><div class="goal-summary">${next<0?'모든 장치 수리 완료':`${next+1}단계 · ${systems[next]} 복구`}</div><div class="system active"><div class="goal-row"><strong>${next<0?'잠수함 탑승':items[next]}</strong><span>${next<0?'탈출 준비':`${s.parts[next]} / 2개`}</span></div><small>${next<0?'탈출구로 이동하세요':`${locations[next]} · ${systems[next]}`}</small></div><p>${s.guide?esc(s.guide):next<0?'탈출구에서 [E]를 눌러 탈출하세요.':s.parts[next]<2?`${items[next]} 2개를 모으세요.`:`선체 가까이에서 [E]를 눌러 ${systems[next]} 수리`}</p>${repairReadout(s)}`);
+  html+=frame('restore',`<div class="title">노틸러스 복구</div><div class="goal-summary">${next<0?'모든 장치 수리 완료':`${next+1}단계 · ${systems[next]} 복구`}</div><div class="system active"><div class="goal-row"><strong>${next<0?'잠수함 탑승':items[next]}</strong><span>${next<0?'탈출 준비':`${s.parts[next]} / 2개`}</span></div><small>${next<0?'탈출구로 이동하세요':`${locations[next]} · ${systems[next]}`}</small></div><p>${s.guide?esc(s.guide):next<0?'탈출구에서 [E]를 눌러 탈출하세요.':s.parts[next]<2?`${items[next]} 2개를 모으세요.`:`선체 가까이에서 [E]를 눌러 ${systems[next]} 수리`}</p>${repairReadout(s)}`);
   const gameDay=s.gameDay||1,gameMinute=s.gameMinute||0;
   const gameClock=`${String(Math.floor(gameMinute/60)).padStart(2,'0')}:${String(gameMinute%60).padStart(2,'0')}`;
   html+=`<div class="timer"><div class="game-date" aria-label="게임 날짜와 시간">${gameDay}일차 · ${gameClock}</div><strong id="diveTime" aria-label="잠수 경과 시간">${time(s.elapsed)}</strong></div>`;
   if((s.prompt||s.shelter)&&!s.ended)html+=frame('prompt',`${s.prompt?esc(s.prompt):''}${s.shelter?`<small>${esc(s.shelter)}</small>`:''}`);
-  if(s.repair>0)html+=`<div class="repair">잠수함 장치 수리 중${meter(s.repair/4,'var(--neon)')}</div>`;
+  if(s.repair>0)html+=`<div class="repair">용접 중 · 소리가 퍼지고 있습니다${meter(s.repair/4,'var(--neon)')}</div>`;
   if(!s.ended&&!s.inventory&&(s.oxygen<=30||s.battery<=20)){
     const warnings=[];
     if(s.oxygen<=30)warnings.push(`산소 ${Math.ceil(s.oxygen)}% · ${s.tanks>0?`[Q] 예비 산소통 사용 (${s.tanks}개)`:'가까운 산소 보급품을 찾아주세요'}`);
@@ -118,15 +121,16 @@ function render(){
   if(s.inventory&&!s.ended){
     html+='<div class="shade"></div>'+frame('equipment',inventoryHTML());
   }
-  if(s.salvage&&!s.ended)html+=frame('salvage','<div class="title">부품 회수 · 타이밍 맞추기</div><div class="muted">흰 선이 초록색 구간에 들어오면 [SPACE]를 누르세요</div><div class="track"><div class="zone"></div><div id="marker" class="marker"></div></div><div class="warning">판정 실패 · 시간 초과 · 이탈 시 소음으로 추적자가 접근합니다</div>');
-  if(s.ended)html+='<div class="shade ending-shade"></div>'+frame('ending',`<div class="title ${s.won?'teal':'danger'}">${s.won?'탈출 성공':'잠수 실패'}</div><p>${esc(s.reason)}</p>${s.failureTip?`<p class="failure-advice">${esc(s.failureTip)}</p>`:''}<footer>잠수 시간 ${time(s.elapsed)} · [R] 다시 시작</footer>${!s.won?(savedPointRows(s.saves).length?'<button data-menu="saves">저장 시점 선택</button>':'<p>저장된 기록이 없습니다. 처음부터 다시 시작해 주세요.</p><button data-menu="new">처음부터 다시 시작</button>'):''}`);
+  if(s.salvage&&!s.ended)html+=frame('salvage','<div class="title">조용히, 단번에</div><div class="muted">흰 선이 초록색 구간에 들어오면 [SPACE]를 누르세요</div><div class="track"><div class="zone"></div><div id="marker" class="marker"></div></div><div class="warning">빗나가거나 늦거나 자리를 뜨면, 소리를 들은 것이 다가옵니다</div>');
+  if(s.ended)html+='<div class="shade ending-shade"></div>'+frame('ending',`<div class="title ${s.won?'teal':'danger'}${!s.won&&/OXYGEN/.test(s.reason)?' drown':''}">${s.won?'수면 위로':/OXYGEN/.test(s.reason)?'마지막 숨':'심해에 삼켜지다'}</div><p>${esc(s.reason)}</p>${s.failureTip?`<p class="failure-advice">${esc(s.failureTip)}</p>`:''}<footer>잠수 시간 ${time(s.elapsed)} · [R] 다시 시작</footer>${!s.won?(savedPointRows(s.saves).length?'<button data-menu="saves">저장 시점 선택</button>':'<p>저장된 기록이 없습니다. 처음부터 다시 시작해 주세요.</p><button data-menu="new">처음부터 다시 시작</button>'):''}`);
   if(s.ended&&menuPanel==='saves')html+=menuPanelHTML();
   if(!s.ended)html+=toastHTML();
   html+=experienceHUD(s);
   if(s.oxygen<=0&&!s.ended)html+='<div class="oxygen-depleted-edge" aria-hidden="true"></div>';
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
   if(!s.ended&&!s.inventory)html+=droneHUDHTML(s.drone);
-  screen.innerHTML=html;
+  screen.classList.toggle('ending-seen',endingShown&&s.ended);endingShown=s.ended; // 사망 연출은 한 번만
+  screen.innerHTML=keycaps(html);
 // [AI] 끝
   for(const key of ['oxygen','battery','health','tanks'])$(key).value=s[key];
   for(let i=0;i<3;i++)$('part'+i).value=s.parts[i];
