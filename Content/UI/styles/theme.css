@@ -1,5 +1,5 @@
-/* Escape Sea UI · 심해 공포 테마 (기존 CSS 8개를 대체). 1600×900 기준 좌표.
-   초롱 불빛=누를 수 있는 것, 핏빛=위험, 물빛=정상. 미니맵(C++)이 1375,350 ~ 1572,538에 그려지므로 비워 둔다. */
+/* Escape Sea UI · 잠수 장비 테마. 1600×900 기준 좌표.
+   노란 색연필=선택, 붉은색=위험. 미니맵(C++)이 1375,350 ~ 1572,538에 그려지므로 비워 둔다. */
 :root{color-scheme:dark;--ink:#06090a;--panel:#01050799;--solid:#020709;--line:#1c2a2c;--text:#d3dedb;--muted:#8c9f9c;--amber:#c9dc8a;--gold:#c9dc8a;--red:#e04a38;--teal:#7fb0a5;--neon:#c9dc8a;--serif:Batang,'바탕','Noto Serif KR',serif;--num:Bahnschrift,'Malgun Gothic',sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ink);color:var(--text);font:14px 'Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif}
@@ -195,140 +195,115 @@ body.runtime,body.runtime main,body.runtime #viewport{background:transparent!imp
 body.runtime #viewport{aspect-ratio:auto}
 body.runtime #screen:not(.title-screen){background:transparent!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* ---------------- 심해 공포 */
-.experience-title h1,.pause-menu h1,.ending .title,.readable-modal h2,.drone-choice h2,.equipment>.title,.goal-summary,.place-banner strong,.escape-caption h2,.save-summary strong{font-family:var(--serif);font-weight:700}
-/* 시작 화면: 초롱 불빛이 흔들리며 얼굴을 드러낸다 */
-.title-ocean{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 75% 45%,#06141a 0,#020608 48%,#000 80%)}
+/* ================ 실물 소품: 압력계·수중 기록판·장비함·덮개판은 Blender 렌더(images/), 글자는 그 위에 적는다 */
+@font-face{font-family:'IBM Plex Sans KR';src:url(../fonts/IBMPlexSansKR-Regular.ttf);font-weight:400;font-display:block}
+@font-face{font-family:'IBM Plex Sans KR';src:url(../fonts/IBMPlexSansKR-SemiBold.ttf);font-weight:600 700;font-display:block}
+@font-face{font-family:NanumPen;src:url(../fonts/NanumPen.ttf);font-display:block}
+:root{--text:#d9d7cb;--muted:#a3a69b;--amber:#dfb04a;--gold:#dfb04a;--neon:#dfb04a;--teal:#c4c9b8;--red:#e2604a;--line:#3a3d37;--panel:none;--hand:NanumPen,'Malgun Gothic',cursive;--num:'IBM Plex Sans KR','Malgun Gothic',sans-serif;
+--mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M2 8C40 4 92 9 140 6s96-3 157 1M14 11c60-3 130 0 236-2' fill='none' stroke='%23dfb04a' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M30 9C80 1 172 0 192 22c14 24-46 34-104 34C30 57-2 44 5 26 10 12 44 4 104 5' fill='none' stroke='%23262d2a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+body,#screen{font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif}
+button{background:none;border:0;border-radius:0}
+kbd{border:1px solid #8b8d82;border-bottom-width:2px;border-radius:3px;background:#24261fd9;color:#e3e0d2}
+/* 게임 중: 상자 없이 물 위에 바로 */
+.restore,.place-banner,.landmark-signs,.timer,.experience-vitals,.prompt,.event-toast,.tutorial-card,.condition,.drone-hud,.resource-alert,.repair{text-shadow:0 1px 2px #000,0 0 5px #000c,0 0 16px #000a}
+.restore{border:0;padding:0}.restore>.title,.title{color:#c3c4b8}.goal-summary{font-size:25px;font-weight:600}.goal-row{font-size:18px}.goal-row span{font-size:19px;color:inherit}
+.restore .system small,.landmark-signs small,.place-banner small,.game-date{color:#c3c4b8}.restore>p{color:inherit}.repair-readout .online{color:inherit}
+.repair-readout{color:#c3c4b8}.place-banner strong{font-size:24px;font-weight:600}.timer strong{font-size:27px}
+.experience-vitals{left:22px;bottom:18px;width:470px;height:208px;padding:74px 20px 10px 222px;background:none;border:0;border-radius:0;gap:3px;align-content:start}
+.air-dial{left:0;top:0;width:208px;height:208px;background:url(../images/gauge.png) center/100%;filter:drop-shadow(0 6px 10px #000a)}
+.needle{position:absolute;left:50%;top:50%;width:6px;height:74px;margin:-70px 0 0 -3px;transform-origin:50% 70px;background:linear-gradient(90deg,#341008,#8d2413 45%,#4d140a);clip-path:polygon(42% 0,58% 0,100% 82%,78% 100%,22% 100%,0 82%);transition:transform .5s cubic-bezier(.3,1.5,.6,1)}
+.air-dial b{top:129px;left:0;right:0;font:600 27px/1 var(--num);color:#1b1d18;text-shadow:none}.air-dial span{top:157px;font-size:13px;color:#2c2e27;text-shadow:none}
+.low .air-dial b{color:#7c1408}.low .needle{animation:shiver .16s linear infinite}@keyframes shiver{50%{margin-left:-2px}}
+.vital{grid-template-columns:62px 1fr 48px}.vital b{font-size:17px}.vital .meter{height:5px;background:#0007}.vital .fill,.repair .fill{background:#d9d7cb}.vital.bad .fill{background:var(--red)}
+.experience-vitals>small{color:#c3c4b8}
+.experience-vitals.low:before{content:'';position:absolute;z-index:-1;left:-22px;bottom:-18px;width:1600px;height:900px;pointer-events:none;background:radial-gradient(ellipse at center,transparent 46%,#000000b3 78%,#000000f2 108%)}
+.resource-alert{left:32px;bottom:236px;padding:0;background:none;border:0;font-weight:600;color:#efd28c}.resource-alert.urgent{background:none;color:#ff8d78}
+.tutorial-card,.condition,.drone-hud,.event-toast,.event-toast.info,.event-toast.warning,.repair{background:none;border:0;padding:0}
+.tutorial-card p{font-size:19px;margin:2px 0}.tutorial-card small,.condition p,.drone-hud small,.event-toast small{color:#c3c4b8}
+.condition,.drone-hud{text-align:right}.condition small{color:#c3c4b8}.drone-hud span{color:inherit}.drone-hud strong{font-weight:600}
+.event-toasts{gap:12px;width:760px}.event-toast{justify-content:center;text-align:center}.event-toast-icon,.event-toast small{display:none}.event-toast p{font-weight:600}.event-toast.warning p{color:#ff8d78}
+.prompt{padding:0;background:none;border:0;font-size:21px}.prompt small{color:#c3c4b8}
+.repair .meter{height:5px;background:#0007}
+#hitFeedback{background:radial-gradient(ellipse,transparent 46%,#3a000640 74%,#78000a80 100%)}
+/* 회수: 나사로 조인 덮개판에 파인 홈 */
+.frame.salvage{width:680px;height:264px;padding:38px 56px;background:url(../images/panel.png) center/100% 100%;border:0;filter:drop-shadow(0 16px 24px #000)}
+.salvage .title{font-size:22px;font-weight:600}.salvage .muted{font-size:18px;color:#c9c8bb}.salvage .track{height:26px;border-radius:13px;background:#0b0c0a;box-shadow:inset 0 4px 8px #000,0 1px 0 #ffffff24}
+.zone{background:#8f7426;border:0;box-shadow:inset 0 4px 7px #0009}.marker{width:5px;height:38px;top:-6px;background:linear-gradient(90deg,#8d8b80,#f4f1e4 45%,#8d8b80);box-shadow:0 2px 4px #000}.salvage .warning{color:#f0a493}
+/* 장비함 */
+.equipment{background:none;border:0;isolation:isolate}.equipment:before{content:"";position:absolute;z-index:-1;inset:-30px;background:url(../images/crate.png) center/100% 100%;filter:drop-shadow(0 26px 40px #000)}
+.equipment>.title{left:56px;top:27px;font-size:24px;font-weight:600}.bag-capacity{width:500px;font-size:18px;color:var(--text)}
+.cargo-cell{background:none;border:1px solid #ffffff0c;border-color:#0007 #ffffff0c #ffffff0c #0007;border-radius:0}.cargo-cell:hover{background:#ffffff0d}
+.cargo-item,.cargo-item.power,.cargo-item.hull,.cargo-item.drive{padding:3px;background:#0004;border:0;color:var(--text);border-radius:3px;box-shadow:inset 0 2px 6px #0009}.cargo-item.selected{background:#c9b78226;border:0;box-shadow:inset 0 0 0 1px #c9b782}
+.item-art{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #000);pointer-events:none}
+.cargo-item .item-art{flex:1;min-height:0;width:auto;max-width:100%}.cargo-item.tank .item-art{height:104px}.cargo-item.flashlight .item-art{height:56px;flex:none;transform:scale(1.9);margin:0 46px 0 20px}.cargo-item.power .item-art,.cargo-item.hull .item-art,.cargo-item.drive .item-art{height:42px;flex:none}
+.cargo-item span{font-size:15px}
+.cargo-details{left:612px;right:52px;top:62px}.cargo-inspect{background:none}.cargo-inspect .item-art{height:92px}.cargo-details h2{font-size:23px;font-weight:600}
+.oxygen-dial{background:url(../images/gauge.png) center/100%;width:124px;height:124px}.oxygen-dial svg{display:none}.oxygen-dial strong{inset:80px 0 auto;font:600 14px/1 var(--num);color:#1b1d18;text-shadow:none}.oxygen-dial strong small{display:none}.oxygen-dial .needle{height:44px;margin:-42px 0 0 -2px;width:4px;transform-origin:50% 42px;transition:none}
+.oxygen-description b{font-size:18px;font-weight:600}.flashlight-label b,.inventory-health span{color:inherit}.flashlight-inventory .meter{height:5px;background:#0009}.flashlight-inventory .fill{background:var(--gauge-color)}
+.cargo-manifest{border-top:1px solid #0009;box-shadow:0 -1px 0 #ffffff0d inset}.cargo-manifest>div{border:0;padding:6px 0}.cargo-manifest .cargo-missing span{color:var(--muted)}.cargo-details>.cargo-footprints{display:none}
+.cargo-feedback{left:40px;top:640px;width:510px}.equipment>footer{left:56px;right:56px;bottom:22px;color:#c3c4b8}.equipment>footer span{color:inherit;margin-right:24px}
+/* 시작 화면 */
+.title-ocean{position:absolute;inset:0;overflow:hidden;background:#010405}
 .abyss-face{position:absolute;right:-70px;top:50%;width:1300px;height:1100px;margin-top:-560px;background:url(../images/gigantura-eyes.jpg) center/100%;-webkit-mask:radial-gradient(ellipse closest-side,#000 72%,transparent);mask:radial-gradient(ellipse closest-side,#000 72%,transparent);animation:drift 17s ease-in-out infinite alternate}
 .abyss-face i{position:absolute;inset:0;background:url(../images/gigantura-lit.jpg) center/100%;filter:brightness(1.35);animation:reveal 13s linear infinite}
 @keyframes drift{from{transform:translate(0,10px) scale(1)}to{transform:translate(-26px,-12px) scale(1.06)}}
-/* 어둠 속 눈 → 불빛이 깜빡이며 얼굴이 드러남 → 다시 어둠 */
 @keyframes reveal{0%,30%{opacity:0}34%{opacity:.35}35%{opacity:.05}38%{opacity:.55}39.5%{opacity:.2}44%,74%{opacity:1}75%{opacity:.35}76.5%{opacity:.8}78%{opacity:.1}79%{opacity:.4}82%,100%{opacity:0}}
-.ocean-dust{position:absolute;inset:-180px;background-image:radial-gradient(circle,#c9dcc82e 1px,transparent 2px),radial-gradient(circle,#c9dcc81a 1px,transparent 3px);background-size:167px 191px,311px 277px;animation:snow 38s linear infinite}
-@keyframes snow{to{transform:translate(24px,191px)}}
-.ocean-vignette{position:absolute;inset:0;background:linear-gradient(90deg,#000 14%,#000c 34%,transparent 62%),radial-gradient(ellipse at 66% 48%,transparent 38%,#000d 100%)}
-.title-ocean:after,.pause-shade:after,.ending-shade:after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .75 0 0 0 0 .72 0 0 0 .5 -.14'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.16;pointer-events:none}
-.experience-title h1{font-size:92px;letter-spacing:1px;color:#dfe8e2;text-shadow:0 0 34px #c9dc8a3d,0 3px 2px #000;animation:gutter 9s linear infinite}
-@keyframes gutter{0%,61%,64%,100%{opacity:1}62%{opacity:.45}63%{opacity:.9}}
-.experience-title>small,.pause-menu header small{color:#8ea05e}.experience-title>p{color:#93a5a1}
-.experience-title nav button,.pause-menu nav button{color:#a9bab6;border-left-color:#ffffff0f}
-.title-saves{bottom:44px;right:64px;width:800px;grid-template-columns:1fr 1fr}.title-saves .save-summary>div{display:none}.title-saves .save-summary{padding:8px 20px;background:none;border:0;border-left:2px solid #24322f}.title-saves .save-summary strong{font-size:20px}
-/* HUD: 상자 대신 어둠이 번진 자리 위에 글자 */
-.experience-vitals{border:0;background:linear-gradient(90deg,#000000d9 50%,#00000085 82%,transparent);border-radius:0}
-.air-dial .f{filter:drop-shadow(0 0 5px #7fb0a5)}.air-dial circle{stroke-width:5}.air-dial b{text-shadow:0 0 14px #7fb0a580}
-.low .air-dial{animation:gasp 1.9s ease-in-out infinite}.low .air-dial .f{filter:drop-shadow(0 0 7px #e04a38)}.low .air-dial b{text-shadow:0 0 16px #e04a38}
-@keyframes gasp{0%,100%{transform:scale(1)}38%{transform:scale(1.045)}52%{transform:scale(.985)}}
-/* 산소가 부족하면 시야 가장자리부터 어두워진다 (미니맵·글자보다 아래층) */
-.experience-vitals.low:before{content:'';position:absolute;z-index:-1;left:-32px;bottom:-28px;width:1600px;height:900px;pointer-events:none;background:radial-gradient(ellipse at center,transparent 46%,#000000b3 78%,#000000f2 108%);animation:closing 3.8s ease-in-out infinite}
-@keyframes closing{0%,100%{opacity:.82}50%{opacity:1}}
-.restore{border-left:0;padding-left:0}.goal-summary{color:#dfe8e2}
-.prompt,.drone-hud,.tutorial-card,.condition,.event-toast,.repair{border:0;background:radial-gradient(ellipse closest-side,#000000e0 40%,#000000a6 72%,transparent 100%)}
-.prompt{padding:18px 56px;max-width:660px}.prompt{color:#e2efb2;text-shadow:0 0 16px #c9dc8a66,0 1px 3px #000}
-.tutorial-card,.drone-hud,.condition,.event-toast,.resource-alert{background:linear-gradient(90deg,#000000e6 55%,#00000080 82%,transparent)}
-.drone-hud,.condition{background:linear-gradient(270deg,#000000e6 60%,#00000080 84%,transparent);border-right:2px solid #7fb0a5;border-left:0;text-align:right}.condition{border-right-color:#c9dc8a}
-.tutorial-card{border-left:2px solid #7fb0a5}.event-toast{border-left:2px solid #7fb0a5}.resource-alert{border-left-width:2px}
-.event-toast.warning,.resource-alert.urgent{background:linear-gradient(90deg,#1c0403f2 55%,#12020299 82%,transparent);border-left-color:#e04a38}
-.resource-alert.urgent{animation:closing 1.1s ease-in-out infinite}
-#hitFeedback{background:radial-gradient(ellipse,transparent 46%,#3a000640 74%,#78000a80 100%)}
-/* 창: 테두리 대신 물속에 잠긴 어둠 */
-.readable-modal,.equipment,.menu-modal,.frame.salvage{border:0;background:radial-gradient(ellipse at 50% 42%,#071216 0,#020709 70%);box-shadow:0 0 0 1px #0f1b1d,0 0 120px 40px #000}
-.frame.salvage{border-top:0;box-shadow:0 0 0 1px #1c2a2c,0 0 110px 60px #000c}
-.marker{background:#f4ffd0;box-shadow:0 0 12px #e2efb2,0 0 0 1px #000}
-.pause-shade{background:radial-gradient(ellipse at 60% 45%,#03090bf2,#000 85%)}
-.drone-shade{background:radial-gradient(ellipse at center,#02080aeb,#000 90%)}
-.settings-columns h3{color:#b9c98c}
-/* 결과 */
-.ending-shade{background:#000000f5}.shade~.restore,.shade~.timer{display:none}.frame.restore:has(~.shade),.timer:has(~.shade){visibility:hidden}
-.ending .title{font-size:76px;letter-spacing:6px}.ending .title.danger{animation:none;text-shadow:0 0 40px #e04a3870}
-.ending-shade:has(+.ending .danger){background:radial-gradient(ellipse at center,#1a0303 0,#050001 46%,#000 80%)}
-.ending-shade:has(+.ending .danger):before{content:'';position:absolute;left:50%;top:50%;width:1300px;height:1100px;margin:-550px 0 0 -650px;background:url(../images/gigantura-maw.jpg) center/100%;-webkit-mask:radial-gradient(ellipse closest-side,#000 70%,transparent);mask:radial-gradient(ellipse closest-side,#000 70%,transparent);opacity:.3;animation:lunge 2.2s cubic-bezier(.3,0,.2,1) both}
-@keyframes lunge{0%{transform:scale(.35);opacity:0}18%{opacity:.9}42%{transform:scale(1.25);opacity:1}100%{transform:scale(1.12);opacity:.3}}
-.ending:has(.danger){animation:surface 2.2s linear both}@keyframes surface{0%,45%{opacity:0}100%{opacity:1}}
-.ending .danger~p,.ending .danger~footer{text-shadow:0 0 12px #000,0 0 22px #000,0 1px 3px #000;color:#dbe6e2!important}
-.escape-caption.emergency{border:0;background:radial-gradient(ellipse closest-side,#1d0403f5 45%,#100202d0 72%,transparent 100%)}.escape-caption.emergency h2{color:#ff9a88;text-shadow:0 0 26px #e04a3880}
-@media(prefers-reduced-motion:reduce){.abyss-face i{opacity:.8}}
+.experience-title{left:96px;top:0;bottom:0;transform:none;width:700px}
+.experience-title h1{position:absolute;left:0;top:84px;width:690px;height:312px;margin:0;font-size:0;background:url(../images/logo.png) 0 0/690px auto no-repeat}
+.experience-title>small,.experience-title>p:not(.title-note){display:none}
+.experience-title nav{position:absolute;left:4px;bottom:104px;margin:0;width:auto;justify-items:start}
+.experience-title nav button,.pause-menu nav button,.experience-title nav button:first-child,.pause-menu nav button:first-child{font-size:22px;font-weight:400;padding:7px 2px;border:0;color:#b5b5a8}
+.experience-title nav button:first-child,.pause-menu nav button:first-child{font-weight:600;color:#ece9db}
+.experience-title nav button:hover:not(:disabled),.experience-title nav button:focus-visible,.pause-menu nav button:hover,.pause-menu nav button:focus-visible{color:#ece9db;background:var(--mark) 0 100%/100% 9px no-repeat}
+.experience-title .title-note{position:absolute;left:6px;bottom:48px;margin:0;font-size:16px}
+.title-saves{right:56px;bottom:44px;width:740px;grid-template-columns:1fr 1fr;gap:40px}
+.save-summary{padding:0;background:none;border:0}.save-summary strong{font-size:18px;font-weight:600}.save-summary p,.save-summary div,.save-summary small{font-size:16px;color:#b5b5a8}.title-saves .save-summary>div{display:none}.save-steps{display:none}
+/* 일시정지 */
+.pause-shade{background:#010405}.pause-wreck{position:absolute;inset:0;background:url(../images/nautilus-wreck.jpg) 60% 50%/cover;opacity:.75;-webkit-mask:linear-gradient(90deg,transparent 22%,#000 60%);mask:linear-gradient(90deg,transparent 22%,#000 60%)}
+.pause-menu{left:96px;top:84px;transform:none;width:1410px;height:760px}.pause-menu header small{display:none}.pause-menu h1{font-size:34px;font-weight:600}.pause-menu header p{font-size:17px}
+.pause-menu nav{justify-items:start}.pause-menu nav button{display:flex;gap:14px;align-items:baseline}.pause-columns{display:block;margin-top:8px}
+.pause-status{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:360px 1fr 1fr;column-gap:40px;text-shadow:0 1px 3px #000,0 0 14px #000}.pause-status h2{grid-column:1;font-size:21px;font-weight:600}.pause-status .repair-readout{grid-column:1;font-size:17px;margin:0}.pause-status>p{grid-column:1;margin:4px 0}.pause-status .save-summary{grid-row:1/5;grid-column:2;margin:0}.pause-status .save-summary:last-child{grid-column:3}
+/* 창: 연필로 적는 수중 기록판. 뒤 화면은 흐려진다 */
+.menu-modal-shade{background:#000000a6;backdrop-filter:blur(6px)}.ending~.menu-modal-shade{background:#000000e6}
+.readable-modal,.menu-modal{padding:40px 72px;background:none;border:0;color:#171c19;text-shadow:none;font:27px/1.3 var(--hand);-webkit-text-stroke:.45px #171c19}
+.readable-modal:before,.menu-modal:before{content:"";position:absolute;z-index:-1;inset:-30px;background:url(../images/slate.png) center/100% 100%;filter:drop-shadow(0 20px 30px #000)}
+.readable-modal header small{display:none}.readable-modal h2{font:400 61px/1.1 var(--hand)}.readable-modal header{padding-left:40px}.readable-modal header p,.readable-modal p,.settings-columns p{font-size:28px;color:#2f3833;margin:0}
+.settings-columns{gap:80px;height:520px;margin-top:10px;padding:0;overflow:visible}.settings-columns h3{font:400 40px/1.2 var(--hand);color:#171c19;margin:0 0 4px}.settings-columns p+h3{margin-top:24px}.settings-columns label{font-size:33px;margin:3px 0}.settings-columns output{font:400 35px var(--hand)}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none}
+.settings-columns input[type=range]{height:30px;margin:0}input[type=range]::-webkit-slider-runnable-track{height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 26' preserveAspectRatio='none'%3E%3Cpath d='M1 14c80-2 170 2 260 0s120-1 178 1M2 8v11M438 8v12M220 10v8' fill='none' stroke='%23262d2a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 26'%3E%3Cpath d='M9 3C4 4 3 9 4 15s4 8 7 6 4-9 3-13-3-6-7-4M6 8l6 10M11 7L6 17M8 5l4 8M5 12l5 8' fill='none' stroke='%23171c19' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+input[type=range]:focus-visible{outline:1px dashed #171c19;outline-offset:2px}
+.checkbox-control input{-webkit-appearance:none;appearance:none;width:26px;height:26px;flex:none;border:2px solid #262d2a;border-radius:5px 3px 6px 4px;margin:0}.checkbox-control input[type=radio]{border-radius:50% 46% 52% 48%}
+.checkbox-control input:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M4 12c3 3 4 6 6 9C13 13 17 7 24 1' fill='none' stroke='%23171c19' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") center/100%}
+.readable-modal button,.menu-modal button,.save-point:first-child button{font:400 33px/1.2 var(--hand);background:none;border:0;color:#171c19;padding:9px 26px}
+.readable-modal button:hover:not(:disabled),.readable-modal button:focus-visible,.menu-modal button:hover,.menu-modal button:focus-visible,.save-point:first-child button:hover:not(:disabled),.help-tabs button[aria-selected=true]{color:#171c19;background:var(--ring) center/100% 100% no-repeat!important;outline:0}
+.panel-back{right:60px;bottom:34px}
+.help-tabs{border:0;margin:16px 0 8px}.help-tabs button{color:#2f3833}.readable-help{height:430px}
+.readable-help>div{grid-template-columns:270px 1fr;padding:10px 0;border:0}.readable-help dt{font:400 35px/1.2 var(--hand);color:#171c19}.readable-help dd{font-size:33px;line-height:1.2}.tutorial-options{left:60px;bottom:34px}.tutorial-options button{font-size:31px}.tutorial-options small{font-size:25px;color:#2f3833;width:230px;line-height:1.1}
+.readable-modal kbd{border:0;background:none;color:inherit;font:inherit;min-width:0;padding:0}
+.journal-list{height:500px;margin:18px 0}.journal-list>p{background:none;border:0;padding:5px 0;font-size:33px}
+.save-point{background:none;border:0;border-bottom:1px solid #262d2a55;padding:0;margin:0}.save-point .save-summary{padding:8px 0 10px}.readable-modal .save-summary small,.readable-modal .save-summary p,.readable-modal .save-summary div{font-size:28px;color:#2f3833}.readable-modal .save-summary strong{font:400 37px/1.15 var(--hand)}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#262d2a88;border-radius:4px}
+.quit-modal{width:680px;height:450px;padding:60px}
+.quit-modal .title{display:none}.quit-modal h2{font-size:44px;margin:30px 0 10px;font-weight:400}.quit-modal p,.quit-modal .quit-note{font-size:29px;color:#2f3833;margin:0 0 12px}
+/* 드론: 떼어 낸 모듈 덮개 */
+.drone-shade{background:#010405f2}.drone-choice h2{font-size:32px;font-weight:600}.drone-choice>.title{display:none}.drone-choice p{color:#c3c4b8}.drone-choice p b{color:#f0a493;font-weight:600}
+.drone-cards button,.drone-cards button:hover:not(:disabled),.drone-cards button:focus-visible{min-height:356px;padding:54px 48px 46px;background:url(../images/module.png) center/100% 100%;border:0;outline:0;color:var(--text)}.drone-cards button:nth-child(2){background-image:url(../images/module2.png)!important}.drone-cards button:nth-child(3){background-image:url(../images/module3.png)!important}
+.drone-cards strong{font-size:27px;font-weight:600}.drone-cards small{color:#c3c4b8}.drone-cards em{color:#dcd9ca}.drone-cards b{font-weight:600;color:inherit}
+.drone-cards button:not(:hover):not(:focus-visible){filter:brightness(.8)}.drone-cards button:hover b,.drone-cards button:focus-visible b{background:var(--mark) 0 100%/190px 9px no-repeat;padding-bottom:5px}
+/* 결과: 왼쪽 아래, 그림은 화면 가득 */
+.ending-shade{background:#000}.shade~.restore,.shade~.timer{display:none}.frame.restore:has(~.shade),.timer:has(~.shade){visibility:hidden}
+.ending-shade:has(+.ending .danger):before{content:'';position:absolute;right:-40px;top:50%;width:1300px;height:1100px;margin:-560px 0 0;background:url(../images/gigantura-maw.jpg) center/100%;-webkit-mask:radial-gradient(ellipse closest-side,#000 70%,transparent);mask:radial-gradient(ellipse closest-side,#000 70%,transparent);opacity:.8;animation:lunge 2.2s cubic-bezier(.3,0,.2,1) both}
+@keyframes lunge{0%{transform:scale(.35);opacity:0}18%{opacity:.9}42%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:.8}}
+.ending-shade:has(+.ending .drown):before{background-image:url(../images/gigantura-eyes.jpg);animation:sink 6s ease-out both}@keyframes sink{0%{transform:translateY(-60px) scale(.8);opacity:0}100%{transform:none;opacity:.8}}
+.ending{left:96px;top:auto;bottom:84px;transform:none;width:680px;text-align:left;text-shadow:0 1px 3px #000,0 0 14px #000}
+.ending .title,.ending .title.danger,.ending .title.teal{font-size:52px;font-weight:600;color:#ece9db!important}.ending p{font-size:20px;margin:10px 0}.ending .failure-advice{font-size:18px;color:#c3c4b8;border:0;padding:0}.ending footer{font-size:18px;margin:18px 0;color:#c3c4b8}
+.ending button,.ending button:hover:not(:disabled){font-size:22px;padding:7px 2px;background:var(--mark) 0 100%/100% 9px no-repeat;color:#ece9db;border:0}
+.ending:has(.danger){animation:surface 2.6s linear both}@keyframes surface{0%,60%{opacity:0}100%{opacity:1}}
+.ending-shade:has(+.ending .teal){background:linear-gradient(90deg,#000c,transparent 70%),url(../images/nautilus-repaired.jpg) 50% 50%/cover #000}
 .ending-seen .ending-shade:before,.ending-seen .ending{animation:none!important}
-/* ---------------- 창 구분: 뒤 화면은 흐리게 비치고, 창은 밝은 면·테두리·제목 띠로 떠 보이게 */
-.menu-modal-shade{background:#00050899;backdrop-filter:blur(7px)}
-.ending~.menu-modal-shade{background:#000000e6}
-.readable-modal,.menu-modal,.equipment{background:linear-gradient(#12252a,#0b181c 70%);border:1px solid #6f8f88;border-top:3px solid var(--amber);box-shadow:0 0 0 6px #00000080,0 24px 90px 30px #000,inset 0 0 60px #7fb0a512;clip-path:none}
-.readable-modal:before,.menu-modal:before,.equipment:before{content:'';position:absolute;inset:8px;border:1px solid #7fb0a526;pointer-events:none}
-.readable-modal header{margin:-34px -44px 0;padding:24px 44px 18px;background:#1b363b;border-bottom:1px solid #4c6b66}
-.readable-modal header p{color:#a9bdb8}
-.readable-modal .help-tabs{margin-top:14px}.readable-modal .muted,.settings-columns p{color:#a3b5b1}
-.settings-columns{gap:28px;height:516px;margin-top:22px;padding:0}
-.settings-columns>section{padding:6px 28px 14px;background:#071115;border:1px solid #2c4444}
-.journal-list{height:500px}.journal-list>p,.save-point{background:#071115;border-color:#2c4444}
-.readable-help>div{border-color:#2c4444}.readable-help{height:370px}
-.readable-modal button,.menu-modal button{background:#0a171b;border-color:#5d7b75}
-.readable-modal .help-tabs button{background:none;border-color:transparent}.readable-modal .help-tabs button[aria-selected=true]{border-color:var(--amber);background:#071115}
-.save-point:first-child button,.save-point:first-child button:hover:not(:disabled){background:var(--amber);color:#070b05}
-.equipment{background:linear-gradient(#0f2024,#091518 70%)}.cargo-cell{background:#050d10;border-color:#24393a}.cargo-inspect{background:#050d10}
-.readable-modal header{padding-top:18px}.readable-modal header small{display:block;font-size:17px;font-weight:700;color:var(--amber)}.readable-help{height:345px}.journal-list{height:490px}.settings-columns{height:495px;margin-top:16px}
-/* ================ 디테일 · 글꼴 */
-@font-face{font-family:Hahmlet;src:url(../fonts/Hahmlet.ttf);font-weight:100 900;font-display:block}
-@font-face{font-family:'IBM Plex Sans KR';src:url(../fonts/IBMPlexSansKR-Regular.ttf);font-weight:400;font-display:block}
-@font-face{font-family:'IBM Plex Sans KR';src:url(../fonts/IBMPlexSansKR-SemiBold.ttf);font-weight:600 700;font-display:block}
-:root{--serif:Hahmlet,Batang,serif;--sans:'IBM Plex Sans KR','Malgun Gothic',sans-serif;--num:Bahnschrift,'IBM Plex Sans KR',sans-serif;
---steel:repeating-linear-gradient(93deg,#ffffff05 0 1px,transparent 1px 5px),radial-gradient(ellipse at 12% 110%,#5b341655,transparent 42%),radial-gradient(ellipse at 88% -20%,#4a2c1640,transparent 36%);
---rivet:radial-gradient(circle,#6d807b 0 2px,#22302f 3px 4px,#000a 5px,transparent 6px)}
-body,#screen{font-family:var(--sans)}
-.experience-title h1,.pause-menu h1,.ending .title,.readable-modal h2,.drone-choice h2,.equipment>.title,.goal-summary,.place-banner strong,.escape-caption h2,.save-summary strong,.frame.salvage .title,.cargo-details h2,.drone-cards strong,.quit-modal h2{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
-.prompt,.event-toast p,.tutorial-card p{font-weight:600}
-/* 시작 화면: 물에 부식된 제목, 수심 눈금, 가라앉은 도시 */
-.experience-title{top:47%}
-.experience-title h1{font-size:124px;line-height:.86;font-weight:800;letter-spacing:-.03em;margin:18px 0 24px;color:transparent;-webkit-text-stroke:0;background:radial-gradient(circle at 16% 34%,#0000 0 3px,#dfe8e2 5px) 0 0/97px 83px,linear-gradient(176deg,#eef4ee 22%,#a9bcb3 52%,#3f5450 84%);background:linear-gradient(176deg,#f1f6ee 25%,#c3d1c8 55%,#7d938b 96%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:url(#drown) drop-shadow(0 0 22px #c9dc8a30)}
-.experience-title>p{font-size:21px;color:#a3b5b0}.experience-title>small{letter-spacing:.02em}
-.experience-title nav{margin-top:26px}.experience-title nav button{padding:8px 0 8px 22px}.experience-title nav button:first-child{font-family:var(--serif);font-size:29px;font-weight:600}
-.pause-menu nav button:first-child{font-family:var(--serif);font-size:29px;font-weight:600}
-.depth-rule{position:absolute;z-index:3;left:40px;top:0;bottom:0;width:80px}.depth-rule:before{content:'';position:absolute;z-index:3;left:40px;top:0;bottom:0;width:34px;opacity:.75;background:repeating-linear-gradient(180deg,#8c9f9c 0 1px,transparent 1px 18px) 0 0/11px 100% no-repeat,repeating-linear-gradient(180deg,#c9dc8a 0 1px,transparent 1px 90px) 0 0/24px 100% no-repeat;-webkit-mask:linear-gradient(transparent 4%,#000 30% 70%,transparent 96%);mask:linear-gradient(transparent 4%,#000 30% 70%,transparent 96%)}
-.depth-rule b{position:absolute;left:0;top:50%;width:34px;border-top:2px solid #e04a38;color:#f0917f;font:600 20px/1 var(--num);padding:0;white-space:nowrap;text-indent:38px;line-height:0}
-.drowned-city{position:absolute;left:0;right:0;bottom:0;height:52%;opacity:.95;background:radial-gradient(circle at 1.3% 101.5%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 5.5% 76.2%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 10.2% 68.8%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 18.0% 87.7%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 25.4% 106.7%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 30.5% 80.7%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 38.4% 55.4%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 41.8% 75.9%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 45.7% 92.6%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 56.5% 82.3%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 63.1% 90.8%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 70.2% 87.9%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 81.5% 92.0%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 84.9% 96.3%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 91.8% 82.7%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),radial-gradient(circle at 97.6% 84.3%,#8fb5a0 0 1px,#8fb5a022 2px 5px,transparent 6px),linear-gradient(#12282c,#040b0d 80%);clip-path:polygon(0 100%,0.0% 87.1%,1.8% 85.1%,3.2% 88.5%,3.2% 65.4%,6.3% 64.3%,8.9% 70.2%,8.9% 56.4%,10.7% 56.3%,12.2% 62.2%,12.2% 65.8%,14.1% 62.2%,15.7% 73.5%,15.7% 75.2%,18.9% 73.2%,21.5% 77.4%,23.0% 86.5%,26.2% 85.0%,28.9% 92.8%,28.9% 59.7%,31.1% 57.5%,32.8% 61.1%,32.8% 64.2%,34.2% 59.2%,35.4% 68.9%,36.9% 37.3%,38.9% 36.3%,40.6% 41.0%,40.6% 62.7%,42.2% 59.7%,43.6% 68.4%,43.6% 69.7%,46.4% 66.7%,48.8% 77.4%,48.8% 80.7%,51.1% 77.2%,53.0% 88.7%,54.5% 63.8%,57.3% 62.2%,59.6% 66.7%,61.1% 78.8%,63.9% 75.7%,66.2% 86.8%,67.7% 67.3%,71.2% 67.3%,74.0% 67.7%,74.0% 57.9%,77.6% 55.7%,80.5% 59.8%,80.5% 83.4%,81.9% 82.5%,83.0% 89.5%,83.0% 72.4%,85.6% 72.2%,87.7% 79.9%,89.2% 68.0%,92.7% 66.8%,95.6% 71.7%,95.6% 72.2%,98.4% 71.2%,100.6% 73.9%,100% 100%)}
-.abyss-face{mix-blend-mode:screen}.ocean-vignette{background:linear-gradient(90deg,#000a 12%,#0006 34%,transparent 62%),radial-gradient(ellipse at 60% 40%,transparent 50%,#0009 100%)}
-.ocean-dust.near{background-image:radial-gradient(circle,#dfe8c822 2px,transparent 5px);background-size:523px 467px;animation-duration:17s}
-.title-saves{z-index:2}
-.save-steps{display:block;height:5px;margin:6px 0;width:210px;background:linear-gradient(90deg,var(--teal) var(--p,0%),#1f3233 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 66px,transparent 66px 72px);mask:repeating-linear-gradient(90deg,#000 0 66px,transparent 66px 72px)}.save-steps.s1{--p:33.4%}.save-steps.s2{--p:66.8%}.save-steps.s3{--p:100%}
-/* 일시정지: 어둠 속의 부서진 노틸러스 */
-.pause-wreck{position:absolute;inset:0;background:url(../images/nautilus-wreck.jpg) 60% 50%/cover;opacity:.3;-webkit-mask:radial-gradient(ellipse at 66% 56%,#000 8%,transparent 66%);mask:radial-gradient(ellipse at 66% 56%,#000 8%,transparent 66%)}
-.pause-shade{background:#000203}.pause-menu h1{font-size:58px}.pause-status .save-summary{background:#020a0dd9;border:0;border-left:2px solid #35504e;padding:12px 22px}
-/* 계기: 눈금, 바늘, 유리 */
-.air-dial{background:radial-gradient(circle,#0a1618 0 50%,#030809 64%,#1b2827 66%,#4f5e5a 69%,#161f1f 72%,transparent 73%);border-radius:50%}
-.air-dial:before{content:'';position:absolute;inset:17px;border-radius:50%;background:repeating-conic-gradient(from -135deg,#93a7a2 0 1.1deg,transparent 1.1deg 27deg);-webkit-mask:radial-gradient(closest-side,transparent 84%,#000 85%);mask:radial-gradient(closest-side,transparent 84%,#000 85%);clip-path:polygon(0 0,100% 0,100% 100%,76% 92%,50% 50%,24% 92%,0 100%)}
-.air-dial:after{content:'';position:absolute;inset:12px;border-radius:50%;background:linear-gradient(150deg,#ffffff1c,transparent 38%);pointer-events:none}
-.needle{position:absolute;left:50%;top:50%;width:3px;height:45px;margin:-45px 0 0 -1.5px;transform-origin:50% 100%;background:linear-gradient(#f2a08f 45%,transparent 46%)}
-.low .needle{background:linear-gradient(#ff6a52 45%,transparent 46%)}.air-dial circle{stroke-width:4}.air-dial b{font-size:38px;top:47px}.air-dial span{top:87px;font-size:13px}
-.vital .meter{height:9px;-webkit-mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px);mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px)}
-.prompt{font-size:23px}.prompt:before{content:'';position:absolute;left:18%;right:18%;top:6px;height:1px;background:linear-gradient(90deg,transparent,#c9dc8a99,transparent)}
-.goal-summary{font-size:28px}.place-banner strong{font-size:29px}
-/* 창: 녹슨 선체 철판, 리벳, 용접선 */
-.readable-modal header{background:var(--steel),linear-gradient(#21393d,#182c30)}
-.readable-modal,.menu-modal,.equipment{background:var(--rivet) 12px 100%/26px 26px no-repeat,var(--rivet) calc(100% - 12px) 100%/26px 26px no-repeat,var(--steel),linear-gradient(#12252a,#0a161a 70%)}
-.readable-modal header{background:var(--rivet) 12px 8px/26px 26px no-repeat,var(--rivet) calc(100% - 12px) 8px/26px 26px no-repeat,var(--steel),linear-gradient(#21393d,#182c30)}
-.readable-modal:before,.menu-modal:before,.equipment:before{display:none}
-.readable-modal h2{font-size:40px}.settings-columns h3{font-family:var(--serif);font-size:24px;font-weight:600}
-.readable-help dt{font-family:var(--sans);font-weight:600}
-input[type=range]{-webkit-appearance:none;appearance:none;background:none}input[type=range]::-webkit-slider-runnable-track{height:6px;background:repeating-linear-gradient(90deg,#8c9f9c 0 1px,transparent 1px 10%) 0 0/100% 100%,#132224;border:1px solid #35504e}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:24px;margin-top:-10px;background:linear-gradient(#e9f3c4,#93a45c);border:1px solid #000;box-shadow:0 0 12px #c9dc8a66}
-/* 인벤토리: 실제 모델 */
-.equipment>.title{font-size:32px;top:20px}.item-art{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #000);pointer-events:none}
-.cargo-item{padding:6px;background:radial-gradient(ellipse at 50% 40%,#2a4447,#0e1d20)}.cargo-item .item-art{flex:1;min-height:0;width:auto;max-width:100%}.cargo-item.tank .item-art{height:100px}.cargo-item.flashlight .item-art{height:56px;flex:none;transform:scale(1.9);margin:0 46px 0 20px}
-.cargo-item.power,.cargo-item.hull,.cargo-item.drive{padding:3px;color:var(--text)}.cargo-item.power .item-art,.cargo-item.hull .item-art,.cargo-item.drive .item-art{height:42px;flex:none}
-.cargo-item.selected{background:radial-gradient(ellipse at 50% 40%,#5a6a3a,#1b2413)}.cargo-inspect{background:radial-gradient(circle,#24403f,#050d10 75%);border:1px solid #24393a;padding:4px;overflow:hidden}.cargo-inspect .item-art{height:88px}
-.cargo-item.drive:after,.cargo-item.power:after,.cargo-item.hull:after{content:none}
-/* 결과 */
-.ending .title{font-size:84px;letter-spacing:-.01em}
-.ending-shade:has(+.ending .teal){background:linear-gradient(#00020366,#000203b3),url(../images/nautilus-repaired.jpg) 50% 50%/cover #000}
-.ending-shade:has(+.ending .teal):after{inset:0;opacity:1;background:conic-gradient(from 166deg at 50% -14%,transparent,#bfe3d026 5deg,transparent 9deg,#bfe3d01c 15deg,transparent 21deg,#bfe3d021 26deg,transparent 30deg)}
-.ending .teal~p,.ending .teal~footer{color:#e3efe9;text-shadow:0 0 14px #000,0 1px 4px #000}.ending .title.teal{color:#cfe9df!important;text-shadow:0 0 40px #86cfba80}
-/* 질식: 덮쳐 오는 괴물 대신 눈만 남은 어둠으로 가라앉는다 */
-.ending-shade:has(+.ending .drown){background:radial-gradient(ellipse at center,#02090c 0,#000 72%)}
-.ending-shade:has(+.ending .drown):before{background-image:url(../images/gigantura-eyes.jpg);margin-top:-470px;opacity:.6;-webkit-mask:linear-gradient(#000 26%,transparent 34%);mask:linear-gradient(#000 26%,transparent 34%);animation:sink 6s ease-out both}
-@keyframes sink{0%{transform:translateY(-60px) scale(.8);opacity:0}100%{transform:none;opacity:.6}}
-.ending:has(.drown){animation-duration:3.4s}.ending .title.drown{color:#9fb6b4!important;text-shadow:0 0 40px #5f8f9470}
-.escape-caption h2{font-size:42px}.drone-choice h2{font-size:44px}.drone-cards button{background:var(--rivet) 100% 0/26px 26px no-repeat,var(--rivet) 0 100%/26px 26px no-repeat,var(--steel),linear-gradient(#0f2024,#060f12);border-color:#2c4444;border-top-color:#6f8f88}.drone-cards button:hover:not(:disabled),.drone-cards button:focus-visible{background:var(--steel),linear-gradient(#22331f,#0a140d)}.drone-cards strong{font-size:34px}
-@media(prefers-reduced-motion:reduce){.ending-shade:before{opacity:.3}}
-/* 산소 계기: 네모칸 대신 둥근 계기를 따라 이어지고 가장자리가 번지는 어둠 */
-.experience-vitals{background:none}
-.experience-vitals:after{content:'';position:absolute;z-index:-1;inset:-2px 0 -2px -2px;border-radius:78px;background:linear-gradient(90deg,#000000d9 48%,#000000a6 72%,transparent 98%);box-shadow:none;filter:blur(7px);pointer-events:none}
-/* 바로 위 자원 경고도 같은 모양으로 */
-.resource-alert{border-left:0;border-radius:28px;padding:12px 24px;background:linear-gradient(90deg,#000000e6 55%,#00000080 82%,transparent)}
-.resource-alert.urgent{background:linear-gradient(90deg,#2a0604f2 50%,#12020299 80%,transparent)}
+/* 탈출 */
+.escape-caption,.escape-caption.emergency{background:none;border:0;text-shadow:0 1px 3px #000,0 0 16px #000}.escape-caption>small,.escape-caption.emergency>small{display:none}.escape-caption h2{font-size:31px;font-weight:600}.escape-caption p{font-size:20px}.escape-track{height:10px;background:#0009}.escape-track i{background:#d9d7cb}.steering-controls strong{font-size:34px}
+.drone-aim{box-shadow:none}.drone-aim p{background:none;text-shadow:0 1px 3px #000,0 0 14px #000}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.abyss-face i{opacity:.8}}

@@ -9,7 +9,7 @@ const droneEffects=[
   '배터리를 소모하지 않는 약한 보조광입니다. 손전등을 꺼도 가까운 적의 빛 감지 거리가 늘어납니다. 은신 중에는 자동 소등됩니다.'
 ];
 function droneChoiceHTML(d){
-  return `<div class="drone-shade"></div><section class="frame drone-choice" role="dialog" aria-modal="true" aria-labelledby="drone-title"><div class="title">탐사 드론 · 복구 모듈 선택</div><h2 id="drone-title">되살릴 기능은 하나뿐입니다</h2><p>회수 순간의 상태로 제안한 3개입니다. <b>선택 후 변경할 수 없습니다.</b><br>선택하는 동안 월드·자원 소모가 멈춥니다.</p><div class="drone-cards">${d.candidates.map((id,i)=>`<button data-drone-choice="${id}"><small>[${i+1}] ${i===0?'지금 가장 필요한 기능':'다른 선택'}</small><strong>${droneNames[id]}</strong><span>${droneEffects[id]}</span><em>${esc(d.reasons[i]||'')}</em><b>이 기능으로 복구</b></button>`).join('')}</div><footer><button data-drone-close>나중에 선택 · [ESC]</button><span>후보는 유지됩니다. [G]로 다시 열기</span></footer></section>`;
+  return `<div class="drone-shade"></div><section class="frame drone-choice" role="dialog" aria-modal="true" aria-labelledby="drone-title"><div class="title">탐사 드론 · 복구 모듈 선택</div><h2 id="drone-title">드론 기능 선택</h2><p>회수 순간의 상태로 제안한 3개입니다. <b>선택 후 변경할 수 없습니다.</b><br>선택하는 동안 월드·자원 소모가 멈춥니다.</p><div class="drone-cards">${d.candidates.map((id,i)=>`<button data-drone-choice="${id}"><small>[${i+1}] ${i===0?'지금 가장 필요한 기능':'다른 선택'}</small><strong>${droneNames[id]}</strong><span>${droneEffects[id]}</span><em>${esc(d.reasons[i]||'')}</em><b>이 기능으로 복구</b></button>`).join('')}</div><footer><button data-drone-close>나중에 선택 · [ESC]</button><span>후보는 유지됩니다. [G]로 다시 열기</span></footer></section>`;
 }
 function droneHUDHTML(d){
   if(!d?.recovered)return '';
