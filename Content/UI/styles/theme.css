@@ -231,7 +231,7 @@ kbd{border:1px solid #8b8d82;border-bottom-width:2px;border-radius:3px;backgroun
 .salvage .title{font-size:22px;font-weight:600}.salvage .muted{font-size:18px;color:#c9c8bb}.salvage .track{height:26px;border-radius:13px;background:#0b0c0a;box-shadow:inset 0 4px 8px #000,0 1px 0 #ffffff24}
 .zone{background:#8f7426;border:0;box-shadow:inset 0 4px 7px #0009}.marker{width:5px;height:38px;top:-6px;background:linear-gradient(90deg,#8d8b80,#f4f1e4 45%,#8d8b80);box-shadow:0 2px 4px #000}.salvage .warning{color:#f0a493}
 /* 장비함 */
-.equipment{background:none;border:0;isolation:isolate}.equipment:before{content:"";position:absolute;z-index:-1;inset:-30px;background:url(../images/crate.png) center/100% 100%;filter:drop-shadow(0 26px 40px #000)}
+.equipment{background:none;border:0;isolation:isolate}.equipment:before{content:"";position:absolute;z-index:-1;inset:-30px;background:url(../images/chest.png) center/100% 100%;filter:drop-shadow(0 26px 40px #000)}
 .equipment>.title{left:56px;top:27px;font-size:24px;font-weight:600}.bag-capacity{width:500px;font-size:18px;color:var(--text)}
 .cargo-cell{background:none;border:1px solid #ffffff0c;border-color:#0007 #ffffff0c #ffffff0c #0007;border-radius:0}.cargo-cell:hover{background:#ffffff0d}
 .cargo-item,.cargo-item.power,.cargo-item.hull,.cargo-item.drive{padding:3px;background:#0004;border:0;color:var(--text);border-radius:3px;box-shadow:inset 0 2px 6px #0009}.cargo-item.selected{background:#c9b78226;border:0;box-shadow:inset 0 0 0 1px #c9b782}
@@ -307,3 +307,66 @@ input[type=range]:focus-visible{outline:1px dashed #171c19;outline-offset:2px}
 .escape-caption,.escape-caption.emergency{background:none;border:0;text-shadow:0 1px 3px #000,0 0 16px #000}.escape-caption>small,.escape-caption.emergency>small{display:none}.escape-caption h2{font-size:31px;font-weight:600}.escape-caption p{font-size:20px}.escape-track{height:10px;background:#0009}.escape-track i{background:#d9d7cb}.steering-controls strong{font-size:34px}
 .drone-aim{box-shadow:none}.drone-aim p{background:none;text-shadow:0 1px 3px #000,0 0 14px #000}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.abyss-face i{opacity:.8}}
+/* 결과 영상: 끝나면 검게 닫힌 뒤 결과 그림이 떠오른다 */
+#endingVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#endingSkip{position:absolute;right:2.5%;bottom:4%;z-index:40;padding:6px 10px;color:#d9d7cb;font-size:16px;text-shadow:0 1px 3px #000,0 0 10px #000}
+.ending-playing #screen{visibility:hidden}
+#screen:not(.ending-seen) .ending-shade:has(+.ending .teal){animation:emerge 1.4s ease-out both}#screen:not(.ending-seen) .ending:has(.teal){animation:emerge 1.8s ease-out both}@keyframes emerge{from{opacity:0}}
+.ending-playing #screen .ending,.ending-playing #screen .ending-shade{animation:none!important}
+/* 지도: 점과 격자는 C++(AbyssHUD.cpp)이 1375,350에 그리고, 여기서는 창이 뚫린 기기와 낡은 유리만 그 위에 얹는다 */
+.nav-frame{position:absolute;left:1348px;top:334px;width:250px;height:228px;padding-top:15px;background:url(../images/nav.png) center/100% 100%;color:#1c1408;font:600 13px/20px var(--num);text-align:center;text-shadow:0 1px 0 #ffffff30;pointer-events:none;filter:drop-shadow(0 5px 8px #000a)}
+.condition{top:578px}
+/* 체력·손전등: 압력계에 이어 붙은 한 덩어리 계기판. 빈 그림 위에 찬 그림을 남은 양만큼만 겹친다 */
+.experience-vitals{width:500px;padding:0;background:url(../images/dash-empty.png) 186px 18px/300px 158px no-repeat}
+.vital,.vital.bad{display:block;position:absolute;left:221px;top:50px;margin:0;font-size:14px;color:#bdb9a6;text-shadow:0 -1px 0 #000}
+.vital+.vital{top:120px}
+.vital span{position:absolute;left:1px;top:-24px;line-height:18px;white-space:nowrap}
+.vital b{position:absolute;left:210px;top:4px;width:48px;font:600 18px/28px var(--num);text-align:center;color:#d3cdb6}.vital.bad b{color:#e2604a}
+.vital .meter{box-sizing:border-box;width:204px;height:36px;padding:0 4px 0 27px;background:none}
+.vital .fill,.flashlight-inventory .fill{position:relative;overflow:hidden;background:none;transition:width .4s}
+.vital .fill:before,.flashlight-inventory .fill:before{content:'';position:absolute;left:-27px;top:0;width:204px;height:36px;background:url(../images/dash-full.png) -35px -32px/300px 158px}
+.vital+.vital .meter{padding:0 3px}.vital+.vital .fill:before{left:-3px;background-position:-35px -102px}
+.experience-vitals>small{position:absolute;left:222px;top:181px;white-space:nowrap}
+.flashlight-inventory .meter{box-sizing:border-box;width:218px;height:50px;padding:0 10px;background:url(../images/dash-empty.png) -28px -95px/300px 158px}
+.flashlight-inventory .fill:before{left:-10px;width:218px;height:50px;background-position:-28px -95px}
+.vital.bad .fill{background:none;animation:throb .9s ease-in-out infinite}@keyframes throb{0%,100%{filter:brightness(1)}45%{filter:brightness(1.8)}}
+.vital+.vital.bad .fill{animation:sputter 2.3s linear infinite}@keyframes sputter{0%,40%,46%,70%,100%{opacity:1}42%,44%{opacity:.25}72%{opacity:.1}74%{opacity:.8}76%{opacity:.3}79%{opacity:1}}
+/* ---------------- 장비함: 칸·받침·계기·점검표가 한 몸인 실물. 아이템은 같은 빛으로 바닥에 눕혀 렌더했다 */
+.equipment:before{background-image:url(../images/chest.png)}
+.equipment>.title{text-shadow:0 -1px 0 #0009,0 1px 0 #ffffff1c;color:#b9bba6}.bag-capacity{left:56px;top:30px;width:498px;color:#b9bba6}
+.cargo-cell{border-color:#0005 #ffffff08 #ffffff08 #0005}
+.cargo-item,.cargo-item.power,.cargo-item.hull,.cargo-item.drive,.cargo-item.flashlight{display:block;padding:0;background:none;border:0;border-radius:3px;box-shadow:none;overflow:visible}
+.cargo-item .item-art,.cargo-item.tank .item-art,.cargo-item.flashlight .item-art,.cargo-item.power .item-art,.cargo-item.hull .item-art,.cargo-item.drive .item-art{display:block;width:100%;height:100%;margin:0;transform:none;filter:none;object-fit:fill}
+.cargo-item:hover .item-art,.cargo-item.selected .item-art{filter:brightness(1.22)!important}
+.cargo-item.selected{box-shadow:0 0 0 1px #c9b78299,inset 0 0 18px #c9b78230!important}
+.cargo-item span,.cargo-item.power span,.cargo-item.hull span,.cargo-item.drive span{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);z-index:5;padding:0 7px;background:#0d0f0ce6;color:#d3cdb6;font-size:14px;line-height:21px;letter-spacing:0;opacity:0;pointer-events:none}
+.cargo-item:hover{z-index:4}.cargo-item:hover span,.cargo-item:focus-visible span{opacity:1!important}.cargo-item.dragging{opacity:.75}.cargo-item.dragging span{opacity:0!important}
+.cargo-details{inset:0;width:auto;height:auto;pointer-events:none;text-shadow:0 1px 2px #000b}
+.cargo-details>*,.cargo-details .cargo-vitals *{margin:0}
+.cargo-inspect{position:absolute;float:none;left:614px;top:48px;width:190px;height:132px;padding:0;background:none;border:0;display:grid;place-items:center}
+.cargo-inspect .item-art{width:auto;height:126px;max-width:186px;filter:none;object-fit:contain}.cargo-inspect .item-art[src*=flashlight]{height:60px}.cargo-inspect .item-art[src*=power],.cargo-inspect .item-art[src*=hull],.cargo-inspect .item-art[src*=drive]{height:112px}
+.cargo-details h2{position:absolute;left:830px;top:70px;font-size:25px;color:#d3cdb6}.cargo-details>p:not(.cargo-footprints){position:absolute;left:830px;top:116px;width:300px;font-size:16px;line-height:1.4;color:#a5a694}
+.cargo-inspect:empty~h2{left:636px}.cargo-inspect:empty~p:not(.cargo-footprints){left:636px!important;width:490px!important}
+.cargo-vitals{position:static;padding:0}
+.oxygen-inventory{position:static;display:block}.oxygen-dial{position:absolute;left:606px;top:218px;width:196px;height:196px;background:none}
+.oxygen-dial .needle{height:66px;margin:-62px 0 0 -3px;width:5px;transform-origin:50% 62px;filter:drop-shadow(1px 3px 1px #0009)}
+.oxygen-dial strong,.oxygen-dial.danger strong{inset:120px 0 auto;font:600 22px/1 var(--num);color:#1b1d18;text-shadow:none}.oxygen-dial.danger strong{color:#7c1408!important}
+.oxygen-description,.oxygen-description b{display:contents}.oxygen-description b{font-size:0}
+.oxygen-description b:before{content:'산소 %';position:absolute;left:606px;top:361px;width:196px;text-align:center;font-size:12px;font-weight:400;color:#2c2e27;text-shadow:none}
+.oxygen-description small{position:absolute;left:606px;top:414px;width:196px;text-align:center;font-size:15px;color:#b9bba6}
+.flashlight-label{position:static;display:block}.flashlight-label>span,.inventory-health>em{position:absolute;left:840px;font:400 15px/20px var(--num);color:#b9bba6}.flashlight-label>span{top:304px}.inventory-health>em{top:212px}
+.flashlight-label b{position:absolute;left:1092px;top:342px;width:60px;text-align:center;font:600 19px/24px var(--num);color:#d3cdb6}.flashlight-label b small{position:absolute;left:0;top:24px;width:60px;font-size:13px;color:#a5a694;white-space:nowrap}
+.inventory-health>span{position:absolute;left:1092px;top:250px;width:60px;text-align:center;font:600 19px/24px var(--num);color:#d3cdb6}.inventory-health{font-size:0;margin:0!important}
+.inventory-light-state{position:absolute;left:840px;top:392px;font-size:15px;color:#b9bba6}
+.flashlight-inventory .meter,.inventory-health .meter{position:absolute;box-sizing:border-box;left:832px;width:260px;height:56px;background:none!important;filter:none;padding:0 8px;margin:0!important}
+.flashlight-inventory .meter{top:326px}.inventory-health .meter{top:234px;padding:0 20px 0 38px}
+.flashlight-inventory .fill,.inventory-health .fill{position:relative;height:100%;overflow:hidden;background:none!important;transition:width .4s}
+.flashlight-inventory .fill:before,.inventory-health .fill:before{content:'';position:absolute;left:-8px;top:0;width:260px;height:56px;background:url(../images/chest-full.png) 0 -94px/260px 152px}
+.inventory-health .fill:before{left:-38px;background-position:0 -2px}
+.cargo-manifest{position:absolute;left:640px;top:456px;width:470px;border:0;box-shadow:none;color:#23261f;text-shadow:none}
+.cargo-manifest:before{content:'수리 부품 점검표';display:block;font:400 30px/40px var(--hand);border-bottom:1.5px solid #23261f99}
+.cargo-manifest>div{position:relative;display:block;height:57px;padding:0 0 0 72px!important;border-bottom:1px solid #23261f40!important;font:400 29px/57px var(--hand);color:#23261f!important;-webkit-text-stroke:.35px #23261f}.cargo-manifest>div:last-child{border:0!important}
+.cargo-manifest .item-art{position:absolute;left:0;top:2px;width:54px;height:54px;filter:none}
+.cargo-manifest>div span{float:right;color:#23261f}.cargo-manifest .cargo-missing span{color:#7c1d10;-webkit-text-stroke-color:#7c1d10}
+.cargo-manifest .teal:after{content:'';position:absolute;left:66px;right:0;top:50%;height:8px;background:var(--mark) 0 0/100% 8px}
+.cargo-feedback{left:44px;top:644px;width:500px;color:#b9bba6;text-shadow:0 1px 2px #000b}.equipment>footer{bottom:20px;color:#b9bba6;text-shadow:0 1px 2px #000b}
