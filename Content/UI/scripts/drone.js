@@ -9,7 +9,7 @@ const droneEffects=[
   '배터리를 소모하지 않는 약한 보조광입니다. 손전등을 꺼도 가까운 적의 빛 감지 거리가 늘어납니다. 은신 중에는 자동 소등됩니다.'
 ];
 function droneChoiceHTML(d){
-  return `<div class="drone-shade"></div><section class="frame drone-choice" role="dialog" aria-modal="true" aria-labelledby="drone-title"><div class="title">탐사 드론 · 복구 모듈 선택</div><h2 id="drone-title">이 잠수에 필요한 기능 하나를 선택하세요</h2><p>회수 순간의 상태로 제안한 3개입니다. <b>선택 후 변경할 수 없습니다.</b><br>선택하는 동안 월드·자원 소모가 멈춥니다.</p><div class="drone-cards">${d.candidates.map((id,i)=>`<button data-drone-choice="${id}"><small>${i===0?'필요도 최상위':'추가 제안'} · ${i+1}</small><strong>${droneNames[id]}</strong><span>${droneEffects[id]}</span><em>${esc(d.reasons[i]||'')}</em><b>이 기능으로 복구</b></button>`).join('')}</div><footer><button data-drone-close>나중에 선택 · [ESC]</button><span>후보는 유지됩니다. [G]로 다시 열기</span></footer></section>`;
+  return `<div class="drone-shade"></div><section class="frame drone-choice" role="dialog" aria-modal="true" aria-labelledby="drone-title"><div class="title">탐사 드론 · 복구 모듈 선택</div><h2 id="drone-title">드론 기능 선택</h2><p>회수 순간의 상태로 제안한 3개입니다. <b>선택 후 변경할 수 없습니다.</b><br>선택하는 동안 월드·자원 소모가 멈춥니다.</p><div class="drone-cards">${d.candidates.map((id,i)=>`<button data-drone-choice="${id}"><small>[${i+1}] ${i===0?'지금 가장 필요한 기능':'다른 선택'}</small><strong>${droneNames[id]}</strong><span>${droneEffects[id]}</span><em>${esc(d.reasons[i]||'')}</em><b>이 기능으로 복구</b></button>`).join('')}</div><footer><button data-drone-close>나중에 선택 · [ESC]</button><span>후보는 유지됩니다. [G]로 다시 열기</span></footer></section>`;
 }
 function droneHUDHTML(d){
   if(!d?.recovered)return '';
@@ -18,7 +18,7 @@ function droneHUDHTML(d){
 }
 function escapeShotHTML(s){
   const qte=s.escapePhase===2,retry=s.escapePhase===5;
-  return `<div class="cinema-bars" aria-hidden="true"></div><section class="escape-caption ${qte||retry?'emergency':''}" role="status"><small>NAUTILUS · ${s.escapePhase===1?'출항':s.escapePhase===3?'긴급 상승':'외부 공격 감지'}</small><h2>${qte?'비상, 비상! 공격받고 있습니다':retry?'선체가 버티고 있습니다 · 다시 조타하세요':s.escapePhase===3?'촉수 분리 · 최대 출력으로 탈출':'정비소 출항 · 수중 항로 진입'}</h2>${qte?`<p>핸들을 좌우로 빠르게 번갈아 꺾으세요</p><div class="steering-controls"><button data-escape="escape_left">← [A]</button><div><strong id="escape-percent">${Math.round(s.escapeProgress*100)}%</strong><div class="escape-track"><i id="escape-fill" style="width:${s.escapeProgress*100}%"></i></div><small id="escape-time">${Math.ceil(s.escapeTime)}초</small></div><button data-escape="escape_right">[D] →</button></div>`:retry?'<button data-escape="space">다시 시도 · [SPACE]</button>':'<p>[SPACE] 장면 건너뛰기 · [ESC] 메뉴</p>'}</section>`;
+  return `<div class="cinema-bars" aria-hidden="true"></div><section class="escape-caption ${qte||retry?'emergency':''}" role="status"><small>NAUTILUS · ${s.escapePhase===1?'출항':s.escapePhase===3?'긴급 상승':'외부 공격 감지'}</small><h2>${qte?'무언가 선체를 움켜쥐었습니다':retry?'선체가 버티고 있습니다 · 다시 조타하세요':s.escapePhase===3?'촉수 분리 · 최대 출력으로 탈출':'정비소 출항 · 수중 항로 진입'}</h2>${qte?`<p>핸들을 좌우로 빠르게 번갈아 꺾으세요</p><div class="steering-controls"><button data-escape="escape_left" aria-label="왼쪽으로 조타 (A)">[A]</button><div><strong id="escape-percent">${Math.round(s.escapeProgress*100)}%</strong><div class="escape-track"><i id="escape-fill" style="width:${s.escapeProgress*100}%"></i></div><small id="escape-time">${Math.ceil(s.escapeTime)}초</small></div><button data-escape="escape_right" aria-label="오른쪽으로 조타 (D)">[D]</button></div>`:retry?'<button data-escape="space">다시 시도 · [SPACE]</button>':'<p>[SPACE] 장면 건너뛰기 · [ESC] 메뉴</p>'}</section>`;
 }
 document.addEventListener('keydown',e=>{
   if(typeof state==='undefined'||typeof view==='undefined'||view!=='game')return;
@@ -38,12 +38,14 @@ document.addEventListener('keydown',e=>{
   if(state.escapePhase>0){
     if(e.key==='Escape')return;
     e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
-    if(['a','arrowleft'].includes(e.key.toLowerCase()))action('escape_left');
-    if(['d','arrowright'].includes(e.key.toLowerCase()))action('escape_right');
+    if(['a','arrowleft'].includes(e.key.toLowerCase())){action('escape_left');pressEscape('escape_left');}
+    if(['d','arrowright'].includes(e.key.toLowerCase())){action('escape_right');pressEscape('escape_right');}
     if(e.key===' ')action('space');return;
   }
   if(!state.ended&&!state.inventory&&['g','x'].includes(e.key.toLowerCase())){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)action(e.key.toLowerCase());}
 },true);
+// 키보드로 조타해도 단추가 눌리는 모습을 보여 준다
+function pressEscape(side){const b=document.querySelector(`[data-escape="${side}"]`);if(!b)return;b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),110);}
 function droneAction(name,payload=''){
   if(window.abyssRuntime)console.log('ABYSS_ACTION:'+JSON.stringify({action:name,payload}));
 }
