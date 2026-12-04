@@ -1,3 +1,9 @@
+## QTE 변화·탐색 UI 최적화 검수 · ST-042 · 2026-12-04
+
+`node Tools/test_runtime.cjs`는 1,024회 QTE 위치/속도 변화, 임의 성공 구간의 보상 판정, 게이지 30Hz 갱신 중 카드 DOM 유지 여부를 검사한다. `python Tools/run_review.py repairsense <label> --threat`는 실제 게임 Interact의 연속32시도에서 위치 최소18%p·속도 최소0.3배 변화와 실패 소음/보상 보존을 검사한다. 속도는 시도 안에서 일정하다. 성공 구간은20~72%, 기본 폭17%이며, 구간 폭 설정이 달라져도 오른쪽 경계를 넘지 않는다.
+
+`python Tools/run_review.py repairsense <label> --optimization`에 방문 기록과 근처 건물 UI의 기존/최적화 결과 비교8개를 추가했다. 빈 기록·미방문 방·보급함 열림/닫힘/혼합·복원·50m 경계와 이름/순서를 확인하고, 실제23개 방 전체 방문 조건에서 각 함수200회 시간을 `OptimizationReview/runtime.json`의 `ui_cpu`에 기록한다. 함수 시간은 전체 FPS나 메모리 누수 해결을 의미하지 않는다. `--package --shipping` 및 활성 배포 확인용 `--release`를 지원한다.
+
 ## 상태 일관성·중단 복구 검수 · ST-041 · 2026-12-03
 
 `python Tools/run_review.py consistency <label>`은 실제 게임 메서드로61개 검사를 실행한다. 사망/종료 중복, 수리·회수·추격/공격 정리, 종료 후 늦은 출항/조타/스킵, 보상 중복, 거리/시간 경계, 사망/수리/획득 이벤트 순서, 정상 수리와 관리자 단계의 공통 결과, 손상된 저장의 commit 거부,12회 드론 포함 복원을 검사한다. `--package --logic-only`는 Development, `--package --shipping`은 fresh JSON을 확인하며 활성 교체 뒤에는 `--release`를 붙인다. Shipping은 로직 검수로UI 준비를 우회하므로 시각 검수를 별도 실행해야 한다.

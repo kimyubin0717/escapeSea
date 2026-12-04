@@ -53,7 +53,8 @@ expected={p.relative_to(packaged).as_posix():sha(p) for p in important}
 version={'version':stamp,'canonical_project':str(root),'default_configuration':'Shipping',
     'source_sha256':plan['source_sha256'],'files_sha256':expected,
     # [AI: ChatGPT] ST-041 terminal cleanup and delayed-input regression
-    'features':['ST-041 preserve terminal outcome; cancel repair/pursuit/attack/drone state and reject delayed escape inputs',
+    'features':['ST-042 visibly distinct per-attempt QTE target and speed, green zone, native-phase 30Hz UI; single-pass journal and distance-first landmarks',
+        'ST-041 preserve terminal outcome; cancel repair/pursuit/attack/drone state and reject delayed escape inputs',
         'ST-040 body-led Kraken capture with connected arms, sealed socket-mounted panels and immediate first F input',
         'ST-039 align original submarine cabin; E board first-person seat, F depart, A/D steering',
         'ST-038 preserve user layout; checkpoint and drone marker links plus five moved lamp lights',

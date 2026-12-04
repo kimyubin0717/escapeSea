@@ -2,9 +2,9 @@
 
 ## 다운로드 및 개발 환경
 
-게임만 플레이하려면 **[최신 Windows 실행용 ZIP 다운로드](https://github.com/kimyubin0717/escapeSea/releases/latest/download/EscapeSea-Windows-20261203.zip)** 를 선택하세요. 언리얼 엔진과 프로젝트 원본은 필요 없습니다.
+게임만 플레이하려면 **[최신 Windows 실행용 ZIP 다운로드](https://github.com/kimyubin0717/escapeSea/releases/latest/download/EscapeSea-Windows-20261204.zip)** 를 선택하세요. 언리얼 엔진과 프로젝트 원본은 필요 없습니다.
 
-1. `EscapeSea-Windows-20261203.zip`(약 1.35GB)을 다운로드합니다.
+1. `EscapeSea-Windows-20261204.zip`(약 1.35GB)을 다운로드합니다.
 2. ZIP 전체를 압축 해제하고, 폴더 안의 `mama.exe`를 실행합니다. EXE만 따로 옮기면 실행되지 않습니다.
 3. 실행용 배포의 버전·검증 범위는 [Releases](https://github.com/kimyubin0717/escapeSea/releases/latest)를 확인하세요. 압축 해제와 다운로드 파일 보관에 합계 약 4GB 이상의 여유 공간을 권장합니다.
 

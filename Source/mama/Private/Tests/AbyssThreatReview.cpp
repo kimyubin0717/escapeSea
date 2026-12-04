@@ -52,9 +52,19 @@ void AAbyssGameMode::RunThreatReview(float Dt)
         int32 Site=INDEX_NONE;
         for(int32 I=0;I<Sites.Num();++I)if(Sites[I].Kind<3&&!Sites[I].bUsed){P->SetActorLocation(Sites[I].Position+FVector(0,0,70));if(InteractionTarget()==I){Site=I;break;}}
         Check(Site!=INDEX_NONE,TEXT("real_salvage_target_found"));if(Site==INDEX_NONE){Finish();return;}
-        float Low=2,High=0;bool InBounds=true;
-        for(int32 I=0;I<32;++I){SalvageSite=INDEX_NONE;Interact();Low=FMath::Min(Low,SalvageSpeed);High=FMath::Max(High,SalvageSpeed);InBounds&=SalvageSite==Site&&SalvageSpeed>=.75f&&SalvageSpeed<=1.55f;}
+        // [AI: ChatGPT] 시작 - 연속 시도에서 위치와 속도 모두 눈에 띄게 변경
+        float Low=2,High=0,TargetLow=1,TargetHigh=0;bool InBounds=true,Distinct=true;
+        for(int32 I=0;I<32;++I)
+        {
+            const float PreviousSpeed=SalvageSpeed,PreviousTarget=SalvageTarget;
+            SalvageSite=INDEX_NONE;Interact();Low=FMath::Min(Low,SalvageSpeed);High=FMath::Max(High,SalvageSpeed);
+            TargetLow=FMath::Min(TargetLow,SalvageTarget);TargetHigh=FMath::Max(TargetHigh,SalvageTarget);
+            InBounds&=SalvageSite==Site&&SalvageSpeed>=.75f&&SalvageSpeed<=1.55f&&SalvageTarget>=.2f&&SalvageTarget<=.7201f&&SalvageTarget+SalvageWindow<1;
+            Distinct&=FMath::Abs(SalvageSpeed-PreviousSpeed)>=.2999f&&FMath::Abs(SalvageTarget-PreviousTarget)>=.1799f;
+        }
         Check(InBounds&&High-Low>.3f,TEXT("qte_attempts_randomize_fast_and_slow_within_bounds"));
+        Check(Distinct&&TargetHigh-TargetLow>.3f,TEXT("qte_each_attempt_changes_target_and_speed_noticeably"));
+        // [AI] 끝
         const float Speed=SalvageSpeed;AdvanceSalvage(.1f);
         Check(FMath::IsNearlyEqual(SalvageTime,.1f*Speed)&&SalvageSpeed==Speed,TEXT("qte_speed_stays_constant_during_attempt"));
         const FVector Before=RoamingKraken->GetActorLocation();HearKrakenNoise(Before+FVector(30000,-30000,0));

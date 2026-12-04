@@ -1,0 +1,146 @@
+언리얼 에디터 설정으로 C++를 줄이기 위한 사용자 작업 목록
+작성: 2026-12-04 / 대상: mama, Unreal Engine 5.7
+
+이 목록의 구조 변경은 아직 적용하지 않았다. 사용자가 에디터 설정을 마치고
+완료 항목 번호와 자산 경로를 알려주면, 연결과 검증 후 해당 생성/설정 코드를 줄인다.
+현재 QTE 개선·탐색 UI 최적화와는 별개의 다음 작업이다.
+
+먼저 할 작업은 1~3이다. 4는 선택 사항, 5~7은 내가 속성을 노출한 뒤 진행한다.
+설정/외형을 에셋에 저장하면 C++ 초기화·런타임 조립 코드를 줄일 수 있다.
+설정값 변경과 코드 줄수 감소, 실제 실행 성능 향상은 각각 확인한다.
+
+공통 작업 방식
+- 실제 원본: C:/Users/pkt10/OneDrive/문서/Unreal Projects/mama
+- 기본 맵: Content/IntegratedCity/Maps/Access/
+  LV_AbyssalCity_Dense_Streetscape_IntegratedCity_Harbor_Mk2.umap
+- 새 템플릿은 /Game/Blueprints/EditorSetup 아래에 준비하면 찾기 쉽다.
+- 이 단계에서는 기존 배치 액터를 삭제/교체하거나 태그/이름/저장 순서를 바꾸지 않는다.
+  새 BP를 맵 전체에 배치하는 작업도 연결 후 진행한다.
+- 현재 C++가 같은 외형/조명을 생성하므로, 에셋을 만든 것만으로 게임에 적용되지는 않는다.
+  내가 기존 생성 코드를 제거하고 자산을 연결하는 단계가 필요하다.
+
+1. 저장 지점의 조명과 SAVE 표지를 에디터에 저장 [바로 가능 / 쉬움]
+사용자가 할 일:
+  현재 맵에서 EscapeSeaCheckpointStation 태그가 있는 기존 단말기를 찾는다.
+  기존 단말기/저장 앵커의 위치와 태그는 유지한다.
+  Point Light와 Text Render Actor를 준비하여 단말기에 붙인다.
+  현재 코드 기준 조명: 단말기 월드 위치 + (0,-120,310)cm,
+  Intensity 100, Attenuation Radius 650cm, Cast Shadows 꺼짐.
+  색은 선형 RGB (0.12,1,0.7)에 해당하는 청록색으로 맞춘다.
+  표지: 단말기 월드 위치 + (0,0,425)cm, Yaw -90도, 'SAVE [E]'.
+  위 위치는 현재 코드의 월드축 기준이므로 단말기를 회전시킨 경우 에디터에서 확인한다.
+  새 조명/표지 이름과 저장한 맵을 알려준다.
+완료 후 내가 줄일 부분:
+  Source/mama/Private/Game/AbyssCheckpoint.cpp의 조명/표지 생성.
+  현재 맵에 단말기/앵커가 항상 존재하는지 확인한 후에만 대체 위치 탐색도 정리한다.
+유지할 부분: 저장 가능 거리, 실제 저장/불러오기, 기존 Save ID.
+
+2. 부품 외형을 Blueprint 템플릿으로 묶기 [바로 가능 / 중간]
+사용자가 할 일:
+  부모 Actor인 BP를 만들고 Scene Root 아래에 Static Mesh Component들을 배치한다.
+  첫 작업은 전력 부품 외형 1개만 준비해도 된다: BP_SalvagePower_01.
+  /Game/IntegratedCity/Salvage/Meshes의 SM_Battery와 SM_CopperWire를 넣는다.
+  물리 시뮬레이션/충돌은 끄고, 기존 화면처럼 부품이 나란히 보이게 배치한다.
+  Save/Compile 후 BP 경로를 알려주면 내가 한 종류부터 연결한다.
+  모든 변형까지 옮기려면 현재 조합은 아래와 같다(SM_ 접두사 생략).
+    전력: Battery+CopperWire / CircuitBoard+CableSpool / FuseModule
+    선체: HullPatch+SealantCan / Sub2_HullPatch+GlassPowder+DomeGlass /
+          DomeShard_1~DomeShard_6
+    추진: MotorRotor+RepairGear / RepairPipe+PropBlade / Sub2_PropBlade
+    산소: ScubaTank / ScubaTank+TankBand / ScubaTank+ScrubberCartridge
+  기존 각 3개 변형을 보존하려면 총12개 템플릿이 필요하다. 한 번에 만들 필요는 없다.
+완료 후 내가 줄일 부분:
+  Source/mama/Private/World/AbyssWorld.cpp의 DressSalvageSites 모델 경로/간격/
+  바닥 맞춤/컴포넌트 생성 반복. 연결된 종류만 단계적으로 제거한다.
+유지할 부분: 사이트 순서, QTE 보상, 보급품 종류, 도로 재배치와 저장 호환.
+
+3. 잠수함 수리 표시등을 에디터 컴포넌트로 준비 [바로 가능 / 중간]
+사용자가 할 일:
+  AbyssMk2Hull 태그가 있는 기존 선체에 부착할 표시등들을 준비한다.
+  기존 선체/내부/문/소켓의 모델·스케일·배치·태그는 유지한다.
+  표시용 Static Mesh 3개: /Game/IntegratedCity/Effects/SM_FX_Glint,
+  부모 선체 로컬 위치는 (-100,-186,225), (-20,-186,225), (60,-186,225)cm.
+  로컬 스케일은 각각 (0.18,0.18,0.18), No Collision, Cast Shadow 꺼짐.
+  Point Light 2개도 준비한다:
+    전력등: (20,-175,240)cm / Intensity 500 / Radius 350 / 그림자 꺼짐
+    추진등: (-440,0,140)cm / Intensity 900 / Radius 350 / 그림자 꺼짐
+  전력은 푸른 청록색, 추진은 녹색 청록색으로 맞춘다.
+  컴포넌트 이름과 부모 액터를 알려준다. 새 BP로 기존 액터를 교체할 필요는 없다.
+완료 후 내가 줄일 부분:
+  Game/AbyssGameMode.cpp의 UpdateSubmarineModel에서 표시등 검색·동적 생성·
+  고정 위치/색/반경 설정. 수리 단계에 따라 켜고 끄는 짧은 동작만 남긴다.
+유지할 부분: 원본 손상/수리 모델 전환, 수리 진행/재료 사용, 출항 연출.
+
+4. 거품·회수 이펙트를 Niagara 자산으로 만들기 [선택 / 중간 이상]
+사용자가 할 일:
+  NS_DiverBubbles(반복), NS_PickupBurst(짧은 1회), NS_RepairBurst(짧은 1회)를
+  새 자산으로 준비한다. 우선 하나만 만들어 현재 표현과 비교해도 된다.
+  현재 원본 M_FXBubble/SM_FX_Glint의 모습을 참고하고, 기존 효과는 삭제하지 않는다.
+  길이·크기·색을 확인하고 자산 경로를 알려준다.
+완료 후 내가 줄일 부분:
+  Characters/AbyssDiver.cpp의 구체 거품 풀/수명/위치/가시성 관리와
+  World/AbyssInteractionEffects.cpp의 일회성 입자 풀/수명 관리 중 대체된 부분.
+  Niagara 컴포넌트 재사용과 실제 피격/회수/수리 시 재생 연결은 내가 맡는다.
+완료 기준: 카메라 가까움/멀어짐, 반복 재생, 일시정지, 효과 종료와 재사용 확인.
+
+5. GameMode 설정을 Blueprint Class Defaults에서 관리 [BP 준비 가능]
+사용자가 할 일:
+  Blueprint Class > All Classes에서 AbyssGameMode를 부모로 BP_EscapeSeaGameMode 생성.
+  Class Defaults의 기존 노출 항목을 확인한다.
+    Survival: FlashlightDuration=120, BubbleInterval=1.2
+    Salvage: SalvageDuration=2.4, SalvageWindow=0.17
+    Exploration: CacheAmbushChance=0.15, MaximumCacheAmbushes=3
+  원하면 원하는 수치로 조정하여 Compile/Save하고 최종값을 알려준다.
+  아직 Project Settings/World Settings의 실제 GameMode를 교체하지 않는다.
+내가 할 연결:
+  현재 맵 Override와 Project Settings > Maps & Modes가 같은 BP를 사용하도록
+  연결하고, 재시작 코드·에디터 검증기의 게임 모드 검사도 함께 고친다.
+효과: 수치 조정 때 C++ 수정/빌드가 줄어든다. 이 단계만으로 줄수가 크게 줄지는 않는다.
+
+6. 잠수부 모델·카메라·손전등·애니메이션을 BP 기본값으로 이동
+   [내가 편집용 속성 노출을 먼저 해야 함]
+현재 상태: AAbyssDiver.h의 모델/클립/컴포넌트 포인터가 UPROPERTY()만 선언되어
+있고, BeginPlay에서 클립을 다시 읽는다. 지금 설정창에서 전부 바꿀 수 있는 상태는 아니다.
+내가 선행할 일: 필요한 컴포넌트/에셋 참조를 편집 가능하게 노출하고 초기화 덮어쓰기를 정리.
+그 후 사용자가 할 일:
+  AbyssDiver 부모의 BP_EscapeSeaDiver에서 승인된 기존 모델/클립을 지정.
+  기존 모델 위치 (0,0,-60), 회전 (0,-90,0), 스케일1.55 유지.
+  카메라 기본 FOV72, Spring Arm1800cm, Target Offset (0,0,55),
+  Camera 충돌 검사 켜짐, Probe Size24cm.
+  손전등 Intensity60000, Radius6000cm, Inner38/Outer65도, 그림자 켜짐.
+  기존 hand_r 부착과 Beam/SOCKET_Beam 소켓, 원본 줍기 클립은 유지.
+완료 후 줄일 부분: 생성자의 외형/카메라/조명 상수와 BeginPlay의 문자열 에셋 로딩.
+현재 조작감·벽 카메라·발 접지·실제 이동 충돌·메뉴 입력 보호는 유지한다.
+
+7. 몬스터 애니메이션·효과음 에셋 참조 목록을 에디터 설정으로 이동
+   [내가 편집용 속성 노출을 먼저 해야 함]
+내가 선행할 일: Idle/Move/Search/Attack와 SoundCues 맵의 편집 경로 마련.
+사용자가 할 일: 기존 승인 클립/효과음을 지정하고, 공격/이동/사망/회수 소리를 확인.
+완료 후 줄일 부분: AI/AbyssHunters.cpp의 이름 접두사/종별 Bite 또는 Attack 추론과
+Game/AbyssAudio.cpp의 문자열 기반 에셋 경로 생성. 이벤트에 맞춘 재생 호출은 유지.
+Anim Blueprint 상태 머신 전체 전환은 별도 작업이다. 현재 클립을 지정하는 일부터 진행한다.
+
+추가로 확인만 해주면 되는 항목
+- 실제 배포는 Harbor_Mk2만 필요한가? 다른 예제/구형 맵도 플레이할 계획이 있는가?
+  Harbor_Mk2만 유지한다고 확인하면 구형 월드 생성/대체 경로를 나중에 한정 정리할 수 있다.
+  현재 씬에도 쓰는 Shape/Label 같은 공용 도구는 사용처를 확인한 후 남긴다.
+
+이번 목록에서 이전 대상으로 삼지 않은 부분
+- 저장 검증/손상 저장 거부/기존 저장 호환, QTE 판정·보상 중복 방지, 종료 상태 정리.
+- 이동 전체를 다른 컴포넌트로 교체하는 작업: 현재 단계 오르기/바닥 추적과 충돌 동작에
+  영향이 커서 단순한 에디터 옵션 변경으로 처리할 수 없다.
+- HTML HUD 전체를 UMG로 재작성하는 작업: 별도 재구현과 회귀 검수가 필요하다.
+
+설정 후 알려줄 내용 예시
+'2번 전력 부품 완료 /Game/Blueprints/EditorSetup/BP_SalvagePower_01,
+  기존 액터 교체 없음, 게임 모드 변경 없음'
+이렇게 알려주면 해당 항목의 원본 C++ 연결·중복 코드 제거·실행 검증부터 진행한다.
+
+기준 소스: Source/mama/Private/Game/AbyssCheckpoint.cpp,
+Source/mama/Private/World/AbyssWorld.cpp (DressSalvageSites),
+Source/mama/Private/Game/AbyssGameMode.cpp (UpdateSubmarineModel),
+Source/mama/Private/Characters/AbyssDiver.cpp 및 Public/Characters/AbyssDiver.h,
+Source/mama/Private/AI/AbyssHunters.cpp, Source/mama/Private/Game/AbyssAudio.cpp.
+UE5.7 공식 안내:
+https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-a-game-mode-in-unreal-engine?application_version=5.7
+https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-uproperties?application_version=5.7

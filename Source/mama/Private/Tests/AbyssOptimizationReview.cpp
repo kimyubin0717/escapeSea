@@ -2,6 +2,7 @@
 #include "Characters/AbyssDiver.h"
 #include "Player/AbyssController.h"
 #include "UI/AbyssUIComponent.h"
+#include "Game/AbyssExperienceComponent.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -126,7 +127,69 @@ void AAbyssGameMode::RunOptimizationReview(float Dt)
     Check(ReviewRoofSweeps==3,TEXT("new_sound_invalidates_clearance_immediately"));
     RoamingKraken->SetActorLocation(Start+FVector(5000,0,0));ReviewRoofSweeps=0;AdvanceKraken(1.f/60.f);
     Check(ReviewRoofSweeps==3,TEXT("large_position_change_invalidates_clearance"));
+    // [AI: ChatGPT] 시작 - 기존 UI 문자열과 실제 월드 경계·복원 결과 비교
+    const auto OriginalProgress=Experience->Progress;const FVector OriginalPosition=P->GetActorLocation();
+    TArray<bool> OriginalUsed;for(const auto& S:Sites)OriginalUsed.Add(S.bUsed);
+    auto Key=[](AActor* Roof)->FName{if(Roof)for(FName Tag:Roof->Tags)if(Tag.ToString().StartsWith(TEXT("AbyssInterior_")))return Tag;return NAME_None;};
+    auto OriginalJournal=[&]()
+    {
+        TArray<FString> Out;
+        for(FName Room:Experience->Progress.Visited)
+        {
+            int32 Total=0,Opened=0;
+            for(const auto& S:Sites)if(S.Kind==FAbyssSite::LootCache&&S.InteriorRoof&&Key(S.InteriorRoof)==Room){++Total;Opened+=S.bUsed;}
+            Out.Add(UAbyssExperienceComponent::RoomName(Room)+(Total>0?FString::Printf(TEXT(" · 보급함 %d/%d%s"),Opened,Total,Opened==Total?TEXT(" · 확인 완료"):TEXT(" · 남은 보급함 있음")):TEXT(" · 방문함")));
+        }
+        Out.Sort();return Out;
+    };
+    auto OriginalLandmarks=[&]()
+    {
+        TArray<TPair<double,FString>> Nearby;TArray<FString> Out;
+        for(const auto& Room:CityInteriors)
+        {
+            const FName K=Key(Room.Roof);if(K.IsNone()||K.ToString().Contains(TEXT("Lobby_")))continue;
+            const FVector D=Room.Center-P->GetActorLocation();const double Distance=D.Size2D();if(Distance>5000)continue;
+            const TCHAR* Bearing=FMath::Abs(D.X)>FMath::Abs(D.Y)?(D.X>0?TEXT("동"):TEXT("서")):(D.Y>0?TEXT("북"):TEXT("남"));
+            Nearby.Emplace(Distance,FString::Printf(TEXT("%s · %s쪽 %dm"),*UAbyssExperienceComponent::RoomName(K),Bearing,FMath::RoundToInt(Distance/100)));
+        }
+        Nearby.Sort([](const auto& A,const auto& B){return A.Key<B.Key;});
+        for(int32 I=0;I<FMath::Min(3,Nearby.Num());++I)Out.Add(Nearby[I].Value);
+        return Out;
+    };
+    Experience->Progress.Visited.Reset();Check(Experience->Journal()==OriginalJournal(),TEXT("journal_empty_history_matches_original"));
+    TArray<FName> Rooms;for(const auto& Room:CityInteriors){const FName K=Key(Room.Roof);if(!K.IsNone())Rooms.AddUnique(K);}
+    Check(!Rooms.IsEmpty()&&Sites.ContainsByPredicate([](const auto& S){return S.Kind==FAbyssSite::LootCache&&S.InteriorRoof;}),TEXT("ui_benchmark_uses_authored_rooms_and_caches"));
+    Experience->Progress.Visited=Rooms;Experience->Progress.Visited.Add(TEXT("AbyssInterior_UnvisitedFixture"));
+    for(int32 Case=0;Case<3;++Case)
+    {
+        for(int32 I=0;I<Sites.Num();++I)if(Sites[I].Kind==FAbyssSite::LootCache)Sites[I].bUsed=Case==1||(Case==2&&I%2==0);
+        Check(Experience->Journal()==OriginalJournal(),Case==0?TEXT("journal_closed_and_unknown_rooms_match"):Case==1?TEXT("journal_opened_rooms_update_without_stale_cache"):TEXT("journal_mixed_rewards_match_original"));
+    }
+    for(int32 I=0;I<Sites.Num();++I)Sites[I].bUsed=OriginalUsed[I];
+    Check(Experience->Journal()==OriginalJournal(),TEXT("journal_restored_site_flags_update_immediately"));
+    bool LandmarksMatch=Experience->NearbyLandmarks()==OriginalLandmarks();
+    if(!CityInteriors.IsEmpty())for(float Distance:{0.f,4999.99f,5000.f,5000.01f,10000.f})
+    {
+        P->SetActorLocation(CityInteriors[0].Center+FVector(Distance,0,0));
+        LandmarksMatch&=Experience->NearbyLandmarks()==OriginalLandmarks();
+    }
+    Check(LandmarksMatch,TEXT("landmark_names_order_and_50m_boundary_match_original"));P->SetActorLocation(OriginalPosition);
+    Experience->Progress.Visited=Rooms;
+    double JournalMS[2]={0,0},LandmarkMS[2]={0,0};int32 ObservedStrings=0;
+    for(int32 I=0;I<200;++I)for(int32 Turn=0;Turn<2;++Turn)
+    {
+        const int32 Pass=(I+Turn)%2;double Begin=FPlatformTime::Seconds();
+        ObservedStrings+=(Pass?Experience->Journal():OriginalJournal()).Num();JournalMS[Pass]+=(FPlatformTime::Seconds()-Begin)*1000;
+        Begin=FPlatformTime::Seconds();ObservedStrings+=(Pass?Experience->NearbyLandmarks():OriginalLandmarks()).Num();LandmarkMS[Pass]+=(FPlatformTime::Seconds()-Begin)*1000;
+    }
+    Experience->Progress=OriginalProgress;
+    Check(Experience->Journal()==OriginalJournal(),TEXT("journal_progress_restore_matches_original"));
+    // [AI] 끝
     auto R=MakeShared<FJsonObject>();R->SetNumberField(TEXT("failures"),Failures);R->SetObjectField(TEXT("checks"),Checks);
+    // [AI: ChatGPT] 시작 - 함수 시간만 보고하며 전체 FPS 향상으로 해석하지 않음
+    auto UI=MakeShared<FJsonObject>();UI->SetNumberField(TEXT("calls_per_implementation"),200);UI->SetNumberField(TEXT("authored_visited_rooms"),Rooms.Num());UI->SetNumberField(TEXT("sites"),Sites.Num());UI->SetNumberField(TEXT("observed_strings"),ObservedStrings);
+    UI->SetNumberField(TEXT("journal_original_ms"),JournalMS[0]);UI->SetNumberField(TEXT("journal_optimized_ms"),JournalMS[1]);UI->SetNumberField(TEXT("landmarks_original_ms"),LandmarkMS[0]);UI->SetNumberField(TEXT("landmarks_optimized_ms"),LandmarkMS[1]);R->SetObjectField(TEXT("ui_cpu"),UI);
+    // [AI] 끝
     for(int32 Pass=0;Pass<2;++Pass)
     {
         auto O=MakeShared<FJsonObject>();O->SetNumberField(TEXT("fx_updates_300_calls"),FXCalls[Pass]);O->SetNumberField(TEXT("fx_total_ms"),FXSeconds[Pass]*1000);

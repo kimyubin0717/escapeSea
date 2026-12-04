@@ -50,6 +50,9 @@ void UAbyssUIComponent::SendState()
     O->SetNumberField(TEXT("battery"),G->BatteryRemaining);O->SetNumberField(TEXT("tanks"),G->Inventory[3]);
     O->SetNumberField(TEXT("elapsed"),G->Elapsed);O->SetNumberField(TEXT("repair"),G->RepairProgress);
     O->SetNumberField(TEXT("phase"),G->SalvageTime/G->SalvageDuration);O->SetNumberField(TEXT("salvageTarget"),G->SalvageTarget);O->SetNumberField(TEXT("salvageWindow"),G->SalvageWindow);
+    // [AI: ChatGPT] 시작 - 실제 QTE 속도를 화면에 표시
+    O->SetNumberField(TEXT("salvageSpeed"),G->SalvageSpeed);
+    // [AI] 끝
     O->SetBoolField(TEXT("inventory"),G->bInventory);O->SetBoolField(TEXT("menu"),G->bMenu);O->SetBoolField(TEXT("hasSave"),HasSave());
 // [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
     O->SetBoolField(TEXT("hasCheckpoint"),HasCheckpoint());

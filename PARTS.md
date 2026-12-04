@@ -1,3 +1,7 @@
+## ST-042 QTE 변화·탐색 UI 최적화
+
+QTE: Game/AbyssGameMode.cpp(연속 위치/속도 차이), UI/AbyssUIState.cpp(속도 전달), UI/AbyssUIComponent.cpp(QTE30Hz), Content/UI/scripts/app.js·styles/theme.css(녹색 구간/속도 표시·미리보기 판정). 최적화: Game/AbyssExperienceComponent.cpp의 Journal/NearbyLandmarks. 회귀: Tests/AbyssThreatReview.cpp·AbyssOptimizationReview.cpp, Tools/test_runtime.cjs. 실행/결과는 Tools/README.md·PROGRESS 최신 절. 사용자 후속 설정 목록 EDITOR_SETUP_TODO.txt는 아직 구조 변경하지 않았으며 완료 통보 후 해당 파트만 연결한다.
+
 ## ST-041 종료 상태·중단 복구 검증
 
 수정: Game/AbyssGameMode.cpp(종료 정리·첫 결과 고정·같은 Tick 드론 gate), AI/AbyssHunters.cpp(종료 후 공격 전환 거부), Game/AbyssEscape.cpp(종료 후 시작/출항/조타/스킵/Tick 거부). 검수: Tests/AbyssConsistencyCheck.cpp 및 GameMode.h의 전용 entry, Tests/AbyssPerformance.cpp의 검수용FHD/리소스/디버그 계측. 실행: Tools/run_review.py consistency, QA/consistency_lifecycle_review.cjs. 배포 메타: QA/publish_local_release.py ST-041 설명. 전체 보고서 SYSTEM_CONSISTENCY_REVIEW_20261203.txt 및 PROGRESS 최신 절. SourceArt·맵·모델 변경 없음.

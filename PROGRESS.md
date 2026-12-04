@@ -1,3 +1,15 @@
+## ST-042 완료 · QTE 변화·탐색 UI 최적화 · 20261204_221426_757759
+
+QTE를 먼저 개선했다. 성공 구간20~72%(기본 폭17%), 직전 대비 위치 최소18%p·속도 최소0.3배 차이를 보장하며 속도0.75~1.55배는 한 시도 안에서 일정하다. UI의 어두운 금색 덮어쓰기를 밝은 녹색으로 수정하고 속도 라벨·실제 판정 위치 최대30Hz 전송을 추가했다. HTML 미리보기도 같은 랜덤 구간으로 판정한다. 화면에 표시되는 위치를 브라우저가 별도 예측하지 않는다.
+
+Journal의 방문 방별 전체 사이트 재검색을 단일 집계로 변경하고, NearbyLandmarks는 거리로 먼저 제외한 뒤 이름을 계산한다. 영구 캐시는 추가하지 않았다. 실제23방/88사이트·각200회 비교에서 에디터 방문 기록14.182→3.077ms, Shipping24.946→4.735ms. Shipping 근처 건물1.445→1.196ms. 함수 시간이며 전체 FPS 향상/메모리 증가 해결을 뜻하지 않는다.
+
+관련 JS(1,024시도·30Hz DOM 재사용 포함), 원본 최적화19·QTE/위협18·실제 CEF 회수3회/레이아웃, Development 저장34, Shipping 최적화19·QTE/위협18 및 활성 교체 EXE 회수3회 통과. 에디터·Development/Shipping·PackageBuild·활성 Build/Windows·ZipTest·ZIP 동기화,80파일해시·ZIP CRC·사용자 저장/설정 보존 확인. CPU2논리/16.66% 제한 유지, CPU 보호 중지 없음.
+
+사용자 후속 요청의 에디터 설정/코드 정리 목록은 EDITOR_SETUP_TODO.txt. 저장 표지/조명·부품 BP·수리 표시등부터 준비하며 사용자가 완료를 알린 뒤 해당 생성 코드만 제거한다. 미노출 속성이 필요한 항목은 선행 작업을 명시했다. 목록의 구조 변경은 아직 하지 않았다. 기존 장시간 메모리·FHD/GPU·전체 수동 완주 등 미확인 항목은 유지한다.
+
+근거: Saved/Automation/Review/OptimizationReview/runtime.json, optimize1204-editor/qte1204-editor/qte1204-visual 결과, PackageReview/optimize1204-ship 및 qte1204-ship, optimize1204-dev-save-result.json, qte1204-active-result.json, Package/published.json. 원본8파일 백업: C:/Users/pkt10/MamaOptimize20261204/Before.
+
 ## 사용자 보류·다음 재개 위치 · 2026-12-03
 
 남은 검증은 사용자가 내일 확인하기로 했다. 추가 실행은 멈추고 `FINAL_REVIEW_TODO.md` 맨 위에 메모리→FHD 지연→누적 계측→미정 기준→실제 플레이 검수 순서를 기록했다. 활성 배포 `20261203_012035_398512`와 기존 통과 결과를 보존한다. 자동 일정은 설정하지 않았다. 다음 재개 요청 시 해당 메모와 Consistency20261203 근거부터 이어 간다.

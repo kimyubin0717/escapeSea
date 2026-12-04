@@ -1,3 +1,9 @@
+## ST-042 · 2026-12-04 · QTE·탐색 UI 국소 검사
+
+에디터 빌드 PASS; test_runtime.cjs(1,024 랜덤 시도·판정·30Hz DOM 유지) 및 test_experience_ui.cjs PASS. 원본 최적화19/19·QTE/위협18/18·실제 CEF QTE 잘림/회수3회 PASS. Development 저장34/34, Shipping 최적화19/19·QTE/위협18/18, 활성 교체 Shipping 회수3회 PASS. 읽기 전용 editorverify PASS. 모든 엔진 검수 CPU2논리/16.66% 제한·개인 저장 격리, CPU 보호 중지 없음.
+
+활성 배포20261204_221426_757759:80파일해시·ZIP CRC·사용자 저장/설정 보존 PASS. 실제23방/88사이트·200회 Journal: Shipping24.946→4.735ms. NearbyLandmarks1.445→1.196ms. 함수 비교이며 전체 FPS/장시간 메모리 검수는 아니다. 증거는 PROGRESS 최신 절의 정확한 경로.
+
 ## ST-041 · 상태 일관성·중단 복구 검증 · 20261203_012035_398512
 
 종료 상태 정리/중복 종료/늦은 탈출 입력 결함을 재현해 최소 수정했다. 원본·Development·Shipping·활성 교체 EXE61검사, 저장34·탈출26·위협17·비교11·Shipping 정비소/F8 41·탈출20 및 활성 EXE 탈출20 통과. 실제FHD1920×1080 디버그 화면, 정상 UI 새 게임3회/맵 재시작2회,12회 저장 복원을 수행했다. 원본/에디터/PackageBuild/활성 EXE/ZipTest/ZIP 동기화,80파일해시·CRC·사용자 저장/설정 보존 확인. CPU2논리/16.66% 제한 유지, CPU 보호 중지 없음.

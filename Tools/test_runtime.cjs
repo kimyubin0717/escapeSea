@@ -131,3 +131,35 @@ assert.equal(economical.node('hitFeedback').style.opacity,'0','Cinematic cabin w
 console.log('PASS: unchanged HUD reuse, live resource changes, resume and cinematic hit-overlay isolation');
 // [AI] 끝
 
+// [AI: ChatGPT] 시작 - QTE 랜덤화·표시·판정 일치 회귀 검사
+const qte=setup(true),qteState={menu:false,salvage:true,salvageTarget:.22,salvageWindow:.17,salvageSpeed:.8,phase:.1};
+qte.ctx.abyssRuntime.receive(qteState,[]);const qteRenders=qte.run('rendersForTest');
+for(let i=1;i<=12;i++)qte.ctx.abyssRuntime.receive({...qteState,phase:.1+i/30},[]);
+assert.equal(qte.run('rendersForTest'),qteRenders,'30Hz QTE phase updates preserve the existing card');
+assert.equal(qte.node('marker').style.left,'50%','Marker follows the authoritative game phase');
+qte.ctx.abyssRuntime.receive({...qteState,salvageTarget:.68,salvageSpeed:1.5,phase:0},[]);
+assert.equal(qte.node('zone').style.left,'68%');
+assert.equal(qte.run('rendersForTest'),qteRenders+1,'A new target and speed refresh the visible attempt');
+const app=fs.readFileSync(path.join(root,'Content/UI/scripts/app.js'),'utf8');
+const previewQTE=vm.createContext({Math,performance:{now:()=>0},render(){},notifyToast(){}});
+vm.runInContext('let state={parts:[0,0,0]},phase=0,salvageStart=0,bagMessage="";const bag={add:()=>true};'+
+  app.slice(app.indexOf('let previewSalvageSpeed='),app.indexOf('let state = base()'))+
+  app.match(/function salvageResult\(\)\{[\s\S]*?\n\}/)[0],previewQTE);
+let previousSpeed=1,previousTarget=.45;
+for(let i=0;i<1024;i++){
+  vm.runInContext('beginPreviewSalvage()',previewQTE);
+  const s=vm.runInContext('({...state})',previewQTE);
+  assert(s.salvageSpeed>=.75&&s.salvageSpeed<=1.55);
+  assert(s.salvageTarget>=.2&&s.salvageTarget<=.72&&s.salvageTarget+s.salvageWindow<1);
+  assert(Math.abs(s.salvageSpeed-previousSpeed)>=.3-1e-9);
+  assert(Math.abs(s.salvageTarget-previousTarget)>=.18-1e-9);
+  previousSpeed=s.salvageSpeed;previousTarget=s.salvageTarget;
+}
+vm.runInContext('phase=state.salvageTarget+state.salvageWindow/2;salvageResult()',previewQTE);
+assert.equal(vm.runInContext('state.parts[0]',previewQTE),1,'Visible random zone awards the item');
+vm.runInContext('beginPreviewSalvage();phase=0;salvageResult()',previewQTE);
+assert.equal(vm.runInContext('state.parts[0]',previewQTE),1,'Missing the zone cannot award a second item');
+assert(vm.runInContext('state.chasing',previewQTE),'Failed preview keeps the noise consequence');
+console.log('PASS: QTE target/speed separation across 1024 attempts, matching success/failure and 30Hz DOM reuse');
+// [AI] 끝
+

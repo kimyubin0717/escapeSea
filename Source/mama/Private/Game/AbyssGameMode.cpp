@@ -42,6 +42,18 @@
 // [AI: ChatGPT] 시작 - 검수 전용 프레임·메모리 계측
 void AbyssRecordReviewFrame(AAbyssGameMode* Game);
 // [AI] 끝
+// [AI: ChatGPT] 시작 - 연속 QTE의 위치·속도 차이 보장
+namespace
+{
+float RandomApart(float Previous,float Min,float Max,float Gap)
+{
+    Gap=FMath::Min(Gap,(Max-Min)*.4f);
+    const float Low=FMath::Clamp(Previous-Gap,Min,Max),High=FMath::Clamp(Previous+Gap,Min,Max);
+    const float Roll=FMath::FRandRange(Min,Max-(High-Low));
+    return Roll<Low ? Roll : Roll+High-Low;
+}
+}
+// [AI] 끝
 AAbyssGameMode::AAbyssGameMode()
 {
     PrimaryActorTick.bCanEverTick = true;
@@ -362,9 +374,12 @@ void AAbyssGameMode::Interact()
     FAbyssSite& S = Sites[I];
     if (S.Kind<3 || S.Kind==FAbyssSite::LootCache)
     {
-        SalvageSite=I; SalvageTime=0;SalvageSpeed=FMath::FRandRange(.75f,1.55f);
+        SalvageSite=I; SalvageTime=0;
+        // [AI: ChatGPT] 시작 - 전 시도와 비슷한 QTE 재추첨 방지
+        SalvageSpeed=RandomApart(SalvageSpeed,.75f,1.55f,.3f);
         bInventory=false;
-        SalvageTarget=FMath::FRandRange(0.35f,0.65f);
+        SalvageTarget=RandomApart(SalvageTarget,.2f,FMath::Min(.72f,1.f-SalvageWindow-.05f),.18f);
+        // [AI] 끝
         bHidden=false;
         Notify(TEXT("SALVAGE CHECK / Press SPACE inside the green zone. Failure attracts the stalker."));
         PlayCue(TEXT("cache_open"));

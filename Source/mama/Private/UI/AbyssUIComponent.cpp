@@ -152,7 +152,10 @@ void UAbyssUIComponent::TickComponent(float Dt,ELevelTick TickType,FActorCompone
                 else FSlateApplication::Get().SetAllUserFocusToGameViewport();
             }
         }
-        SyncClock+=Dt;if(SyncClock>=0.1f){SyncClock=0;SendState();}
+        // [AI: ChatGPT] 시작 - QTE 중에는 브라우저 프레임 속도로 실제 판정 위치 전송
+        const float SyncInterval=G->SalvageSite!=INDEX_NONE ? 1.f/30.f : .1f;
+        SyncClock+=Dt;if(SyncClock>=SyncInterval){SyncClock=0;SendState();}
+        // [AI] 끝
     }
     SaveClock+=Dt;if(SaveClock>=5){SaveClock=0;SaveRun();}
 }
