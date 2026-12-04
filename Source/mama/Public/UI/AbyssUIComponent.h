@@ -30,6 +30,7 @@ public:
 private:
     UPROPERTY(Transient)
     TObjectPtr<class USoundMix> EffectsMix;
+    TSharedPtr<class IInputProcessor> DepartureInput;
     TSharedPtr<SWebBrowser> Browser;
     TSharedPtr<SWidget> ViewportWidget;
 // [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현

@@ -170,7 +170,7 @@ const FAbyssSite* AAbyssGameMode::SurvivalTarget() const
 }
 float AAbyssGameMode::SwimSpeed(bool Sprint) const
 {
-    return (Sprint ? 612.f : 378.f)*(FinsRemaining>0 ? 1.5f : 1.f)*Conditions->MovementMultiplier();
+    return (Sprint ? 612.f : 378.f)*1.2f*(FinsRemaining>0 ? 1.5f : 1.f)*Conditions->MovementMultiplier();
 }
 float AAbyssGameMode::OxygenRate(bool bSprint) const
 {
@@ -181,12 +181,7 @@ bool AAbyssGameMode::IsInRepairBay() const
 {
     const auto* Player=UGameplayStatics::GetPlayerPawn(this,0);
     if(!Player)return false;
-    return CityInteriors.ContainsByPredicate([&](const FAbyssCityInterior& Room)
-    {
-        if(!Room.Roof||!Room.Roof->ActorHasTag(TEXT("AbyssInterior_RepairBay")))return false;
-        const FVector D=Player->GetActorLocation()-Room.Center;
-        return FMath::Abs(D.X)<Room.Extent.X-30&&FMath::Abs(D.Y)<Room.Extent.Y-30&&D.Z<0&&D.Z>-1200;
-    });
+    return IsRepairBayPoint(Player->GetActorLocation());
 }
 bool AAbyssGameMode::NearSubmarine(float Range) const
 {
@@ -286,6 +281,7 @@ int32 AAbyssGameMode::InteractionTarget() const
         const int32 Repair=Sites.IndexOfByPredicate([&](const FAbyssSite& Site){return Site.Kind==5+NextRepairStage();});
         if(Repair!=INDEX_NONE)return Repair;
     }
+    if(NextRepairStage()==3&&NearSubmarine(160.f)&&Sites.IsValidIndex(HarborHatchIndex)&&(!Sites.IsValidIndex(Target)||(Sites[Target].Kind>=5&&Sites[Target].Kind<=8)))return HarborHatchIndex;
     if(AtCheckpoint())
     {
         const float D=FVector::DistSquared2D(P->GetActorLocation(),CheckpointPosition);
@@ -319,7 +315,7 @@ FString AAbyssGameMode::SitePrompt(int32 I) const
     }
     if (S.Kind==4) return bHidden ? TEXT("[E] LEAVE KELP") : TEXT("[E] HIDE IN KELP / light off");
     if (S.Kind==FAbyssSite::LootCache) return FString::Printf(TEXT("[E] UNLOCK %s / timing check"),*S.Name);
-    if (S.Kind==8) return Repaired[0]&&Repaired[1]&&Repaired[2] ? TEXT("[E] BOARD SUBMARINE / ESCAPE") : TEXT("HATCH LOCKED / repair all 3 systems");
+    if (S.Kind==8) return Repaired[0]&&Repaired[1]&&Repaired[2] ? TEXT("[E] 잠수함 탑승 · 1인칭 운전석") : TEXT("HATCH LOCKED / repair all 3 systems");
     int32 K = NextRepairStage();
     if (K==3) return TEXT("ALL STAGES UNLOCKED / ENTER HATCH");
     if (bWelderRequired && !bHasWelder) return TEXT("Welder needed / collect it on the harbor deck");
@@ -335,7 +331,7 @@ int32 AAbyssGameMode::NextRepairStage() const
 // [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
 void AAbyssGameMode::DamageDiver(float Amount)
 {
-    if (bEnded || DamageCooldown>0 || Experience->LoadGrace>0) return;
+    if (bEnded || bAdminOpen || IsInRepairBay() || DamageCooldown>0 || Experience->LoadGrace>0) return;
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     Health=FMath::Clamp(Health-Amount,0.f,100.f); DamageCooldown=1.5f;
 // [AI: ChatGPT] 시작 - 실제 피격과 무적 시간 표시 분리
@@ -366,7 +362,7 @@ void AAbyssGameMode::Interact()
     FAbyssSite& S = Sites[I];
     if (S.Kind<3 || S.Kind==FAbyssSite::LootCache)
     {
-        SalvageSite=I; SalvageTime=0;
+        SalvageSite=I; SalvageTime=0;SalvageSpeed=FMath::FRandRange(.75f,1.55f);
         bInventory=false;
         SalvageTarget=FMath::FRandRange(0.35f,0.65f);
         bHidden=false;
@@ -419,7 +415,7 @@ void AAbyssGameMode::Interact()
     }
     else if (S.Kind==8)
     {
-        if (Repaired[0]&&Repaired[1]&&Repaired[2]) EndRun(true,TEXT("NAUTILUS RESTORED. You escaped the drowned city."));
+        if (Repaired[0]&&Repaired[1]&&Repaired[2]) {if(!BeginEscapeEncounter())EndRun(true,TEXT("NAUTILUS RESTORED. You escaped the drowned city."));}
         else Notify(TEXT("Repair POWER, HULL and DRIVE beside the submarine first."));
     }
     else
@@ -449,7 +445,7 @@ void AAbyssGameMode::AdvanceSalvage(float Dt)
     if (SalvageSite==INDEX_NONE) return;
     if (bEnded) { SalvageSite=INDEX_NONE; return; }
     APawn* P=UGameplayStatics::GetPlayerPawn(this,0);
-    SalvageTime+=Dt;
+    SalvageTime+=Dt*SalvageSpeed;
     if (!P || !Sites.IsValidIndex(SalvageSite) ||
         FVector::Dist2D(P->GetActorLocation(),Sites[SalvageSite].Position)>150 || SalvageTime>=SalvageDuration)
         FinishSalvage(false);
@@ -513,6 +509,7 @@ void AAbyssGameMode::FinishSalvage(bool bSuccess)
     {
         PlayCue(TEXT("qte_fail"));
         const FVector Noise=S.Position;
+        HearKrakenNoise(Noise);
         auto Hear=[&](AActor* Actor, float& Recall, FVector& Target)
         {
             if (Actor && FVector::DistSquared2D(Actor->GetActorLocation(),Noise)<=FMath::Square(2800.f))
@@ -525,7 +522,7 @@ void AAbyssGameMode::FinishSalvage(bool bSuccess)
         };
         Hear(Hunter,Memory,LastKnown);
         for (FAbyssHunter& Enemy:ExtraHunters) Hear(Enemy.Actor,Enemy.Memory,Enemy.LastKnown);
-        Notify(TEXT("CHECK FAILED / lock noise carries 28 m. Move away!"),TEXT("warning"),75);
+        Notify(TEXT("회수 실패 · 금속 소리가 심해로 퍼졌습니다. 크라켄이 다가옵니다!"),TEXT("warning"),90);
     }
 }
 // [AI] 끝
@@ -569,9 +566,21 @@ void AAbyssGameMode::AdvanceBattery(float Dt)
 // [AI] 끝
 void AAbyssGameMode::EndRun(bool bEscape, const FString& Reason)
 {
+    // [AI: ChatGPT] 시작 - 종료 결과 고정과 진행 중 작업 정리
+    if(bEnded)return;
+    // [AI] 끝
     if (bEscape && !bSmokeTest && !bEscapeEncounterComplete && BeginEscapeEncounter()) return;
     Conditions->Reset();
     bEnded=true; bWon=bEscape; Ending=Reason; SalvageSite=INDEX_NONE;
+    // [AI: ChatGPT] 시작 - 사망 이후 수리·추적·드론·공격 잔류 방지
+    RepairSite=INDEX_NONE;RepairProgress=0;SalvageTime=0;
+    bHidden=false;bInventory=false;bChasing=false;Alert=0;Memory=0;LastKnown=FVector::ZeroVector;
+    for(auto& Enemy:ExtraHunters){Enemy.Memory=0;Enemy.LastKnown=FVector::ZeroVector;}
+    KrakenInvestigateRemaining=0;bKrakenInvestigatingNoise=false;bKrakenTrackingLight=false;KrakenInvestigateTarget=FVector::ZeroVector;
+    CavePatrols.Empty();StreetLightInterests.Empty();
+    DroneSupport->NoiseInvestigators.Empty();DroneSupport->Suspend();
+    for(auto& Pair:CreatureAnimations){Pair.Value.AttackEnds=0;UpdateCreatureAnimation(Pair.Key,false,false,false);}
+    // [AI] 끝
     PlayCue(bEscape ? TEXT("escape") : TEXT("failure"));
     if (!bEscape)
         if (auto* Diver=Cast<AAbyssDiver>(UGameplayStatics::GetPlayerPawn(this,0))) Diver->PlayAction(TEXT("Death"));
@@ -582,17 +591,23 @@ void AAbyssGameMode::EndRun(bool bEscape, const FString& Reason)
 void AAbyssGameMode::Tick(float Dt)
 {
     Super::Tick(Dt);
+    ReviewFloatingUpdates=ReviewRoofSweeps=0;
 // [AI: ChatGPT] 시작 - 검수 전용 프레임·메모리 계측
     AbyssRecordReviewFrame(this);
 // [AI] 끝
 // [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
     if(!bWorldReady || (!bStartupUIReady && !bSmokeTest))return;
+    // [AI: ChatGPT] 시작 - 격리된 상태 일관성 검수 진입
+    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssConsistencyCheck")) && !bRunningConsistencyCheck){RunConsistencyCheck();return;}
+    // [AI] 끝
 // [AI: ChatGPT] 시작 - 분류별 전수 검수 기록
     static const bool bCensusReview=FParse::Param(FCommandLine::Get(),TEXT("AbyssCensusCheck"));
     if(bCensusReview)RunCensusCheck(Dt);
     // [AI: ChatGPT] 시작 - 실제 줍기·몬스터 리깅 재검수
     if(FParse::Param(FCommandLine::Get(),TEXT("AbyssRigRecheck")))RunRigRecheck(Dt);
-    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssRepairSenseReview")))RunRepairSenseReview(Dt);
+    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssServiceHubReview")))RunServiceHubReview(Dt);
+    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssOptimizationReview"))){RunOptimizationReview(Dt);return;}
+    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssRepairSenseReview"))&&!FParse::Param(FCommandLine::Get(),TEXT("AbyssServiceHubReview")))RunRepairSenseReview(Dt);
     // [AI] 끝
     static const bool bRouteReview=FParse::Param(FCommandLine::Get(),TEXT("AbyssRouteReview"));
     if(bRouteReview)RunRouteReview(Dt);
@@ -602,10 +617,10 @@ void AAbyssGameMode::Tick(float Dt)
 
 // [AI] 끝
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    if (bMenu || bEnded || EscapePhase>0)DroneSupport->Suspend();
+    if (bMenu || bAdminOpen || bEnded || EscapePhase>0)DroneSupport->Suspend();
     const float Darkness=FMath::Clamp(Elapsed/180.f,0.f,1.f);
     if(OceanLight)OceanLight->GetLightComponent()->SetIntensity((bImportedCity?FMath::Lerp(1.4f,.8f,Darkness):FMath::Lerp(1.6f,.12f,Darkness))*Conditions->LightMultiplier()*(Experience->bDarkLighting?.3f:1.f));
-    if (bMenu || DroneSupport->bChoiceOpen) return;
+    if (bMenu || bAdminOpen || DroneSupport->bChoiceOpen) return;
 // [AI: ChatGPT] 시작 - 실제 피격과 무적 시간 표시 분리
     HurtFeedbackRemaining=FMath::Max(0.f,HurtFeedbackRemaining-Dt);
 // [AI] 끝
@@ -616,6 +631,7 @@ void AAbyssGameMode::Tick(float Dt)
     APlayerController* PC = UGameplayStatics::GetPlayerController(this,0);
     if (!P || !PC || bEnded) return;
     Elapsed+=Dt; NoticeTime=FMath::Max(0.f,NoticeTime-Dt);
+    AdvanceRoadSupplies(Dt);
     UpdateInteractionEffects();
     if (!bSmokeTest) Conditions->Advance(Dt, Elapsed);
     FinsRemaining=FMath::Max(0.f,FinsRemaining-Dt);
@@ -655,7 +671,7 @@ void AAbyssGameMode::Tick(float Dt)
                 Experience->Mark(UAbyssExperienceComponent::Repair);
                 P->PlayAction(TEXT("Install"));
                 UpdateSubmarineModel();
-                Notify(FString::Printf(TEXT("%s installed. %s"), Abyss::Items[K], Repaired[0]&&Repaired[1]&&Repaired[2] ? TEXT("All systems ONLINE. Board the escape hatch!") : TEXT("Subsystem restored.")),TEXT("repair"),45);
+                Notify(FString::Printf(TEXT("%s installed. %s"), Abyss::Items[K], Repaired[0]&&Repaired[1]&&Repaired[2] ? TEXT("수리 완료 · 잠수함 가까이에서 [E] 탑승 후 운전석에서 [F] 출항") : TEXT("Subsystem restored.")),TEXT("repair"),45);
             }
         }
     }
@@ -663,7 +679,7 @@ void AAbyssGameMode::Tick(float Dt)
     bChasing=false; Alert=FMath::FInterpTo(Alert,0.f,Dt,3);
     if (RoamingKraken)
     {
-        const float Phase=Elapsed*0.032f;
+        UpdateKrakenAwareness();
         const FVector Next=AdvanceKraken(Dt);
         FVector Heading=Next-RoamingKraken->GetActorLocation();
         if (Heading.IsNearlyZero()) Heading=RoamingKraken->GetActorRightVector();
@@ -682,6 +698,9 @@ void AAbyssGameMode::Tick(float Dt)
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     for (FAbyssHunter& Enemy:ExtraHunters)
         TickHunter(Enemy.Actor,Enemy.Light,Enemy.Memory,Enemy.LastKnown,Enemy.PatrolIndex,Dt,bRepairing);
+    // [AI: ChatGPT] 시작 - 같은 Tick의 치명상 뒤 드론 재활성화 방지
+    if(bEnded)return;
+    // [AI] 끝
     DroneSupport->Advance(Dt);
 // [AI] 끝
 }
@@ -695,65 +714,84 @@ float AAbyssGameMode::KrakenRadius() const
     return FMath::Clamp(FMath::Min(Bounds.BoxExtent.X,Bounds.BoxExtent.Y)*Skin->GetComponentScale().X*.6f,150.f,600.f);
 }
 
-FVector AAbyssGameMode::AdvanceKraken(float Dt)
+void AAbyssGameMode::HearKrakenNoise(const FVector& Position)
 {
-    if (KrakenRoute.Num()>1 && KrakenRouteLength>0.f)
+    if(!RoamingKraken||IsRepairBayPoint(Position))return;
+    bKrakenTrackingLight=false;
+    KrakenInvestigateTarget=Position;bKrakenInvestigatingNoise=true;
+    KrakenClearanceAge=1.f;
+    KrakenInvestigateRemaining=FMath::Clamp(FVector::Dist2D(RoamingKraken->GetActorLocation(),Position)/900.f+18.f,18.f,180.f);
+}
+
+FVector AAbyssGameMode::AdvanceKraken(float Dt,bool bReviewFullRate)
+{
+    const FVector Current=RoamingKraken->GetActorLocation();FVector Goal;
+    if(KrakenInvestigateRemaining>0)
     {
-        float Along=FMath::Fmod(FMath::Max(0.f,Elapsed)*800.f,KrakenRouteLength);
-        for (int32 I=1;I<KrakenRoute.Num();++I)
+        KrakenInvestigateRemaining=FMath::Max(0.f,KrakenInvestigateRemaining-Dt);
+        Goal=FVector(KrakenInvestigateTarget.X,KrakenInvestigateTarget.Y,FMath::Max(550.f,float(KrakenInvestigateTarget.Z)+600.f));
+        if(FVector::DistSquared2D(Current,Goal)<FMath::Square(400.f))KrakenInvestigateRemaining=FMath::Min(KrakenInvestigateRemaining,5.f);
+        if(KrakenInvestigateRemaining<=0)
+        {
+            bKrakenInvestigatingNoise=false;
+            double Best=TNumericLimits<double>::Max();float Along=0;
+            for(int32 I=1;I<KrakenRoute.Num();++I)
+            {
+                Along+=FVector::Dist(KrakenRoute[I-1],KrakenRoute[I]);const double D=FVector::DistSquared(Current,KrakenRoute[I]);
+                if(D<Best){Best=D;KrakenPatrolAlong=Along;}
+            }
+        }
+    }
+    else if(KrakenRoute.Num()>1&&KrakenRouteLength>0)
+    {
+        float Along=FMath::Fmod(KrakenPatrolAlong,KrakenRouteLength);Goal=KrakenRoute.Last();
+        for(int32 I=1;I<KrakenRoute.Num();++I)
         {
             const float Length=FVector::Dist(KrakenRoute[I-1],KrakenRoute[I]);
-            if (Along<=Length) return FMath::Lerp(KrakenRoute[I-1],KrakenRoute[I],Length>0 ? Along/Length : 0.f);
-            Along-=Length;
+            if(Along<=Length){Goal=FMath::Lerp(KrakenRoute[I-1],KrakenRoute[I],Length>0?Along/Length:0.f);break;}Along-=Length;
         }
-        return KrakenRoute.Last();
+        if(FVector::DistSquared2D(Current,Goal)<FMath::Square(300.f))KrakenPatrolAlong+=800.f*Dt;
     }
-    // Preserve the collision-checked flyover if no connected low route can be built.
-    const float Phase=Elapsed*0.032f;
-    FVector Next(18500.f*FMath::Sin(Phase),16500.f*FMath::Sin(2*Phase),550.f+60.f*FMath::Cos(Phase));
-    // Rise over the tall buildings on the next few seconds of the route instead of swimming through them.
-    FCollisionQueryParams Query;
-    Query.AddIgnoredActor(RoamingKraken);
-    if (APawn* P=UGameplayStatics::GetPlayerPawn(this,0)) Query.AddIgnoredActor(P);
+    else
+    {
+        const float Phase=Elapsed*.032f;Goal=FVector(18500.f*FMath::Sin(Phase),16500.f*FMath::Sin(2*Phase),550);
+    }
+    const float Speed=KrakenInvestigateRemaining>0?1000.f:800.f;
+    FVector Next=FMath::VInterpConstantTo(Current,Goal,Dt,Speed);
+    FCollisionQueryParams Query;Query.AddIgnoredActor(RoamingKraken);Query.AddIgnoredActor(UGameplayStatics::GetPlayerPawn(this,0));
     const FCollisionShape Core=FCollisionShape::MakeSphere(KrakenRadius()*.5f);
-    constexpr float CruiseCap=4500.f;
-    float Floor=Next.Z;
-    KrakenShove=FMath::VInterpConstantTo(KrakenShove,FVector::ZeroVector,Dt,300.f);
-    for (float Ahead=-.02f;Ahead<=.06f;Ahead+=.02f)
+    constexpr float CruiseCap=18000.f;
+    const FVector Direction=(Goal-Current).GetSafeNormal2D();
+    KrakenClearanceAge+=Dt;
+    // Look ahead and gain clearance before crossing a roof; never teleport to the sound.
+    // Cache only the roof search, at most 0.1s / 1m. Actual movement collision is swept every frame.
+    if(bReviewFullRate || KrakenClearanceAge>=.1f || FVector::DistSquared2D(Next,KrakenClearanceAt)>=FMath::Square(100.f) ||
+        (Direction-KrakenClearanceDirection).SizeSquared()>.01f)
     {
-        const FVector At=FVector(18500.f*FMath::Sin(Phase+Ahead),16500.f*FMath::Sin(2*(Phase+Ahead)),0)+KrakenShove;
         TArray<FHitResult> Roofs;
-        GetWorld()->SweepMultiByChannel(Roofs,At+FVector(0,0,20000),At-FVector(0,0,200),FQuat::Identity,ECC_WorldStatic,Core,Query);
-        for (const FHitResult& Roof:Roofs)
-            if (!Roof.bStartPenetrating && Roof.Location.Z+120.f<=CruiseCap) { Floor=FMath::Max(Floor,Roof.Location.Z+120.f); break; }
-    }
-    KrakenHeight=KrakenHeight<0 ? Floor : FMath::FInterpConstantTo(KrakenHeight,Floor,Dt,Floor>KrakenHeight ? 2000.f : 700.f);
-    Next.Z=KrakenHeight;
-    // Towers above the cruising cap are skirted sideways. The kept offset holds the kraken on the tower face.
-    Next+=KrakenShove;
-    for (int32 Pass=0;Pass<3;++Pass)
-    {
-        TArray<FOverlapResult> Hits;
-        GetWorld()->OverlapMultiByChannel(Hits,Next,FQuat::Identity,ECC_WorldStatic,Core,Query);
-        FVector Push=FVector::ZeroVector;
-        for (const FOverlapResult& Hit:Hits)
+        KrakenClearanceFloor=0.f;
+        for(float Ahead:{0.f,500.f,1200.f})
         {
-            UPrimitiveComponent* Tower=Hit.GetComponent();
-            FMTDResult Out;
-            if (Tower && Tower->Bounds.GetBox().Max.Z>Next.Z+Core.GetSphereRadius() &&
-                Tower->ComputePenetration(Out,Core,Next,FQuat::Identity))
-                Push+=FVector(Out.Direction.X,Out.Direction.Y,0).GetSafeNormal()*(Out.Distance+5.f);
+            const FVector At=Next+Direction*FMath::Min(Ahead,float(FVector::Dist2D(Next,Goal)));
+            Roofs.Reset();
+            GetWorld()->SweepMultiByChannel(Roofs,FVector(At.X,At.Y,20000),FVector(At.X,At.Y,-200),FQuat::Identity,ECC_WorldStatic,Core,Query);
+            ++ReviewRoofSweeps;
+            for(const FHitResult& Roof:Roofs)
+                if(!Roof.bStartPenetrating&&Roof.Location.Z+120.f<=CruiseCap){KrakenClearanceFloor=FMath::Max(KrakenClearanceFloor,float(Roof.Location.Z)+120.f);break;}
         }
-        if (Push.IsNearlyZero()) break;
-        Next+=Push;
-        KrakenShove+=Push;
+        KrakenClearanceAt=Next;KrakenClearanceDirection=Direction;KrakenClearanceAge=0.f;
     }
-    // A sideways shove can slide the kraken over a lower obstacle the route itself never crossed.
-    FHitResult Below;
-    if (!KrakenShove.IsNearlyZero() && GetWorld()->SweepSingleByChannel(Below,FVector(Next.X,Next.Y,CruiseCap),FVector(Next.X,Next.Y,Next.Z),
-        FQuat::Identity,ECC_WorldStatic,Core,Query) && !Below.bStartPenetrating)
-        Next.Z=KrakenHeight=FMath::Max(Next.Z,Below.Location.Z+120.f);
-    return Next;
+    const float Floor=FMath::Max(float(Goal.Z),KrakenClearanceFloor);
+    Next.Z=FMath::FInterpConstantTo(float(Current.Z),Floor,Dt,Floor>Current.Z?2000.f:700.f);
+    FHitResult Hit;
+    Next=AvoidRepairBay(Current,Next,KrakenRadius());
+    if(GetWorld()->SweepSingleByChannel(Hit,Current,Next,FQuat::Identity,ECC_WorldStatic,Core,Query))
+    {
+        Next=Current;
+        const FVector Rise=Current+FVector(0,0,2000.f*Dt);
+        if(Current.Z<CruiseCap&&!GetWorld()->SweepTestByChannel(Current,Rise,FQuat::Identity,ECC_WorldStatic,Core,Query))Next=Rise;
+    }
+    KrakenHeight=Next.Z;return Next;
 }
 
 void AAbyssGameMode::UpdateBuilding()

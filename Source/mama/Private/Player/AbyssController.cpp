@@ -1,7 +1,7 @@
+#include "Player/AbyssController.h"
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
 #include "Drone/AbyssDroneComponent.h"
 // [AI] 끝
-#include "Player/AbyssController.h"
 #include "Game/AbyssExperienceComponent.h"
 #include "UI/AbyssUIComponent.h"
 #include "Characters/AbyssDiver.h"
@@ -66,7 +66,8 @@ void AAbyssController::PlayerTick(float Dt)
     if(GEngine && GEngine->GameViewport)
         GEngine->GameViewport->bDisableWorldRendering=G->bMenu && GameUI && GameUI->IsConnected();
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    const bool bShowUI = G->bEnded || G->bMenu || G->bInventory || G->EscapePhase>0 || G->DroneSupport->bChoiceOpen || G->DroneSupport->bAiming;
+    if(WasInputKeyJustPressed(EKeys::F8)){G->ToggleAdmin();return;}
+    const bool bShowUI = G->bAdminOpen || G->bEnded || G->bMenu || G->bInventory || G->EscapePhase>0 || G->DroneSupport->bChoiceOpen || G->DroneSupport->bAiming;
     // Computer Use emits short key presses. A review-only latch exercises normal movement without OS key injection.
     static const bool ReviewHeldInput=FParse::Param(FCommandLine::Get(),TEXT("AbyssReviewCheck"))&&FParse::Param(FCommandLine::Get(),TEXT("AbyssManualHeldInput"));
     if(ReviewHeldInput)if(auto* Diver=Cast<AAbyssDiver>(GetPawn()))
@@ -100,6 +101,8 @@ void AAbyssController::PlayerTick(float Dt)
         }
     }
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
+    if(!G->bMenu&&!G->bAdminOpen&&!G->bEnded&&G->EscapePhase==4&&WasInputKeyJustPressed(EKeys::F))
+    {G->StartSubmarineDeparture();return;}
     if (bShowUI && GameUI && GameUI->IsConnected()) return;
     if(WasInputKeyJustPressed(EKeys::Escape) && G->bMenu && G->bPauseMenu){G->ResumeFromPause();return;}
     if (WasInputKeyJustPressed(EKeys::Escape) && (G->DroneSupport->bChoiceOpen || G->DroneSupport->bAiming)){G->DroneSupport->CloseChoice();return;}
@@ -114,6 +117,7 @@ void AAbyssController::PlayerTick(float Dt)
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     if (!G->bMenu && !G->bEnded && G->EscapePhase>0)
     {
+        if(WasInputKeyJustPressed(EKeys::F))G->StartSubmarineDeparture();
         if(WasInputKeyJustPressed(EKeys::A)||WasInputKeyJustPressed(EKeys::Left))G->SteerEscape(-1);
         if(WasInputKeyJustPressed(EKeys::D)||WasInputKeyJustPressed(EKeys::Right))G->SteerEscape(1);
         if(WasInputKeyJustPressed(EKeys::SpaceBar))G->SkipEscapeShot();

@@ -191,7 +191,7 @@ void AAbyssGameMode::BuildSeafloor()
     AddSite(FVector(50,-380,0),5,TEXT("SERVICE 01"));
     AddSite(FVector(50,0,0),6,TEXT("SERVICE 02"));
     AddSite(FVector(50,380,0),7,TEXT("SERVICE 03"));
-    AddSite(FVector(-370,420,0),8,TEXT("ESCAPE HATCH"));
+    AddSite(FVector(-370,420,0),8,TEXT("SUBMARINE BOARDING"));
     Label(FVector(1850,-1850,80), TEXT("01 / FLOODED LAB"), FColor(80,200,235), 64);
     Label(FVector(-2050,-1900,80), TEXT("02 / SHIP GRAVEYARD"), FColor(235,175,80), 64);
     Label(FVector(1750,2050,80), TEXT("03 / PUMP STATION"), FColor(140,225,165), 64);
@@ -315,7 +315,7 @@ void AAbyssGameMode::BuildImportedCity()
         // AddSite uses the legacy test-map transform; invert it for authored positions.
         AddSite(FVector(WorldPosition.X/Abyss::MapScale, WorldPosition.Y/Abyss::MapScale, WorldPosition.Z), Kind,
             Kind<4 ? FString(Abyss::Items[Kind]) : Kind==4 ? TEXT("KELP / HIDE") :
-            Kind==8 ? TEXT("ESCAPE HATCH") : FString::Printf(TEXT("SERVICE %02d"),Kind-4));
+            Kind==8 ? TEXT("SUBMARINE BOARDING") : FString::Printf(TEXT("SERVICE %02d"),Kind-4));
     };
     struct FAuthoredSite
     {
@@ -424,8 +424,9 @@ void AAbyssGameMode::BuildImportedCity()
         const FVector Forward=SouthDoor ? FVector(0,1,0) : Roof->GetActorForwardVector();
         const float Reach=FMath::Abs(Forward.X)*Interior.Extent.X+FMath::Abs(Forward.Y)*Interior.Extent.Y;
         Interior.Entrance=Interior.Center-Forward*(Reach+90.f);
+        if(Roof->ActorHasTag(TEXT("AbyssInterior_RepairBay")))Interior.bRefuge=true;
         Interior.Entrance.Z=95.f;
-        if(Roof->ActorHasTag(TEXT("AbyssInterior_RepairBay")))Interior.Entrance=FVector(Interior.Center.X+Interior.Extent.X+90,Interior.Center.Y-710*FMath::Abs(Roof->GetActorScale3D().Y),95);
+        if(Roof->ActorHasTag(TEXT("AbyssInterior_RepairBay")))Interior.Entrance=FVector(Interior.Center.X,Interior.Center.Y-Interior.Extent.Y-90,95);
 // [AI] 끝
         for (AActor* Wall : Walls)
         {
@@ -512,6 +513,7 @@ void AAbyssGameMode::BuildImportedCity()
     AppendExplorationCaches();
     SetCacheLayout(FMath::Rand());
     SpawnCityHunters();
+    InitializeRoadSupplies();
     CreateInteractionEffects();
 }
 
@@ -524,7 +526,7 @@ void AAbyssGameMode::SetResourceDropLayout(int32 Seed)
 
     TArray<int32> Slots;
     for (int32 Index = 0; Index < Sites.Num(); ++Index)
-        if (Sites[Index].Kind == 3 && Sites[Index].Visual) Slots.Add(Index);
+        if (Sites[Index].Kind == 3 && Sites[Index].Visual && !Sites[Index].bRoadSupply) Slots.Add(Index);
     FRandomStream Random(Seed ^ 0x5a5164c);
     for (int32 Index = Slots.Num()-1; Index > 0; --Index) Slots.Swap(Index, Random.RandRange(0, Index));
 

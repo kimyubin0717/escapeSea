@@ -87,7 +87,7 @@ void AAbyssGameMode::CreateInteractionEffects()
 }
 
 // [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
-void AAbyssGameMode::UpdateInteractionEffects()
+void AAbyssGameMode::UpdateInteractionEffects(bool bReviewFullRate)
 {
     const APawn* Player=UGameplayStatics::GetPlayerPawn(this,0);
     const auto* Diver=Cast<AAbyssDiver>(Player);
@@ -116,8 +116,12 @@ void AAbyssGameMode::UpdateInteractionEffects()
             Site.GroundFX->SetActorLocation(At);
             Site.GroundFX->SetActorHiddenInGame(!Available || !Player || FVector::DistSquared2D(Player->GetActorLocation(),Site.Position)>FMath::Square(1800.f));
         }
-        if (Site.bFloating && Available && Site.Visual)
+        // Only presentation sleeps off screen; availability and interaction still update above.
+        if (Site.bFloating && Available && Site.Visual && (bReviewFullRate || Site.Visual->WasRecentlyRendered(.5f)))
+        {
             Site.Visual->SetActorLocation(Site.HoverOrigin+FVector(0,0,2.5f*FMath::Sin(Elapsed*1.5f+I)));
+            ++ReviewFloatingUpdates;
+        }
         if(Site.GroundFX && !Site.GroundFX->IsHidden())
             for(int32 K=0;K<Site.Glints.Num();++K)
             {

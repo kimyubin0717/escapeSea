@@ -586,7 +586,7 @@ void AAbyssGameMode::RunSmokeTest()
         Interact(); SubmitSalvage();
         if (!Check(ExtraHunters[0].Memory==DistantMemory,TEXT("Distant hunter ignores lock noise"))) return;
         if (!Check(Inventory[0]==0 && !Sites[TestSite].bUsed && bChasing && Memory==18 && FVector::Dist2D(LastKnown,Sites[TestSite].Position)<1,TEXT("Early timing failure keeps part and alerts hunter to salvage location"))) return;
-        Interact(); AdvanceSalvage(SalvageDuration+0.1f);
+        Interact(); AdvanceSalvage(SalvageDuration/SalvageSpeed+0.1f);
         if (!Check(SalvageSite==INDEX_NONE && Inventory[0]==0 && !Sites[TestSite].bUsed,TEXT("Timing check timeout fails without granting or consuming part"))) return;
         Interact(); P->SetActorLocation(Sites[TestSite].Position+FVector(400,0,70)); AdvanceSalvage(0.1f);
         if (!Check(SalvageSite==INDEX_NONE && Memory==18,TEXT("Leaving salvage terrain cancels check and makes noise"))) return;

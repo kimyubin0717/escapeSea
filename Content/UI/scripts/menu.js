@@ -28,7 +28,7 @@ function saveRun(){
   }catch{saveProblem='이 브라우저에서는 저장할 수 없습니다. 저장소 접근 설정을 확인해주세요.';return false;}
 }
 function oceanHTML(){
-  return `<div class="title-ocean" aria-hidden="true"><div class="ocean-rays"></div><div class="ocean-haze"></div><svg class="leviathan leviathan-near" viewBox="0 0 1300 400"><path d="M60 193C170 174 220 81 465 97C590 107 673 164 767 180L956 147L1119 39L1080 169L1250 187L1090 216L1146 347L958 240L763 219C691 236 608 287 466 293C252 311 165 233 60 218L10 207Z"/><path d="M391 113L485 9L560 116M406 278L504 395L582 268M666 161L774 72L753 185"/></svg><svg class="leviathan leviathan-far" viewBox="0 0 1300 400"><path d="M60 193C170 174 220 81 465 97C590 107 673 164 767 180L956 147L1119 39L1080 169L1250 187L1090 216L1146 347L958 240L763 219C691 236 608 287 466 293C252 311 165 233 60 218L10 207Z"/></svg><div class="ocean-dust"></div><div class="ocean-vignette"></div></div>`;
+  return `<div class="title-ocean" aria-hidden="true"><div class="abyss-face"><i></i></div></div>`;
 }
 // [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
 function menuHTML(){

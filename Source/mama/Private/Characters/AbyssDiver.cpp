@@ -91,10 +91,10 @@ AAbyssDiver::AAbyssDiver()
     Flashlight->SetupAttachment(HandLamp,HandLamp->DoesSocketExist(TEXT("Beam")) ? TEXT("Beam") : TEXT("SOCKET_Beam"));
     if (!HandLamp->DoesSocketExist(Flashlight->GetAttachSocketName()))
         Flashlight->SetRelativeLocation(FVector(22,0,0));
-    Flashlight->SetIntensity(18000);
-    Flashlight->SetAttenuationRadius(3200);
-    Flashlight->SetInnerConeAngle(25);
-    Flashlight->SetOuterConeAngle(48);
+    Flashlight->SetIntensity(60000);
+    Flashlight->SetAttenuationRadius(6000);
+    Flashlight->SetInnerConeAngle(38);
+    Flashlight->SetOuterConeAngle(65);
     Flashlight->SetLightColor(FLinearColor(0.65, 0.88, 1));
     Flashlight->SetCastShadows(true);
     DiveGlow = CreateDefaultSubobject<UPointLightComponent>(TEXT("DiveLamp"));
@@ -102,7 +102,7 @@ AAbyssDiver::AAbyssDiver()
     Glow->SetupAttachment(RootComponent);
     Glow->SetRelativeLocation(FVector(0, 0, 110));
     Glow->SetIntensity(260);
-    Glow->SetAttenuationRadius(360);
+    Glow->SetAttenuationRadius(520);
     Glow->SetLightColor(Abyss::Teal);
 }
 
@@ -250,7 +250,7 @@ void AAbyssDiver::Tick(float Dt)
     const bool bFocused=FApp::IsUnattended() || (FApp::HasFocus() && GEngine && GEngine->GameViewport &&
         GEngine->GameViewport->Viewport && GEngine->GameViewport->Viewport->HasFocus());
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    const bool bPlaying = !G->bMenu && !G->bInventory && !G->bEnded && !G->DroneSupport->bChoiceOpen && !G->DroneSupport->bAiming && bFocused;
+    const bool bPlaying = !G->bMenu && !G->bAdminOpen && !G->bInventory && !G->bEnded && !G->DroneSupport->bChoiceOpen && !G->DroneSupport->bAiming && bFocused;
 // [AI] 끝
     if (!bPlaying)
     {
@@ -268,7 +268,7 @@ void AAbyssDiver::Tick(float Dt)
             Orbit(MouseX * .5f, MouseY * .5f);
     }
     bHadGameplayFocus=bPlaying;
-    if(!G->bMenu)UpdateBubbles(Dt,!G->bEnded && G->Oxygen>0);
+    if(!G->bMenu&&!G->bAdminOpen)UpdateBubbles(Dt,!G->bEnded && G->Oxygen>0);
     if (!bPlaying || FocusSettling>0.f) { bSprinting=false; return; }
 
     auto Held = [PC](FKey Primary, FKey Alternate)
@@ -286,7 +286,7 @@ void AAbyssDiver::Tick(float Dt)
     FHitResult StandingFloor;
     FCollisionQueryParams StandingQuery;StandingQuery.AddIgnoredActor(this);
     const bool bGrounded=GetWorld()->LineTraceSingleByChannel(StandingFloor,GetActorLocation()+FVector(0,0,20),GetActorLocation()-FVector(0,0,130),ECC_WorldStatic,StandingQuery) && StandingFloor.ImpactNormal.Z>.65f;
-    const bool bStanding=bGrounded && !G->bHidden && G->RepairSite==INDEX_NONE && (Move.IsNearlyZero() || (ActionRemaining>0 && CurrentClip==GroundPickupClip));
+    const bool bStanding=bGrounded && !G->bHidden && G->RepairSite==INDEX_NONE && ActionRemaining>0 && CurrentClip==GroundPickupClip;
     if (bStanding && StandingClip) Clip=StandingClip;
     const float DesiredYaw=Move.IsNearlyZero()?ViewYaw:float(Move.Rotation().Yaw);
     const float TurnYaw=FMath::FindDeltaAngleDegrees(float(GetActorRotation().Yaw),DesiredYaw);
@@ -311,8 +311,11 @@ void AAbyssDiver::Tick(float Dt)
         Clip=ActionClips.FindRef(FName(Loops[FMath::Clamp(G->NextRepairStage(),0,2)]));
     }
     ActionRemaining=FMath::Max(0.f,ActionRemaining-Dt);
+    // A collected item is already awarded; moving must immediately resume the swimming kick.
+    if(!Move.IsNearlyZero() && CurrentClip==ActionClips.FindRef(TEXT("Pickup")))ActionRemaining=0;
     // 서기↔수영은 자세 차이가 커서 길게, 나머지는 짧게 섞는다(이전에는 즉시 바뀌어 자세가 튀었다).
     auto* Blend=UAbyssBlendAnimInstance::Ensure(DiverMesh);
+    if(Blend)Blend->PlayRate=ActionRemaining>0 ? 1.f : bSprinting ? 1.15f : Move.IsNearlyZero() ? 1.f : 1.35f;
     if (ActionRemaining<=0.f && Clip && Blend && Blend->Current()!=Clip)
     {
         const bool bPosture=(Clip==StandingClip)!=(CurrentClip==StandingClip);
@@ -340,7 +343,7 @@ void AAbyssDiver::Tick(float Dt)
     // [AI] 끝
     // Light the camera-facing side of the suit against the dark harbor hull.
     DiveGlow->SetWorldLocation(GetActorLocation()-CameraBoom->GetForwardVector()*115.f+FVector(0,0,35));
-    DiveGlow->SetIntensity(G->bLight && !G->bHidden ? (G->Experience->bDarkLighting ? 35.f : 180.f) : 12.f);
+    DiveGlow->SetIntensity(G->bLight && !G->bHidden ? (G->Experience->bDarkLighting ? 75.f : 180.f) : 12.f);
 }
 // [AI] 끝
 

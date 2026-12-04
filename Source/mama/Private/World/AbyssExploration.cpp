@@ -73,6 +73,7 @@ bool AAbyssGameMode::SpawnCacheAmbush(int32 SiteIndex)
         if (!GetWorld()->LineTraceSingleByChannel(Floor,Candidate+FVector(0,0,120),Candidate-FVector(0,0,450),ECC_WorldStatic,Query) ||
             Floor.ImpactNormal.Z < .65f || FMath::Abs(Floor.ImpactPoint.Z-Site.CacheAnchor.Z)>150.f) continue;
         SpawnPoint = Floor.ImpactPoint;
+        if(IsRepairBayPoint(SpawnPoint+FVector(0,0,55),90.f))continue;
         if(Hunter&&FVector::DistSquared2D(Hunter->GetActorLocation(),SpawnPoint)<FMath::Square(600.f))continue;
         if(ExtraHunters.ContainsByPredicate([&](const FAbyssHunter& H){return H.Actor&&FVector::DistSquared2D(H.Actor->GetActorLocation(),SpawnPoint)<FMath::Square(600.f);}))continue;
         if (GetWorld()->OverlapBlockingTestByChannel(SpawnPoint+FVector(0,0,55),FQuat::Identity,ECC_Pawn,FCollisionShape::MakeSphere(45),Query)) continue;

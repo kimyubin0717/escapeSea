@@ -10,6 +10,7 @@
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Framework/Application/IInputProcessor.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Misc/CommandLine.h"
@@ -32,6 +33,21 @@
 
 namespace
 {
+// Receive departure before CEF focus/state handoff, including the first frame after boarding.
+class FDepartureInput final : public IInputProcessor
+{
+    TWeakObjectPtr<UAbyssUIComponent> UI;
+public:
+    explicit FDepartureInput(UAbyssUIComponent* InUI):UI(InUI){}
+    void Tick(float,FSlateApplication&,TSharedRef<ICursor>) override {}
+    bool HandleKeyDownEvent(FSlateApplication&,const FKeyEvent& Key) override
+    {
+        if(Key.GetKey()!=EKeys::F||Key.IsRepeat()||!UI.IsValid())return false;
+        auto* G=Cast<AAbyssGameMode>(UGameplayStatics::GetGameMode(UI.Get()));
+        if(!G||G->EscapePhase!=4||G->bMenu||G->bAdminOpen||G->bEnded)return false;
+        UI->HandleAction(TEXT("escape_start"));return true;
+    }
+};
 FString EncodeUIMessage(const TSharedRef<FJsonObject>& O){FString S;FJsonSerializer::Serialize(O,TJsonWriterFactory<>::Create(&S));return S;}
 TSharedPtr<FJsonObject> DecodeUIMessage(const FString& S){TSharedPtr<FJsonObject> O;FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(S),O);return O;}
 }
@@ -44,6 +60,7 @@ void UAbyssUIComponent::BeginPlay()
     if(!GEngine || !GEngine->GameViewport)return;
 // [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
     UILoadBeganAt=FPlatformTime::Seconds();
+    if(FSlateApplication::IsInitialized()){DepartureInput=MakeShared<FDepartureInput>(this);FSlateApplication::Get().RegisterInputPreProcessor(DepartureInput,0);}
 // [AI] 끝
     FString Path=FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir()/TEXT("UI/index.html"));
     Path.ReplaceInline(TEXT("\\"),TEXT("/"));Path.ReplaceInline(TEXT(" "),TEXT("%20"));
@@ -107,6 +124,8 @@ void UAbyssUIComponent::BeginPlay()
 }
 void UAbyssUIComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if(DepartureInput.IsValid()&&FSlateApplication::IsInitialized())FSlateApplication::Get().UnregisterInputPreProcessor(DepartureInput);
+    DepartureInput.Reset();
     if(Reason!=EEndPlayReason::Quit)SaveRun();
     if(EffectsMix)UGameplayStatics::PopSoundMixModifier(this,EffectsMix);
     if(GEngine && GEngine->GameViewport && ViewportWidget.IsValid())GEngine->GameViewport->RemoveViewportWidgetContent(ViewportWidget.ToSharedRef());
@@ -122,7 +141,7 @@ void UAbyssUIComponent::TickComponent(float Dt,ELevelTick TickType,FActorCompone
     if(Browser.IsValid())
     {
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-        const bool Interactive=G->bMenu || G->bInventory || G->bEnded || G->EscapePhase>0 || G->DroneSupport->bChoiceOpen || G->DroneSupport->bAiming;
+        const bool Interactive=G->bAdminOpen || G->bMenu || G->bInventory || G->bEnded || G->EscapePhase>0 || G->DroneSupport->bChoiceOpen || G->DroneSupport->bAiming;
 // [AI] 끝
         if(Interactive!=bInteractive || !bReady)
         {

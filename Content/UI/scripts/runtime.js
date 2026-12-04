@@ -39,6 +39,7 @@
   };
   window.abyssRuntime=Object.freeze({receive(next,cargo){
     if(!next||!Array.isArray(cargo))return;
+    if(window.abyssAdminUpdate)window.abyssAdminUpdate(next);
 // [AI: ChatGPT] 시작 - 동일 HUD 상태의 DOM 재생성 절감
     const previousView=view;
 // [AI] 끝
@@ -50,7 +51,7 @@
     snapshot=next;
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     const stableDrone=!next.menu&&view==='game'&&((next.drone?.open&&state.drone?.open)||(next.drone?.aiming&&state.drone?.aiming));
-    const stableEscape=!next.menu&&view==='game'&&next.escapePhase>0&&next.escapePhase===state.escapePhase;
+    const stableEscape=!next.menu&&view==='game'&&next.escapePhase>0&&next.escapePhase===state.escapePhase&&next.escapeCapturing===state.escapeCapturing;
 // [AI] 끝
     state={...base(),...next};phase=next.phase||0;
 // [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현

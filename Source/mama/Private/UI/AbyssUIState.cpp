@@ -37,6 +37,8 @@ void UAbyssUIComponent::SendState()
     if(G->Cargo)G->Cargo->Sync(G->Inventory);
 // [AI] 끝
     auto O=MakeShared<FJsonObject>();
+    O->SetBoolField(TEXT("adminOpen"),G->bAdminOpen);O->SetNumberField(TEXT("adminTimeScale"),G->AdminTimeScale);
+    O->SetBoolField(TEXT("safeBay"),G->IsInRepairBay());
     const auto& Condition = G->Conditions->GetState();
     O->SetNumberField(TEXT("gameDay"), G->Conditions->GameDay(G->Elapsed));
     O->SetNumberField(TEXT("gameMinute"), G->Conditions->GameMinute(G->Elapsed));
@@ -65,7 +67,7 @@ void UAbyssUIComponent::SendState()
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     O->SetStringField(TEXT("reason"),G->Ending);
     O->SetStringField(TEXT("prompt"),G->InteractionPrompt());
-    O->SetNumberField(TEXT("escapePhase"),G->EscapePhase);O->SetNumberField(TEXT("escapeProgress"),G->EscapeProgress);O->SetNumberField(TEXT("escapeTime"),G->EscapeTimeLeft);O->SetNumberField(TEXT("escapeSide"),G->EscapeLastSide);
+    O->SetNumberField(TEXT("escapePhase"),G->EscapePhase);O->SetBoolField(TEXT("escapeCapturing"),G->EscapePhase==1&&G->EscapeClock>3.4f);O->SetNumberField(TEXT("escapeProgress"),G->EscapeProgress);O->SetNumberField(TEXT("escapeTime"),G->EscapeTimeLeft);O->SetNumberField(TEXT("escapeSide"),G->EscapeLastSide);
     auto D=G->DroneSupport->ToJson();D->SetBoolField(TEXT("open"),G->DroneSupport->bChoiceOpen);D->SetBoolField(TEXT("aiming"),G->DroneSupport->bAiming);D->SetStringField(TEXT("status"),G->DroneSupport->Status);D->SetStringField(TEXT("guidance"),G->DroneSupport->Guidance);O->SetObjectField(TEXT("drone"),D);
 // [AI] 끝
     FString Guide;
@@ -80,7 +82,7 @@ void UAbyssUIComponent::SendState()
     O->SetStringField(TEXT("guide"),Guide);
     FString Shelter;
     for (const FAbyssCityInterior& Room:G->CityInteriors)
-        if (Room.bInside) { Shelter=Room.bRefuge ? TEXT("피난처 · 추적을 피할 수 있습니다. 산소는 계속 소모됩니다.") : TEXT("추적 가능 구역 · 입구에서 떨어져 숨으세요."); break; }
+        if (Room.bInside) { Shelter=G->IsInRepairBay() ? TEXT("정비소 안전 구역 · 몬스터 진입 금지 · 산소·체력·배터리 회복") : Room.bRefuge ? TEXT("피난처 · 추적을 피할 수 있습니다. 산소는 계속 소모됩니다.") : TEXT("추적 가능 구역 · 입구에서 떨어져 숨으세요."); break; }
     O->SetStringField(TEXT("shelter"),Shelter);
     O->SetStringField(TEXT("notice"),G->NoticeTime>0 ? G->Notice : FString());O->SetNumberField(TEXT("noticeSerial"),G->NoticeSerial);O->SetStringField(TEXT("noticeKind"),G->NoticeKind);
     TArray<TSharedPtr<FJsonValue>> Parts,Repaired;

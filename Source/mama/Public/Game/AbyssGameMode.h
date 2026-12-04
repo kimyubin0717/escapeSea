@@ -52,6 +52,10 @@ public:
     bool AtCheckpoint() const;
     bool SaveAtCheckpoint();
     void RunCheckpointCheck();
+    // [AI: ChatGPT] 시작 - 상태 일관성·중단 복구 검수
+    void RunConsistencyCheck();
+    bool bRunningConsistencyCheck=false;
+    // [AI] 끝
 // [AI] 끝
     void Interact();
     bool TryCollectPart(int32 Kind);
@@ -90,13 +94,30 @@ public:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> SubmarineHull;
     bool NearSubmarine(float Range) const;
     bool IsInRepairBay() const;
+    bool IsRepairBayPoint(const FVector& Position,float Margin=0.f) const;
+    bool CrossesRepairBay(const FVector& From,const FVector& To,float Margin=0.f) const;
+    FVector AvoidRepairBay(const FVector& From,const FVector& To,float Margin=0.f) const;
+    FVector RepairBayOutside(const FVector& Position,float Margin=0.f) const;
+    void UpdateKrakenAwareness();
+    bool bKrakenTrackingLight=false;
+    bool bAdminOpen=false;
+    float AdminTimeScale=1.f;
+    double AdminToggleTime=-1;
+    void ToggleAdmin();
+    void AdminAction(const FString& Action);
+    void RunServiceHubReview(float Dt);
     void RunRepairSenseReview(float Dt);
     void RunComfortReview(float Dt);
+    void RunFinaleReview(float Dt);
+    void RunThreatReview(float Dt);
+    void RunDiverComfortReview(float Dt);
+    void RunOptimizationReview(float Dt);
     bool bImportedCity = false;
     float CityScale = 1.f;
     float MapHalfExtent = 3450.f * 0.55f;
     void EndRun(bool bEscape, const FString& Reason);
     bool BeginEscapeEncounter();
+    void StartSubmarineDeparture();
     void TickEscapeEncounter(float Dt);
     void SteerEscape(int32 Side);
     void SkipEscapeShot();
@@ -111,8 +132,11 @@ public:
     UPROPERTY() TArray<TObjectPtr<class USkeletalMeshComponent>> EscapeGrips;
     UPROPERTY() TObjectPtr<class USkeletalMeshComponent> EscapeKraken;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> EscapeLights;
+    UPROPERTY() TArray<TObjectPtr<class USplineMeshComponent>> EscapeGripRoots;
     UPROPERTY() TArray<TObjectPtr<AActor>> EscapeVessels;
     UPROPERTY() TArray<TObjectPtr<AActor>> EscapeDoors;
+    TArray<FName> EscapeVesselSockets;
+    TArray<FTransform> EscapeVesselDepartureOrigins;
     TArray<FTransform> EscapeVesselOrigins,EscapeDoorOrigins;
     FVector EscapeOrigin=FVector::ZeroVector;
     FVector EscapeGripAnchor=FVector::ZeroVector;
@@ -120,7 +144,8 @@ public:
     void PlayCue(FName Cue);
     void RunPresentationCheck();
     void CreateInteractionEffects();
-    void UpdateInteractionEffects();
+    void UpdateInteractionEffects(bool bReviewFullRate=false);
+    int32 ReviewFloatingUpdates=0,ReviewRoofSweeps=0;
     void TriggerWorldEffect(FName Cue,const FVector& Location);
     UPROPERTY() TObjectPtr<AActor> FXAnchor;
     UPROPERTY() TArray<TObjectPtr<class UStaticMeshComponent>> FXParticles;
@@ -142,9 +167,16 @@ public:
     float KrakenRouteLength=0.f;
     void BuildKrakenRoute();
     float KrakenHeight=-1.f;
+    float KrakenPatrolAlong=0,KrakenInvestigateRemaining=0;
+    FVector KrakenInvestigateTarget=FVector::ZeroVector;
+    bool bKrakenInvestigatingNoise=false;
+    void HearKrakenNoise(const FVector& Position);
+    bool PlayerLightVisible(AActor* Observer,const FVector& Eye,float Range=4800.f) const;
     FVector KrakenShove=FVector::ZeroVector;
     float KrakenRadius() const;
-    FVector AdvanceKraken(float Dt);
+    FVector AdvanceKraken(float Dt,bool bReviewFullRate=false);
+    float KrakenClearanceAge=1.f,KrakenClearanceFloor=0.f;
+    FVector KrakenClearanceAt=FVector::ZeroVector,KrakenClearanceDirection=FVector::ZeroVector;
     int32 CacheLayoutSeed=0;
     int32 ResourceLayoutVersion=2;
     void SetCacheLayout(int32 Seed);
@@ -170,6 +202,12 @@ public:
     UPROPERTY() TMap<int32, TObjectPtr<AActor>> CacheMonsters;
     UPROPERTY() TMap<TObjectPtr<AActor>, FVector> ExplorationHomes;
     void SetResourceDropLayout(int32 Seed);
+    void InitializeRoadSupplies();
+    void RefreshRoadSupplies(int32 Seed);
+    void AdvanceRoadSupplies(float Dt);
+    TArray<FVector> RoadSupplyCandidates;
+    float RoadSupplyRemaining=60.f;
+    int32 RoadSupplySeed=0;
     UPROPERTY() TArray<FAbyssCityInterior> CityInteriors;
     UPROPERTY() TObjectPtr<UMaterialInterface> CityWallGlass;
     UPROPERTY() TObjectPtr<AActor> Hunter;
@@ -209,6 +247,7 @@ public:
     float BatteryRemaining = 120;
     int32 SalvageSite = INDEX_NONE;
     float SalvageTime = 0;
+    float SalvageSpeed = 1;
     float SalvageTarget = 0.45f;
     UPROPERTY(EditDefaultsOnly, Category="Salvage", meta=(ClampMin="0.5"))
     float SalvageDuration = 2.4f;

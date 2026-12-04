@@ -31,6 +31,9 @@
 
 void AAbyssGameMode::RunRepairSenseReview(float Dt)
 {
+    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssDiverComfortReview"))){RunDiverComfortReview(Dt);return;}
+    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssThreatReview"))){RunThreatReview(Dt);return;}
+    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssFinaleReview"))){RunFinaleReview(Dt);return;}
     if(FParse::Param(FCommandLine::Get(),TEXT("AbyssComfortReview"))){RunComfortReview(Dt);return;}
     static bool Started=false,KeyDown=false,Preloaded=false,HunterShot=false;
     static float Warmup=0;

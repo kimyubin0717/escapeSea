@@ -1,4 +1,37 @@
+## ST-041 종료 상태·중단 복구 검증
+
+수정: Game/AbyssGameMode.cpp(종료 정리·첫 결과 고정·같은 Tick 드론 gate), AI/AbyssHunters.cpp(종료 후 공격 전환 거부), Game/AbyssEscape.cpp(종료 후 시작/출항/조타/스킵/Tick 거부). 검수: Tests/AbyssConsistencyCheck.cpp 및 GameMode.h의 전용 entry, Tests/AbyssPerformance.cpp의 검수용FHD/리소스/디버그 계측. 실행: Tools/run_review.py consistency, QA/consistency_lifecycle_review.cjs. 배포 메타: QA/publish_local_release.py ST-041 설명. 전체 보고서 SYSTEM_CONSISTENCY_REVIEW_20261203.txt 및 PROGRESS 최신 절. SourceArt·맵·모델 변경 없음.
+
+## ST-040 최종 포획·탑승 직후 입력
+
+Game/AbyssEscape.cpp: 크라켄 접근/자세, 리그 kr_tentL_1·kr_tentR_1에 연결한 촉수, 상승 후 감싸기, 원본 문·해치의 정규 크기/방향과 런타임 소켓 닫힘/복원. UI/AbyssUIComponent.cpp 및 헤더: 첫 F 입력 전처리와 해제. Player/AbyssController.cpp: 네이티브 F 경로. 회귀는 Tests/AbyssEscapeTest.cpp(26), AbyssFinaleReview.cpp(--finale --shots-only,20). 재질은 RepairBay/Materials/M_KrakenGripSkin_001, 설정 도구 enable_escape_arm_material.py. 제작 메시 재생성·맵 재배치 없음. 근거 FinalePolish20261202.
+
+## ST-039 잠수함 운전석·출항
+
+E 탑승/F 출항 상태는 Game/AbyssEscape.cpp 및 GameMode/Controller/UIActions, UI scripts/drone.js·app.js·admin.js에 있다. 원본 내부 조립 정렬은 Tools/IntegratedCity/align_cockpit.py로 한 번 수행했다. 선체·내부는 동일 원점, 내부의 기존 문/레버2개만 함께 이동했으며953액터를 보존했다. 기존 사용자 배치 정렬 도구를 재실행하지 않는다. 검증: escape21, repairsense --finale --shots-only17. 근거 Cockpit20261202.
+
+## ST-038 완료 · 20261202_173209_793169
+
+현재 사용자 배치의 마커 연결은 Tools/IntegratedCity/align_user_layout_markers.py, 저장맵 보존 검수는 verify_user_layout_markers.py. Editorverify --layout-sync로7개 연결과949개 사용자 transform을 확인한다. 현재 배치를 다시 읽지 않고 정렬 스크립트를 재실행하지 않는다. 근거: PROGRESS.md 및 UserLayout20261202/completion.json.
+
+---
+
+## ST-032~037 완료 · 20261202_164605_730539
+
+ST-032~037 완료, 활성 배포 20261202_164605_730539. 동작은 Game/AbyssServiceHub.cpp·GameMode/Checkpoint, AI/AbyssHunters.cpp, World/AbyssWorld.cpp·AbyssExploration.cpp(안전 스폰), Drone/AbyssDroneComponent.cpp, Characters/AbyssDiver.cpp, Player/AbyssController.cpp, UI/AbyssUI*.cpp 및 Content/UI/scripts/admin.js. 검수는 Tests/AbyssServiceHubReview.cpp, Tools/QA/service_hub_review.cjs. 새 모델은 Content/IntegratedCity/ServiceHubFinal, 제작 원본은 Source/SourceArt/IntegratedCity/ServiceHub20261202/ServiceHub.blend. 상세는 PROGRESS.md.
+
+---
+
+최신 활성 배포 **20261202_000654_000719**: ST-029~031 완료. 잠수부는 `Characters/AbyssDiver.cpp`, 도로 보급은 `World/AbyssRoadSupplies.cpp`·`AbyssRoadSupplySpans.h`, 저장은 `Save/AbyssSaveService.cpp`다. 국소 검수 `Tests/AbyssDiverComfortReview.cpp`, 실행 `Tools/run_review.py repairsense <label> --diver-comfort`(Shipping은 `--package --shipping` 추가). 아래는 이전 완료 요약이다.
+
+최신 활성 배포 **20261201_200148_231709**: ST-028 완료. 런타임 변경은 `Private/Game/AbyssGameMode.cpp`, `Private/World/AbyssInteractionEffects.cpp`, `Public/Game/AbyssGameMode.h`이며 새 국소 검수는 `Private/Tests/AbyssOptimizationReview.cpp`다. 실행은 `Tools/run_review.py repairsense <label> --optimization` 및 기존 `--threat`. 상세 측정은 REVIEW_REPORT.md다. 아래는 이전 완료 요약이다.
+
 # mama 작업 파트 · 현재 경로만 사용
+
+최신 활성 배포 **20261201_192515_910509**에 ST-027 오늘 GitHub 장비형 UI·결과 영상 3개를 적용했다. UI 원본은 `Content/UI`, 결과 영상 연결은 `scripts/ending.js`, 새 검사는 `Tools/test_ending_ui.cjs`다. 이전 게임 동작과 맵을 보존했다. 아래는 이전 완료 요약이다.
+
+최신 활성 배포 **20261130_223704_694771**에 ST-022~026을 반영했다. 변경 위치는 `Game/AbyssEscape.cpp`, `Game/AbyssGameMode.cpp`, `AI/AbyssHunters.cpp`, `UI/AbyssUIState.cpp`, `Content/UI`, 원본 Harbor_Mk2 맵이다. 관련 실제 검수는 `Tests/AbyssFinaleReview.cpp`, `AbyssThreatReview.cpp` 및 기존 탈출/수리/저장 검사로 한정한다. `Tools/README.md`의 최신 실행법을 따른다. 아래는 이전 완료 요약이다.
+
 
 현재는 후속 저장 선택/빈 기록 재시작/잠수함 내부 이동까지 EXE·ZIP에 반영한 **20261129_204034_059515**다. 아래 추가 당시의 배포 대기 설명은 이력이다.
 

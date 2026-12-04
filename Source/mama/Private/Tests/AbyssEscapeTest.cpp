@@ -3,7 +3,14 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Rendering/SkeletalMeshRenderData.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SplineMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Player/AbyssController.h"
+#include "GameFramework/PlayerInput.h"
+#include "InputKeyEventArgs.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 
@@ -16,14 +23,35 @@ void AAbyssGameMode::RunEscapeCheck()
     Check(BeginEscapeEncounter(),TEXT("Escape starts with the current submarine"));
     if(!EscapeCamera || EscapeVessels.IsEmpty()){FPlatformMisc::RequestExitWithStatus(false,1);return;}
     AActor* Props=EscapeProps;ACameraActor* Camera=EscapeCamera;
-    TickEscapeEncounter(.01f);
+    if(auto* Data=EscapeGrips[0]->GetSkeletalMeshAsset()->GetResourceForRendering();Data&&!Data->LODRenderData.IsEmpty())
+    {const auto& V=Data->LODRenderData[0].StaticVertexBuffers.PositionVertexBuffer;FVector Sum=FVector::ZeroVector;int32 N=0;
+        for(uint32 I=0;I<V.GetNumVertices();++I){const FVector P(V.VertexPosition(I));if(P.Z<110&&P.Z>0&&FMath::Abs(P.X)<80){Sum+=P;++N;}}
+        UE_LOG(LogTemp,Display,TEXT("ESCAPE_GRIP_ROOT_DIAG n=%d near_root=%s"),N,*(N?Sum/N:FVector::ZeroVector).ToString());}
+
+    Check(EscapePhase==4,TEXT("Boarding enters first-person ready state"));
+    const FVector Docked=EscapeVessels[0]->GetActorLocation();TickEscapeEncounter(2.f);
+    Check(EscapePhase==4&&EscapeVessels[0]->GetActorLocation()==Docked&&!bEnded,TEXT("Boarding waits for departure key without moving or winning"));
+    bool Sealed=true;
+    for(AActor* A:EscapeVessels)if(A->ActorHasTag(TEXT("AbyssMk2Attachment")))
+    {auto* P=A->GetAttachParentActor();auto* C=P?Cast<UStaticMeshComponent>(P->GetRootComponent()):nullptr;const FName Socket=A->GetAttachParentSocketName();
+        FTransform Expected=C?C->GetSocketTransform(Socket):FTransform::Identity;if(C){Expected.SetScale3D(C->GetComponentScale());Expected.SetRotation(C->GetComponentQuat());}
+        Sealed&=C&&C->DoesSocketExist(Socket)&&A->GetActorTransform().Equals(Expected,.2f);}
+    Check(Sealed,TEXT("All submarine attachments close at their own mount sockets"));
+    auto* PC=Cast<AAbyssController>(UGameplayStatics::GetPlayerController(this,0));
+    PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::F,IE_Pressed,1));PC->PlayerTick(.001f);
+    Check(EscapePhase==1&&EscapeClock==0,TEXT("First native F press starts departure immediately"));
+    PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::F,IE_Released,0));TickEscapeEncounter(.01f);
     FCollisionQueryParams ViewQuery;ViewQuery.AddIgnoredActor(Player);for(AActor* A:EscapeVessels)ViewQuery.AddIgnoredActor(A);
-    Check(!GetWorld()->LineTraceTestByChannel(Camera->GetActorLocation(),EscapeVessels[0]->GetActorLocation()+FVector(0,0,350),ECC_Visibility,ViewQuery),TEXT("Opening shot has clear sight to the submarine instead of roof beams"));
+    Check(EscapePhase==1&&Camera->GetCameraComponent()->FieldOfView==80,TEXT("Departure begins in first-person driver view"));
     Check(BeginEscapeEncounter()&&EscapeProps==Props&&EscapeCamera==Camera,TEXT("Repeated boarding creates no duplicate props or cameras"));
     Check(Player->IsHidden()&&!Player->GetActorEnableCollision(),TEXT("Boarded diver cannot block the submarine"));
     Check(EscapeGrips.Num()==2&&EscapeGrips[0]->GetSkeletalMeshAsset()&&EscapeGrips[1]->GetSkeletalMeshAsset(),TEXT("Two wrapping tentacles have skeletal assets"));
+    Check(!RoamingKraken||RoamingKraken->IsHidden(),TEXT("Roaming Kraken is hidden while the cinematic double is active"));
     TickEscapeEncounter(4.f);
-    Check(EscapePhase==1&&EscapeGrips[0]->IsVisible()&&EscapeCamera->GetCameraComponent()->FieldOfView==58.f,TEXT("External shot shows the tentacle capture"));
+    Check(EscapePhase==1&&EscapeGrips[0]->IsVisible()&&EscapeCamera->GetCameraComponent()->FieldOfView>=45.f&&EscapeCamera->GetCameraComponent()->FieldOfView<=75.f,TEXT("External shot shows the tentacle capture"));
+    Check(EscapeGripRoots.Num()==2&&EscapeGripRoots[0]->IsVisible()&&EscapeGrips[0]->Bounds.GetBox().Min.Z>500,TEXT("Tentacle roots are connected and clear of the seabed"));
+    const FVector BeforeApproach=EscapeKraken->GetComponentLocation()-EscapeVessels[0]->GetActorLocation();TickEscapeEncounter(1.2f);
+    Check(FVector::Dist(BeforeApproach,EscapeKraken->GetComponentLocation()-EscapeVessels[0]->GetActorLocation())>300,TEXT("Kraken body lunges toward the ship during capture"));
     SkipEscapeShot();TickEscapeEncounter(.01f);
     Check(EscapePhase==2&&EscapeProgress==0,TEXT("Skipping the shot still requires steering"));
     TickEscapeEncounter(.1f);
@@ -40,8 +68,12 @@ void AAbyssGameMode::RunEscapeCheck()
     Check(EscapePhase==3,TEXT("Alternating steering releases the submarine"));
     TickEscapeEncounter(4.6f);
     Check(bEnded&&bWon&&bEscapeEncounterComplete,TEXT("Release shot finishes in victory"));
+    const auto Vessels=EscapeVessels;const auto Originals=EscapeVesselOrigins;const auto Sockets=EscapeVesselSockets;
     ResetEscapeEncounter();
+    bool Restored=true;for(int32 I=0;I<Vessels.Num();++I)Restored&=Vessels[I]->GetActorTransform().Equals(Originals[I],.2f)&&Vessels[I]->GetAttachParentSocketName()==Sockets[I];
+    Check(Restored,TEXT("Reset restores every original berth and attachment transform"));
     Check(!EscapeCamera&&!EscapeProps&&EscapeGrips.IsEmpty()&&EscapeLights.IsEmpty()&&EscapeVessels.IsEmpty(),TEXT("Reset clears temporary escape actors and state"));
+    Check(!RoamingKraken||!RoamingKraken->IsHidden(),TEXT("Reset restores roaming Kraken visibility"));
     Check(!Player->IsHidden()&&Player->GetActorEnableCollision()&&UGameplayStatics::GetPlayerController(this,0)->GetViewTarget()==Player,TEXT("Reset restores the diver and normal camera"));
     UE_LOG(LogTemp,Display,TEXT("ESCAPE_TEST %s (%d checks)"),Passed?TEXT("ALL PASSED"):TEXT("FAILED"),Checks);
     FPlatformMisc::RequestExitWithStatus(false,Passed?0:1);

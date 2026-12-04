@@ -67,6 +67,9 @@ void AAbyssGameMode::UpdateCreatureAnimation(AActor* Creature, bool bMoving, boo
 {
     FAbyssCreatureAnimation* Animation = CreatureAnimations.Find(Creature);
     if (!Animation) return;
+    // [AI: ChatGPT] 시작 - 종료된 게임의 지연 공격 전환 차단
+    if(bEnded){bAttacking=false;Animation->AttackEnds=0;}
+    // [AI] 끝
     auto* Mesh = Creature->FindComponentByClass<USkeletalMeshComponent>();
     if (!Mesh) return;
 
@@ -254,6 +257,8 @@ void AAbyssGameMode::SpawnCityHunters()
     BindCreatureAnimation(Hunter);
     for (const FAbyssHunter& Enemy : ExtraHunters) BindCreatureAnimation(Enemy.Actor);
     BindCreatureAnimation(RoamingKraken);
+    auto KeepOutside=[&](AActor* A){if(!A)return;FVector Center,Extent;A->GetActorBounds(false,Center,Extent);const FVector At=RepairBayOutside(A->GetActorLocation(),FMath::Max(Extent.X,Extent.Y)+100.f);A->SetActorLocation(At);if(ExplorationHomes.Contains(A))ExplorationHomes[A]=At;};
+    KeepOutside(Hunter);KeepOutside(RoamingKraken);for(auto& E:ExtraHunters)KeepOutside(E.Actor);
     for (int32 I=Starts.Num(); I<AuthoredHunters.Num(); ++I) AuthoredHunters[I]->Destroy();
     BuildKrakenRoute();
     UE_LOG(LogTemp,Display,TEXT("ABYSS_CITY_READY: %.0fm city, %d interaction sites, %d authored hunters active."),500*CityScale,Sites.Num(),FMath::Min(Starts.Num(),AuthoredHunters.Num()));
@@ -294,6 +299,16 @@ bool AAbyssGameMode::StreetLightTarget(AActor* Enemy,FVector& Target)
     return true;
 }
 
+bool AAbyssGameMode::PlayerLightVisible(AActor* Observer,const FVector& Eye,float Range) const
+{
+    const auto* P=Cast<AAbyssDiver>(UGameplayStatics::GetPlayerPawn(this,0));
+    if(!P||!bLight||BatteryRemaining<=0||bHidden||!P->Flashlight||!P->Flashlight->IsVisible())return false;
+    const FVector Source=P->Flashlight->GetComponentLocation();
+    if(FVector::DistSquared(Eye,Source)>FMath::Square(Range))return false;
+    FCollisionQueryParams Q;Q.AddIgnoredActor(P);Q.AddIgnoredActor(Observer);
+    return !GetWorld()->LineTraceTestByChannel(Eye,Source,ECC_Visibility,Q);
+}
+
 void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float& EnemyMemory,FVector& Known,int32& Route,float Dt,bool bRepairing)
 {
     APawn* P=UGameplayStatics::GetPlayerPawn(this,0);
@@ -310,7 +325,8 @@ void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float&
     const FVector Eye = HP + FVector(0,0,bBenthic ? 55.f : 0.f);
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     const bool bDroneLight=DroneSupport && DroneSupport->PlayerLightExposed();
-    const float Vision=bLight || bDroneLight ? 3000.f : 1800.f;
+    const bool bPlayerLight=PlayerLightVisible(Enemy,Eye);
+    const float Vision=bPlayerLight?4800.f:bDroneLight?3000.f:1800.f;
 // [AI] 끝
     const float HabitatRadius=Enemy->ActorHasTag(TEXT("AbyssCaveResident")) ? 600.f : 1000.f;
     const bool bProtected=CityInteriors.ContainsByPredicate([&](const FAbyssCityInterior& Room)
@@ -472,6 +488,7 @@ void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float&
     }
     Destination.X=FMath::Clamp(Destination.X,-MapHalfExtent,MapHalfExtent);
     Destination.Y=FMath::Clamp(Destination.Y,-MapHalfExtent,MapHalfExtent);
+    Destination=AvoidRepairBay(HP,Destination,BodyRadius);
     if (bBenthic)
     {
         FHitResult Floor;

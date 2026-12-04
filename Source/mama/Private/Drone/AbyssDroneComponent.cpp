@@ -44,6 +44,7 @@ void UAbyssDroneComponent::Initialize()
     if(!Game() || !Game()->bImportedCity)return;
     TArray<AActor*> Anchors;UGameplayStatics::GetAllActorsWithTag(this,TEXT("EscapeSeaDroneWreck"),Anchors);
     if(Anchors.IsEmpty())return;
+    TArray<AActor*> Benches;UGameplayStatics::GetAllActorsWithTag(this,TEXT("EscapeSeaDroneBench"),Benches);if(!Benches.IsEmpty())Workbench=Benches[0];
     const FVector Anchor=Anchors[0]->GetActorLocation();bool Safe=false;
     FCollisionQueryParams PlacementQuery;PlacementQuery.AddIgnoredActor(UGameplayStatics::GetPlayerPawn(this,0));
     for(FVector Offset:{FVector::ZeroVector,FVector(250,0,0),FVector(0,-250,0),FVector(250,-250,0),FVector(0,-500,0)})
@@ -65,14 +66,16 @@ void UAbyssDroneComponent::Initialize()
 bool UAbyssDroneComponent::NearWreck() const
 {
     const auto* P=UGameplayStatics::GetPlayerPawn(this,0);
-    if(!P || !Wreck || State.bRecovered || FVector::DistSquared(P->GetActorLocation(),WreckPosition+FVector(0,0,60))>FMath::Square(150.f))return false;
+    if(!P || !Wreck || State.bRecovered || FVector::DistSquared(P->GetActorLocation(),WreckPosition+FVector(0,0,35))>FMath::Square(230.f))return false;
     FCollisionQueryParams Q;Q.AddIgnoredActor(P);Q.AddIgnoredActor(Wreck);
+    if(Workbench)Q.AddIgnoredActor(Workbench);
     return !GetWorld()->LineTraceTestByChannel(P->GetActorLocation(),WreckPosition+FVector(0,0,25),ECC_Visibility,Q);
 }
-FString UAbyssDroneComponent::Prompt() const{return NearWreck() ? TEXT("[E] 고장 난 탐사 드론 잔해 회수") : FString();}
+FString UAbyssDroneComponent::Prompt() const{return NearWreck() ? (Game()&&Game()->Repaired[0] ? TEXT("[E] 정비대에서 탐사 드론 수리") : TEXT("드론 정비 · 잠수함 1단계 전력 수리 필요")) : FString();}
 bool UAbyssDroneComponent::TryRecover()
 {
     auto* G=Game();if(!G || G->bMenu || G->bEnded || G->bInventory || G->SalvageSite!=INDEX_NONE || G->RepairSite!=INDEX_NONE || G->EscapePhase>0 || !NearWreck())return false;
+    if(!G->Repaired[0]){G->Notify(TEXT("잠수함 1단계 전력을 먼저 수리하면 드론 정비대를 사용할 수 있습니다."));return false;}
     State.bRecovered=true;State.Seed=int32(HashCombineFast(GetTypeHash(G->CacheLayoutSeed),GetTypeHash(FMath::RoundToInt(G->Elapsed*10))));
     FAbyssDroneNeed Need;Need.Oxygen=G->Oxygen/G->OxygenCapacity;Need.Battery=G->BatteryRemaining/G->FlashlightDuration;Need.HurtAge=State.HurtAge;Need.ChaseAge=State.ChaseAge;Need.bLight=G->bLight;
     const int32 Stage=G->NextRepairStage();Need.Missing=Stage<3 ? FMath::Max(0,2-G->Inventory[Stage]) : 0;

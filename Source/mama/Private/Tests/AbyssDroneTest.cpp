@@ -47,7 +47,7 @@ void AAbyssGameMode::RunDroneCheck()
     FAbyssDroneState Loaded;Check(UAbyssDroneComponent::Deserialize(nullptr,Loaded)&&!Loaded.bRecovered&&Loaded.Selected==-1,TEXT("Old saves without drone fields default to unacquired"));
     Check(DroneSupport->Wreck!=nullptr,TEXT("One authored wreck anchor exists on active map"));
     P->SetActorLocation(DroneSupport->WreckPosition+FVector(0,0,70));bMenu=false;bInventory=false;SalvageSite=INDEX_NONE;RepairSite=INDEX_NONE;
-    DroneSupport->State=FAbyssDroneState();Check(DroneSupport->TryRecover(),TEXT("E interaction recovers wreck"));
+    DroneSupport->State=FAbyssDroneState();Repaired[0]=false;Check(!DroneSupport->TryRecover(),TEXT("Power repair is required before drone recovery"));Repaired[0]=true;Check(DroneSupport->TryRecover(),TEXT("E interaction recovers wreck"));
     auto Candidate=DroneSupport->State.Candidates;auto Reasons=DroneSupport->State.Reasons;
     Check(DroneSupport->bChoiceOpen&&!DroneSupport->Drone,TEXT("Choice opens before any drone function exists"));
     const float PausedElapsed=Elapsed,PausedOxygen=Oxygen;Tick(1.f);
@@ -85,7 +85,9 @@ void AAbyssGameMode::RunDroneCheck()
     FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(LegacyText),Legacy);
     if(Legacy){auto S=Legacy->GetObjectField(TEXT("state"));S->RemoveField(TEXT("drone"));auto Used=S->GetArrayField(TEXT("used"));Used.RemoveAt(Used.Num()-1);S->SetArrayField(TEXT("used"),Used);LegacyText.Empty();FJsonSerializer::Serialize(Legacy.ToSharedRef(),TJsonWriterFactory<>::Create(&LegacyText));FFileHelper::SaveStringToFile(LegacyText,*FAbyssSaveService::SavePath(this));}
     Check(Legacy && FAbyssSaveService::LoadRun(this)&&!DroneSupport->State.bRecovered&&!DroneSupport->Drone,TEXT("Actual legacy file with absent drone field loads normally"));
-    Check(Sites.Last().Kind==FAbyssSite::LootCache&&Sites.Last().Visual&&Sites.Last().Visual->ActorHasTag(TEXT("AbyssLateCache")),TEXT("New lobby cache follows all older site and equipment indices"));
+    const int32 FirstRoad=Sites.IndexOfByPredicate([](const FAbyssSite& S){return S.bRoadSupply;});
+    const int32 LateCache=FirstRoad==INDEX_NONE?Sites.Num()-1:FirstRoad-1;
+    Check(Sites.IsValidIndex(LateCache)&&Sites[LateCache].Kind==FAbyssSite::LootCache&&Sites[LateCache].Visual&&Sites[LateCache].Visual->ActorHasTag(TEXT("AbyssLateCache")),TEXT("Lobby cache retains its index before appended road supplies"));
     FAbyssDroneState Pending;Pending.bRecovered=true;Pending.Candidates=Candidate;Pending.Reasons=Reasons;
     DroneSupport->Restore(Pending);DroneSupport->OpenChoice();
     auto* PC=Cast<AAbyssController>(UGameplayStatics::GetPlayerController(this,0));
