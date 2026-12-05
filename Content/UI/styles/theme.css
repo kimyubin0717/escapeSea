@@ -371,3 +371,51 @@ input[type=range]:focus-visible{outline:1px dashed #171c19;outline-offset:2px}
 .cargo-manifest>div span{float:right;color:#23261f}.cargo-manifest .cargo-missing span{color:#7c1d10;-webkit-text-stroke-color:#7c1d10}
 .cargo-manifest .teal:after{content:'';position:absolute;left:66px;right:0;top:50%;height:8px;background:var(--mark) 0 0/100% 8px}
 .cargo-feedback{left:44px;top:644px;width:500px;color:#b9bba6;text-shadow:0 1px 2px #000b}.equipment>footer{bottom:20px;color:#b9bba6;text-shadow:0 1px 2px #000b}
+/* ---------------- 남은 화면도 같은 실물로: 목표 기록판·시계·수리 전구·탈출 조타반·드론 조종기·시작/일시정지 저장 기록판 */
+.frame.restore{left:14px;top:10px;width:452px;min-height:216px;padding:46px 34px 18px 30px;background:url(../images/slate-s.png) 0 0/100% 100% no-repeat;color:#1b211d;text-shadow:none;font-family:var(--hand);filter:drop-shadow(0 10px 14px #000a)}
+.restore>.title{position:absolute;left:62px;top:14px;font:400 21px/1 var(--hand);color:#3a423d}
+.restore .goal-summary{font:400 31px/1.05 var(--hand);color:#141a16;-webkit-text-stroke:.4px #141a16}
+.restore .system{margin:2px 0 0}.restore .goal-row{font-size:25px;gap:12px}.restore .goal-row strong,.restore .goal-row span{font:400 25px/1.15 var(--hand);color:#141a16}.restore .goal-row span{color:#7c1d10}
+.restore .system small{display:block;font:400 21px/1.1 var(--hand);color:#3a423d}.restore>p{margin:3px 0 4px;font:400 22px/1.1 var(--hand);color:#1b211d}
+.restore kbd{border:0;background:none;color:inherit;font:inherit;padding:0;min-width:0;text-decoration:underline 1.5px}
+.restore .repair-readout{gap:18px;font:400 22px/1 var(--hand);color:#3a423d}.restore .repair-readout .online{color:#141a16;background:var(--mark) 0 60%/100% 7px no-repeat}
+.timer{top:12px;width:230px;height:92px;padding:22px 0 0;background:url(../images/clock.png) 0 0/100% 100% no-repeat;text-shadow:none;filter:drop-shadow(0 8px 10px #000a)}
+.timer .game-date{font:600 12px/14px var(--num);color:#3a3c33}.timer strong{font:600 27px/30px var(--num);color:#16181a;letter-spacing:.02em}
+.place-banner,.landmark-signs{right:30px;width:380px}.place-banner{top:20px}.place-banner strong{font-size:25px}.place-banner small{font-size:15px}
+.landmark-signs{top:104px;line-height:1.5}.landmark-signs small{font-size:14px}.landmark-signs span{font-size:17px}
+/* 수리: 전구가 하나씩 켜진다 */
+.repair{bottom:152px;width:360px;font-size:16px}.repair .meter{box-sizing:border-box;width:360px;height:64px;margin:6px 0 0;padding:0 28px;background:url(../images/lamps-off.png) 0 0/100% 100%;filter:drop-shadow(0 6px 8px #000a)}
+.repair .fill{position:relative;height:100%;overflow:hidden;background:none!important;transition:width .25s}.repair .fill:before{content:'';position:absolute;left:-28px;top:0;width:360px;height:64px;background:url(../images/lamps-on.png) 0 0/100% 100%}
+/* 탈출 조타반 */
+.escape-caption{bottom:70px}.steering-controls{gap:26px;margin-top:8px}.steering-controls>div{width:520px;position:relative}
+.steering-controls strong{display:block;font:600 30px/1 var(--num);margin-bottom:6px}.steering-controls small{display:block;margin-top:4px;font-size:17px}
+.escape-track{box-sizing:border-box;height:92px;margin:0;padding:0 40px;background:url(../images/lamps-off.png) 0 0/100% 100%;filter:drop-shadow(0 8px 10px #000b)}
+.escape-track i{position:relative;overflow:hidden;background:none!important}.escape-track i:before{content:'';position:absolute;left:-40px;top:0;width:520px;height:92px;background:url(../images/lamps-on.png) 0 0/100% 100%}
+.steering-controls button{position:relative;width:120px;height:120px;padding:0;border:0;border-radius:50%;background:url(../images/button.png) 0 0/100% 100% no-repeat!important;color:#efe2cf;font:600 0/1 var(--num);filter:drop-shadow(0 8px 10px #000b);transition:transform .08s,filter .08s}
+.steering-controls button kbd{font-size:26px;border:0;background:none;color:#f1e5d2;text-shadow:0 -1px 0 #0008;min-width:0;padding:0}
+.steering-controls button:after{position:absolute;left:0;right:0;top:128px;font-size:15px;color:#c3c4b8;text-shadow:0 1px 3px #000}
+.steering-controls button[data-escape=escape_left]:after{content:'← 왼쪽'}.steering-controls button[data-escape=escape_right]:after{content:'오른쪽 →'}
+.steering-controls button:active,.steering-controls button.hit{transform:translateY(3px) scale(.96);filter:drop-shadow(0 3px 4px #000b) brightness(1.35)}
+.escape-caption>button{font-size:22px;padding:7px 2px;background:var(--mark) 0 100%/100% 9px no-repeat;border:0;color:#ece9db}
+/* 드론 조종기 */
+.drone-hud{right:18px;bottom:14px;width:340px;height:156px;padding:24px 58px 0 34px;background:url(../images/remote.png) 0 24px/340px 132px no-repeat;text-align:left;text-shadow:none;filter:drop-shadow(0 8px 10px #000a)}
+.drone-hud strong{position:absolute;left:8px;top:0;font-size:15px;color:#d3cdb6;text-shadow:0 1px 3px #000}
+.drone-hud span,.drone-hud p,.drone-hud small{display:block;margin:0;color:#1f241f;font-size:14px;line-height:19px}.drone-hud span{margin-top:21px;font-weight:600;color:#141a16}.drone-hud small{color:#3a3c33;font-size:13px}
+.drone-hud kbd{background:#e8e2cc;color:#1f241f;border-color:#6d6a5c;font-size:11px}
+/* 시작·일시정지: 메뉴는 크게, 저장 기록은 작은 기록판 */
+.experience-title nav button,.pause-menu nav button,.experience-title nav button:first-child,.pause-menu nav button:first-child{font-size:26px;padding:8px 2px}
+.experience-title nav button:first-child,.pause-menu nav button:first-child{font-size:30px}
+.experience-title nav{bottom:96px}.experience-title .title-note{font-size:17px}
+.title-saves{right:48px;bottom:40px;width:760px;gap:24px}
+.title-saves .save-summary,.pause-status .save-summary{position:relative;min-height:176px;padding:40px 28px 16px 26px!important;background:url(../images/slate-s.png) 0 0/100% 100% no-repeat!important;border:0!important;color:#1b211d;text-shadow:none;filter:drop-shadow(0 10px 14px #000b)}
+.title-saves .save-summary small,.pause-status .save-summary small{position:absolute;left:54px;top:12px;font:400 18px/1 var(--hand);color:#3a423d}
+.title-saves .save-summary strong,.pause-status .save-summary strong{font:400 30px/1.1 var(--hand);color:#141a16;-webkit-text-stroke:.35px #141a16}
+.title-saves .save-summary p,.title-saves .save-summary div,.pause-status .save-summary p,.pause-status .save-summary div{display:block;font:400 22px/1.15 var(--hand);color:#2c332e}
+.title-saves .save-summary kbd,.pause-status .save-summary kbd{border:0;background:none;color:inherit;font:inherit;padding:0;min-width:0}
+.save-steps{display:block;height:8px;width:210px;margin:6px 0;background:var(--mark) 0 0/var(--p,0%) 8px no-repeat,linear-gradient(#2c332e33,#2c332e33) 0 3px/100% 2px no-repeat;-webkit-mask:none;mask:none}
+.pause-menu nav{gap:0}.pause-status{grid-template-columns:380px 1fr 1fr;column-gap:28px}.pause-status h2{font-size:24px}.pause-status>p{font-size:17px}.pause-status .repair-readout{font-size:18px}
+.drone-hud{padding:47px 62px 0 46px}.drone-hud span{margin-top:0}.drone-hud span,.drone-hud p,.drone-hud small{line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.restore>.title,.title-saves .save-summary small,.pause-status .save-summary small{left:84px;right:44px;top:13px;text-align:center;font-size:17px;white-space:nowrap;overflow:hidden}
+.timer{padding-top:27px}.timer .game-date{position:absolute;left:0;right:0;top:96px;font:400 14px/1 var(--num);color:#c3c4b8;text-shadow:0 1px 3px #000,0 0 8px #000}
+.drone-hud{padding-top:56px}.drone-hud span,.drone-hud p,.drone-hud small{line-height:17px}
+.restore>.title,.title-saves .save-summary small,.pause-status .save-summary small{font-size:18px;color:#2c332e}
