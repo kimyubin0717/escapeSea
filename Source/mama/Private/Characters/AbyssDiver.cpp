@@ -211,19 +211,41 @@ void AAbyssDiver::Orbit(float DeltaX, float DeltaY)
         if(!FMath::IsNearlyZero(DeltaX)||!FMath::IsNearlyZero(DeltaY))G->Experience->Mark(UAbyssExperienceComponent::Look);
     }
     ViewYaw=FRotator::NormalizeAxis(ViewYaw+DeltaX*.65f);
-    if (bAngledView) ViewPitch=FMath::Clamp(ViewPitch+DeltaY*.65f,-85.f,-10.f);
-    CameraBoom->SetWorldRotation(FRotator(bAngledView ? ViewPitch : -90.f,ViewYaw,0));
+    if (bFirstPersonShown) EyePitch=FMath::Clamp(EyePitch+DeltaY*.65f,-80.f,80.f);
+    else if (bAngledView) ViewPitch=FMath::Clamp(ViewPitch+DeltaY*.65f,-85.f,-10.f);
+    CameraBoom->SetWorldRotation(FRotator(bFirstPersonShown ? EyePitch : bAngledView ? ViewPitch : -90.f,ViewYaw,0));
 }
 // [AI] 끝
 // [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
 void AAbyssDiver::ToggleView()
 {
+    if(bFirstPerson){ToggleFirstPerson();return;}   // 1인칭에서 V는 3인칭으로 돌아간다
     if(auto* G=Abyss::Game(this))G->Experience->Mark(UAbyssExperienceComponent::Look);
     bAngledView=!bAngledView;
     Orbit(0);
     CameraBoom->TargetArmLength=bAngledView ? 1800 : 2000;
 }
 // [AI] 끝
+void AAbyssDiver::ToggleFirstPerson()
+{
+    if(auto* G=Abyss::Game(this))G->Experience->Mark(UAbyssExperienceComponent::Look);
+    bFirstPerson=!bFirstPerson;
+    EyePitch=0.f;
+    ShowFirstPerson(bFirstPerson && ActionViewHold<=0.f);
+}
+void AAbyssDiver::ShowFirstPerson(bool bOn)
+{
+    bFirstPersonShown=bOn;
+    // 팔 길이 0이면 Tick의 근접 판정이 잠수부 몸과 손전등 모델을 숨긴다.
+    CameraBoom->TargetArmLength=bOn ? 0 : bAngledView ? 1800 : 2000;
+    CameraBoom->TargetOffset=FVector(0,0,bOn ? 70 : 55);
+    Camera->FieldOfView=bOn ? 85 : 72;
+    // 숨긴 몸이 손에서 나가는 손전등 빛을 가리지 않게 한다.
+    DiverMesh->SetCastShadow(!bOn);
+    HandLamp->SetCastShadow(!bOn);
+    if(!bOn)Flashlight->SetRelativeRotation(FRotator::ZeroRotator);
+    Orbit(0);
+}
 // [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
 void AAbyssDiver::Tick(float Dt)
 {
@@ -234,6 +256,12 @@ void AAbyssDiver::Tick(float Dt)
     {
         Camera->PostProcessSettings.bOverride_AutoExposureBias=G->Experience->bDarkLighting;
         Camera->PostProcessSettings.AutoExposureBias=-1.f;
+        // 1인칭에서 몸을 쓰는 동작(피격 제외)이 나오면 3인칭으로 보여 주고, 끝나고 잠시 뒤 돌아온다.
+        const bool bBodyAction=(ActionRemaining>0.f && CurrentClip!=ActionClips.FindRef(TEXT("Hit"))) || G->bHidden ||
+            G->RepairSite!=INDEX_NONE || G->SalvageSite!=INDEX_NONE || G->bEnded;
+        ActionViewHold=bBodyAction ? .35f : FMath::Max(0.f,ActionViewHold-Dt);
+        const bool bWantFirstPerson=bFirstPerson && ActionViewHold<=0.f;
+        if(bWantFirstPerson!=bFirstPersonShown)ShowFirstPerson(bWantFirstPerson);
         // At a wall the retracted camera must not be filled by the diver's back.
         const bool Close=FVector::DistSquared(Camera->GetComponentLocation(),GetActorLocation()+CameraBoom->TargetOffset)<FMath::Square(300.f);
         DiverMesh->SetOwnerNoSee(Close);
@@ -338,6 +366,7 @@ void AAbyssDiver::Tick(float Dt)
         // [AI] 끝
     }
     Flashlight->SetVisibility(G->bLight && !G->bHidden);
+    if (bFirstPersonShown) Flashlight->SetWorldRotation(CameraBoom->GetComponentRotation());
     // [AI: ChatGPT] 시작 - 이동으로 바닥 높이가 달라져도 현재 포즈의 발 접지 유지
     KeepPickupAboveFloor();
     // [AI] 끝

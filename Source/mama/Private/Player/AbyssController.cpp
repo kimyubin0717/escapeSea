@@ -153,6 +153,8 @@ void AAbyssController::PlayerTick(float Dt)
     if(WasInputKeyJustPressed(EKeys::H)){G->Experience->SetTutorial(false);if(GameUI)GameUI->SaveRun();}
     if (!G->bMenu && !G->bInventory && WasInputKeyJustPressed(EKeys::V))
         if (auto* Diver=Cast<AAbyssDiver>(GetPawn())) Diver->ToggleView();
+    if (!G->bMenu && !G->bInventory && WasInputKeyJustPressed(EKeys::C))
+        if (auto* Diver=Cast<AAbyssDiver>(GetPawn())) Diver->ToggleFirstPerson();
     if (WasInputKeyJustPressed(EKeys::E)) G->Interact();
     if (WasInputKeyJustPressed(EKeys::SpaceBar)) G->SubmitSalvage();
     if (WasInputKeyJustPressed(EKeys::Q)) G->UseOxygen();

@@ -53,6 +53,14 @@ public:
     float ViewPitch=-50.f;
     void Orbit(float DeltaX, float DeltaY=0.f);
     void ToggleView();
+    // 1인칭: 카메라를 머리 위치로 당기고 손전등을 시선 방향으로 맞춘다(C로 전환).
+    // 줍기·수리·은신·회수 판정·사망 동작 중에는 몸이 보이도록 잠깐 3인칭으로 보여 준다.
+    bool bFirstPerson=false;      // 플레이어가 고른 시점
+    bool bFirstPersonShown=false; // 지금 화면에 적용된 시점
+    float EyePitch=0.f;
+    float ActionViewHold=0.f;
+    void ToggleFirstPerson();
+    void ShowFirstPerson(bool bOn);
     void MoveDiver(const FVector& Delta);
     bool bSprinting = false;
     // 명시적 검수/시연 전용 이동 벡터. 일반 실행은 0이며 실제 키 입력이 우선한다.
