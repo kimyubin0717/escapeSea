@@ -229,7 +229,8 @@ kbd{border:1px solid #8b8d82;border-bottom-width:2px;border-radius:3px;backgroun
 /* 회수: 나사로 조인 덮개판에 파인 홈 */
 .frame.salvage{width:680px;height:264px;padding:38px 56px;background:url(../images/panel.png) center/100% 100%;border:0;filter:drop-shadow(0 16px 24px #000)}
 .salvage .title{font-size:22px;font-weight:600}.salvage .muted{font-size:18px;color:#c9c8bb}.salvage .track{height:26px;border-radius:13px;background:#0b0c0a;box-shadow:inset 0 4px 8px #000,0 1px 0 #ffffff24}
-.zone{background:#8f7426;border:0;box-shadow:inset 0 4px 7px #0009}.marker{width:5px;height:38px;top:-6px;background:linear-gradient(90deg,#8d8b80,#f4f1e4 45%,#8d8b80);box-shadow:0 2px 4px #000}.salvage .warning{color:#f0a493}
+.salvage .zone{background:#63bd72;border:solid #c7ffd0;border-width:0 2px;box-shadow:inset 0 0 12px #214e2a,0 0 12px #63bd7270}.marker{width:5px;height:38px;top:-6px;background:linear-gradient(90deg,#8d8b80,#f4f1e4 45%,#8d8b80);box-shadow:0 2px 4px #000}.salvage .warning{color:#f0a493}
+.salvage .title{display:flex;justify-content:space-between;align-items:center;gap:12px}.salvage .qte-speed{font-size:15px;color:#c7ffd0;white-space:nowrap}
 /* 장비함 */
 .equipment{background:none;border:0;isolation:isolate}.equipment:before{content:"";position:absolute;z-index:-1;inset:-30px;background:url(../images/chest.png) center/100% 100%;filter:drop-shadow(0 26px 40px #000)}
 .equipment>.title{left:56px;top:27px;font-size:24px;font-weight:600}.bag-capacity{width:500px;font-size:18px;color:var(--text)}
@@ -418,3 +419,6 @@ input[type=range]:focus-visible{outline:1px dashed #171c19;outline-offset:2px}
 .timer{padding-top:27px}.timer .game-date{position:absolute;left:0;right:0;top:96px;font:400 14px/1 var(--num);color:#c3c4b8;text-shadow:0 1px 3px #000,0 0 8px #000}
 .drone-hud{padding-top:56px}.drone-hud span,.drone-hud p,.drone-hud small{line-height:17px}
 .restore>.title,.title-saves .save-summary small,.pause-status .save-summary small{font-size:18px;color:#2c332e}
+/* 시작 영상: 결과 영상과 같은 자리·같은 건너뛰기 단추 */
+#openingVideo{position:absolute;inset:0;z-index:90;width:100%;height:100%;object-fit:cover;background:#000}
+#openingSkip{position:absolute;right:2.5%;bottom:4%;z-index:91;padding:6px 10px;background:none;border:0;color:#d9d7cb;font-size:16px;text-shadow:0 1px 3px #000,0 0 10px #000}

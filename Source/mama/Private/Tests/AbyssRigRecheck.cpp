@@ -277,7 +277,7 @@ void AAbyssGameMode::RunRigRecheck(float Dt)
         Row->SetBoolField(TEXT("locomotion"),MotionOnly?(Stage==1||Stage==2):Motion&&Blend&&Blend->Current()==Motion->Movement);
         if(MotionOnly)
         {
-            const UAnimSequence* Expected=Stage==1?P->SwimClip.Get():Stage==2?P->SprintClip.Get():Stage==7?P->ActionClips.FindRef(TEXT("Pickup")).Get():Stage>=4?P->IdleClip.Get():P->StandingClip.Get();
+            const UAnimSequence* Expected=Stage==1?P->SwimClip.Get():Stage==2?P->SprintClip.Get():Stage==7?P->ActionClips.FindRef(TEXT("Pickup")).Get():P->IdleClip.Get();
             Row->SetStringField(TEXT("expected_clip"),GetNameSafe(Expected));
             Row->SetBoolField(TEXT("allow_turns"),V4Only);
             Row->SetBoolField(TEXT("rig_matches"),Blend&&Blend->Current()&&Blend->Current()->GetSkeleton()==Mesh->GetSkeletalMeshAsset()->GetSkeleton());

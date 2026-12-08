@@ -22,6 +22,7 @@ struct FAbyssSite
     FString Name;
     int32 Kind = 0; // 0-2 salvage, 3 oxygen, 4 kelp, 5-7 repair, 8 exit
     bool bUsed = false;
+    bool bRoadSupply = false;
     bool bAmbushPlanned = false;
     UPROPERTY() TObjectPtr<AActor> Visual;
     UPROPERTY() TObjectPtr<AActor> LabelVisual;

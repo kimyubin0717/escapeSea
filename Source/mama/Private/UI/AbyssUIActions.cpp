@@ -36,6 +36,8 @@ void UAbyssUIComponent::HandleAction(const FString& Action,const FString& Payloa
 {
     auto G=Game();if(!G)return;
     if(Action==TEXT("ready")){bReady=true;SendState();return;}
+    if(Action==TEXT("admin_toggle")){G->ToggleAdmin();SendState();return;}
+    if(Action==TEXT("admin")){if(G->bAdminOpen)G->AdminAction(Payload);SendState();return;}
     if(Action==TEXT("audio"))
     {
         const auto Settings=DecodeUIAction(Payload);double Effects;
@@ -77,6 +79,7 @@ void UAbyssUIComponent::HandleAction(const FString& Action,const FString& Payloa
     }
     else if(!G->bMenu && G->EscapePhase>0)
     {
+        if(Action==TEXT("escape_start")||Action==TEXT("f"))G->StartSubmarineDeparture();
         if(Action==TEXT("escape_left"))G->SteerEscape(-1);
         if(Action==TEXT("escape_right"))G->SteerEscape(1);
         if(Action==TEXT("space"))G->SkipEscapeShot();

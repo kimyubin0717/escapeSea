@@ -23,6 +23,8 @@ def source_fingerprints():
     files += [p for p in (root/'Content/UI').rglob('*') if p.is_file()]
     files += [root/'mama.uproject',root/'Content/IntegratedCity/Player/Meshes/SK_Diver_Anim_Armature_DV_Pickup.uasset',
         root/'Content/IntegratedCity/Maps/Access/LV_AbyssalCity_Dense_Streetscape_IntegratedCity_Harbor_Mk2.umap']
+    files += list((root/'Content/IntegratedCity/ServiceHubFinal').glob('*.uasset'))
+    files += [root/'Content/IntegratedCity/RepairBay/Materials/M_KrakenGripSkin_001.uasset']
     return {p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 if '--prepare' in sys.argv:
     assert not stage.exists() or marker.is_file(),'Unowned package staging folder'
@@ -47,7 +49,7 @@ assert plan['source_sha256']==source_fingerprints(),'Source changed after packag
 command=[r'C:/Program Files/Epic Games/UE_5.7/Engine/Build/BatchFiles/RunUAT.bat','BuildCookRun',
          '-project='+str(stage/'mama.uproject'),'-noP4','-platform=Win64','-clientconfig=Development+Shipping',
          '-build','-cook','-stage','-pak','-archive','-archivedirectory='+str(stage/'Package'),
-         '-skipbuildeditor','-unattended','-utf8output','-UbtArgs=-NoUBA -MaxParallelActions=2',
+         '-skipbuildeditor','-unattended','-utf8output','-UbtArgs=-NoUBA -NoUBTMakefiles -MaxParallelActions=2',
          '-MapsToCook=/Game/IntegratedCity/Maps/Access/LV_AbyssalCity_Dense_Streetscape_IntegratedCity_Harbor_Mk2']
 started=time.monotonic();stopped='';samples=[]
 with (record/'build.log').open('w',encoding='utf-8') as output:
@@ -68,6 +70,14 @@ with (record/'build.log').open('w',encoding='utf-8') as output:
     except BaseException:
         process.review_job.close();process.wait(timeout=15);raise
 unchanged=plan['source_sha256']==source_fingerprints()
+# UAT archives keep deleted loose files from earlier releases.
+if process.returncode==0 and not stopped and unchanged:
+    archived_ui=stage/'Package/Windows/mama/Content/UI'
+    for path in archived_ui.rglob('*'):
+        if path.is_file() and not (root/'Content/UI'/path.relative_to(archived_ui)).is_file():
+            assert path.resolve().is_relative_to(archived_ui.resolve())
+            path.unlink()
+
 report=dict(exit=process.returncode,seconds=time.monotonic()-started,cpu_budget=budget,stopped_reason=stopped,stage=str(stage),configurations=['Development','Shipping'],source_unchanged=unchanged,samples=samples)
 (record/'result.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
 print(json.dumps({k:v for k,v in report.items() if k!='samples'}))

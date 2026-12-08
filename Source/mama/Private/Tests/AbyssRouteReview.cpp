@@ -207,7 +207,7 @@ void AAbyssGameMode::RunRouteReview(float Dt)
             const float D=FVector::DistSquared2D(S.Position,P->GetActorLocation());if(D<Best){Best=D;Goal=I;}
         }
         if(Kind<FAbyssSite::Fins && !Saved && !Skipped.Contains(-2) && CheckpointMarker)Goal=-2;
-        else if(Kind<FAbyssSite::Fins && !Skipped.Contains(-3) && !DroneSupport->State.bRecovered && DroneSupport->Wreck)Goal=-3;
+        else if(Kind<FAbyssSite::Fins && !Skipped.Contains(-3) && Repaired[0] && !DroneSupport->State.bRecovered && DroneSupport->Wreck)Goal=-3;
         if(Goal==INDEX_NONE){NoGoals=true;Event(TEXT("no_remaining_automated_goals"));return;}
         Waypoints.Empty();BestDistance=MAX_flt;LastProgress=Clock;
         FVector Target=Goal==-2?CheckpointPosition:Goal==-3?DroneSupport->WreckPosition:Sites.IsValidIndex(Goal)?Sites[Goal].Position:P->GetActorLocation();

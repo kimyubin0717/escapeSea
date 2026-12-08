@@ -1,4 +1,4 @@
-"""수리 외형에 실제 연결된 맵 액터와 메시·재질을 읽기 전용으로 확인한다."""
+﻿"""수리 외형에 실제 연결된 맵 액터와 메시·재질을 읽기 전용으로 확인한다."""
 import json
 from pathlib import Path
 import unreal as u
@@ -19,3 +19,22 @@ for name in ('SM_Sub2','SM_Sub2_Repaired','SM_Sub2_Interior','SM_Sub2_Interior_R
 folder=root/'Saved/Automation/Review/RepairPresentation';folder.mkdir(parents=True,exist_ok=True)
 (folder/'inspection.json').write_text(json.dumps(dict(actors=rows,meshes=assets),ensure_ascii=False,indent=2),encoding='utf-8')
 u.log('REPAIR_INSPECT_CHECK PASS '+json.dumps(dict(actors=rows,meshes=assets),ensure_ascii=False))
+
+for a in u.get_editor_subsystem(u.EditorActorSubsystem).get_all_level_actors():
+ if a.actor_has_tag('AbyssMk2Attachment'):
+  c=a.get_component_by_class(u.StaticMeshComponent);p=a.get_attach_parent_actor();pc=p.get_component_by_class(u.StaticMeshComponent) if p else None
+  u.log('ESCAPE_MOUNT '+str(dict(label=a.get_actor_label(),parent=p.get_actor_label() if p else None,socket=str(a.get_attach_parent_socket_name()),scale=str(a.get_actor_scale3d()),parent_sockets=list(map(str,pc.get_all_socket_names())) if pc else [])))
+for name in ('SM_Sub2','SM_Sub2_Repaired','SM_Sub2_Interior','SM_Sub2_Interior_Repaired'):
+ m=u.load_asset('/Game/IntegratedCity/NautilusMk2/Meshes/'+name)
+ c=u.StaticMeshComponent();c.set_static_mesh(m);u.log('ESCAPE_SOCKET '+name+' '+str(list(map(str,c.get_all_socket_names()))))
+
+for name in ('SM_Sub_BayDoor','SM_Sub_HatchLid','SM_Sub2_LockerDoor','SM_Sub2_PowerLever'):
+ m=u.load_asset('/Game/IntegratedCity/NautilusMk2/Meshes/'+name)
+ u.log('ESCAPE_PANEL_BOUNDS '+name+' '+str(m.get_bounding_box()))
+
+for a in u.get_editor_subsystem(u.EditorActorSubsystem).get_all_level_actors():
+ if not a.actor_has_tag('AbyssRoamingKraken'):continue
+ c=a.get_component_by_class(u.SkeletalMeshComponent)
+ u.log('ESCAPE_KRAKEN_ASSET '+str(c.get_skeletal_mesh_asset().get_path_name()))
+ u.log('ESCAPE_KRAKEN_BONES '+str([(str(c.get_bone_name(i)),str(c.get_socket_transform(c.get_bone_name(i)))) for i in range(c.get_num_bones())]))
+

@@ -102,6 +102,8 @@ bool FAbyssSaveService::SaveRun(const UObject* Context,bool bCheckpoint,bool bAl
     S->SetNumberField(TEXT("finsRemaining"),G->FinsRemaining);
     S->SetNumberField(TEXT("cacheLayoutSeed"),G->CacheLayoutSeed);
     S->SetNumberField(TEXT("resourceLayoutVersion"),G->ResourceLayoutVersion);
+    S->SetNumberField(TEXT("roadSupplySeed"),G->RoadSupplySeed);
+    S->SetNumberField(TEXT("roadSupplyRemaining"),G->RoadSupplyRemaining);
     S->SetObjectField(TEXT("conditions"),G->Conditions->ToJson());
     S->SetObjectField(TEXT("experience"),G->Experience->ToJson());
     S->SetStringField(TEXT("area"),G->Experience->Area());
@@ -144,7 +146,12 @@ bool FAbyssSaveService::LoadRun(const UObject* Context,bool bCheckpoint,const FS
     if(!FMath::IsFinite(Oxygen)||!FMath::IsFinite(Health)||!FMath::IsFinite(Battery)||!FMath::IsFinite(Elapsed)||!FMath::IsFinite(X)||!FMath::IsFinite(Y)||Oxygen<0||Oxygen>G->OxygenCapacity||Health<=0||Health>100||Battery<0||Battery>G->FlashlightDuration||Elapsed<0||Elapsed>1e8||FMath::Abs(X)>G->MapHalfExtent||FMath::Abs(Y)>G->MapHalfExtent)return false;
     const TArray<TSharedPtr<FJsonValue>> *Counts,*Repaired,*Used;
     if(!S->TryGetArrayField(TEXT("counts"),Counts)||Counts->Num()!=4||!S->TryGetArrayField(TEXT("repaired"),Repaired)||Repaired->Num()!=3||!S->TryGetArrayField(TEXT("used"),Used)||Used->Num()>G->Sites.Num())return false;
-    for(int32 I=Used->Num();I<G->Sites.Num();++I)if (G->Sites[I].Kind<FAbyssSite::LootCache)return false;
+    for(int32 I=Used->Num();I<G->Sites.Num();++I)if (G->Sites[I].Kind<FAbyssSite::LootCache&&!G->Sites[I].bRoadSupply)return false;
+    double RoadSeed=G->RoadSupplySeed,RoadRemaining=60;
+    if(S->HasField(TEXT("roadSupplySeed"))||S->HasField(TEXT("roadSupplyRemaining")))
+        if(!S->TryGetNumberField(TEXT("roadSupplySeed"),RoadSeed)||!S->TryGetNumberField(TEXT("roadSupplyRemaining"),RoadRemaining)||
+            !FMath::IsFinite(RoadSeed)||RoadSeed<0||RoadSeed>MAX_int32||RoadSeed!=FMath::FloorToDouble(RoadSeed)||
+            !FMath::IsFinite(RoadRemaining)||RoadRemaining<0||RoadRemaining>60)return false;
     int32 Values[4];for(int32 I=0;I<4;++I){double V;if(!(*Counts)[I]->TryGetNumber(V)||V<0||V>49||V!=FMath::FloorToDouble(V))return false;Values[I]=int32(V);}
     for(const auto& V:*Repaired)if(V->Type!=EJson::Boolean)return false;
     for(const auto& V:*Used)if(V->Type!=EJson::Boolean)return false;
@@ -175,10 +182,12 @@ bool FAbyssSaveService::LoadRun(const UObject* Context,bool bCheckpoint,const FS
     if(!G->Cargo->Restore(CargoJson,Values))return false;
 // [AI] 끝
     G->ResetEscapeEncounter();
+    G->KrakenInvestigateRemaining=0;G->bKrakenInvestigatingNoise=false;
     G->ResourceLayoutVersion=LayoutVersion;
     for(int32 I=0;I<4;++I)G->Inventory[I]=Values[I];for(int32 I=0;I<3;++I)G->Repaired[I]=(*Repaired)[I]->AsBool();
     int32 Seed;
     if(S->TryGetNumberField(TEXT("cacheLayoutSeed"),Seed)) G->SetCacheLayout(Seed);
+    G->RefreshRoadSupplies(int32(RoadSeed));G->RoadSupplyRemaining=float(RoadRemaining);
     for(int32 I=0;I<G->Sites.Num();++I){auto& Site=G->Sites[I];Site.bUsed=Used->IsValidIndex(I)&&(*Used)[I]->AsBool();if(Site.Kind==FAbyssSite::LootCache && Site.OpenedVisual){if(Site.Visual)Site.Visual->SetActorHiddenInGame(Site.bUsed);Site.OpenedVisual->SetActorHiddenInGame(!Site.bUsed);}if(Site.Kind<4){if(Site.Visual)Site.Visual->SetActorHiddenInGame(Site.bUsed);if(Site.LabelVisual)Site.LabelVisual->SetActorHiddenInGame(Site.bUsed);}}
     G->FinsRemaining=Fins;
     G->Conditions->Restore(Conditions, Elapsed);

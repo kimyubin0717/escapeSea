@@ -1,4 +1,26 @@
+## QTE 변화·탐색 UI 최적화 검수 · ST-042 · 2026-12-04
+
+`node Tools/test_runtime.cjs`는 1,024회 QTE 위치/속도 변화, 임의 성공 구간의 보상 판정, 게이지 30Hz 갱신 중 카드 DOM 유지 여부를 검사한다. `python Tools/run_review.py repairsense <label> --threat`는 실제 게임 Interact의 연속32시도에서 위치 최소18%p·속도 최소0.3배 변화와 실패 소음/보상 보존을 검사한다. 속도는 시도 안에서 일정하다. 성공 구간은20~72%, 기본 폭17%이며, 구간 폭 설정이 달라져도 오른쪽 경계를 넘지 않는다.
+
+`python Tools/run_review.py repairsense <label> --optimization`에 방문 기록과 근처 건물 UI의 기존/최적화 결과 비교8개를 추가했다. 빈 기록·미방문 방·보급함 열림/닫힘/혼합·복원·50m 경계와 이름/순서를 확인하고, 실제23개 방 전체 방문 조건에서 각 함수200회 시간을 `OptimizationReview/runtime.json`의 `ui_cpu`에 기록한다. 함수 시간은 전체 FPS나 메모리 누수 해결을 의미하지 않는다. `--package --shipping` 및 활성 배포 확인용 `--release`를 지원한다.
+
+## 상태 일관성·중단 복구 검수 · ST-041 · 2026-12-03
+
+`python Tools/run_review.py consistency <label>`은 실제 게임 메서드로61개 검사를 실행한다. 사망/종료 중복, 수리·회수·추격/공격 정리, 종료 후 늦은 출항/조타/스킵, 보상 중복, 거리/시간 경계, 사망/수리/획득 이벤트 순서, 정상 수리와 관리자 단계의 공통 결과, 손상된 저장의 commit 거부,12회 드론 포함 복원을 검사한다. `--package --logic-only`는 Development, `--package --shipping`은 fresh JSON을 확인하며 활성 교체 뒤에는 `--release`를 붙인다. Shipping은 로직 검수로UI 준비를 우회하므로 시각 검수를 별도 실행해야 한다.
+
+`node Tools/QA/consistency_lifecycle_review.cjs <label>`은 실제UI 브리지로 새 게임→일시정지→OpenLevel 재시작2회→종료를 수행한다. 관리자나 게임 상태 주입을 사용하지 않는다. 전체 수동 완주가 아니다. `manual` 모드와 CPU/저장 격리를 사용한다.
+
+실제 렌더 모드의 `--fhd --fps144`는1920×1080 및144FPS 상한을 요청한다. `--fhd`는UE5.7의 작업 영역 축소를 막는 `-ForceRes`도 사용한다. `--consistency-debug`는 검수에서만 청록 모델bounds·초록 이동 검사체·빨강 공격 거리/높이·노랑 적/플레이어 기준선을 그린다. 크라켄 전용 이동 경로의 검사체는 초록 표시 대상에서 제외한다. 공격 실린더는 거리/높이 조건이며 시야·쿨다운·은신 조건 전체를 대체하지 않는다.
+
+`--lifecycle`은 현재 월드 액터·컴포넌트·UI컴포넌트·UAudioComponent 수를 추가 기록한다. PlaySound2D의 ActiveSound, Slate widget/input 구독 총수, 폐기된 월드의 참조, VRAM은 이 수치에 포함되지 않는다. 프레임 계측은Tick 간격 mean/p95/p99/max 및33.3/50ms 초과 횟수이며 GPU시간·입력 지연과 구분한다. CPU2논리/16.66% 제한 성능을 무제한 성능으로 인증하지 않는다.
+
+기준·상태표·초기조건·경계 실제거리·실행순서·원본해시·전후 결과: `Saved/Automation/Review/Consistency20261203`. 임계값 없는 비치명 피격의 작업 취소 정책, 시각/판정 오차, 최대 순간 지연, 장시간 메모리 예산은 기준 미정이다. 기존 최적화 검수의1.5m 허용치는 내부 테스트값이며 사용자 승인 규격으로 해석하지 않는다.
+
 # Escape Sea 도구 사용 구분
+
+## 정비소·F8 국소 검수 · ST-032~037
+
+`node Tools/QA/service_hub_review.cjs <label>`은 실제 F8 키·CEF 버튼 클릭과 정비소/안전 구역/드론 조건/속도/추적41항목을 확인한다. Shipping은 `--package --shipping`, 활성 배포 EXE는 `--release`도 붙인다. 단일 엔진만 실행하고 기존 CPU Job 제한을 유지한다. 결과는 ServiceHubReview/runtime.json과 해당 label-result.json. 제작 에셋은 이미 연결되어 있으므로 servicehubapply/materialfix 등을 검수 대신 재실행하지 않는다.
 
 전체 안정화의 읽기 전용 에디터 참조 수집은 `python Tools/run_review.py systemlinks <label>`. 저장된 맵/컴포넌트와 Asset Registry 의존성을 수집하며 에셋을 저장하지 않는다. 수집 PASS를 시각 품질 통과로 해석하지 않는다. 결과는 `Stabilization/editor-links.json`.
 
@@ -47,3 +69,19 @@ CPU 제한은 `review_cpu.py`가 Windows Job Object로 강제한다. 사용 가�
 경량 검사는 `python Tools/test_review_cpu.py`. 실제 재검사 근거는 `Saved/Automation/Review/cpu-job-final-*`, `cpu-job-render-final-*`이다. 전체 검사 실행은 경량 검사와 구분한다. 공식 API 근거: [Job affinity 제한](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information), [CPU cycle hard cap](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_cpu_rate_control_information).
 
 거리 필드 생성·Lumen 설정과 캐시 위치는 유지한다. 재임포트된 에셋은 캐시 생성이 필요할 수 있으며, 제한 상태에서는 준비 시간이 길어질 수 있다. 과거 제작·검수 스크립트의 직접 Unreal 실행은 이 제한 도구를 통과하지 않으므로 종합 검수에는 위 진입점을 사용한다.
+
+## 최종 탈출·정비소·위협 반응 검수 · 2026-11-30
+
+`python Tools/run_review.py repairsense <label> --finale`는 실제 정비소 측면/둘레/남쪽 이동 10구간, UI·승선·포획·조타·재시도·승리·리셋을 검수한다. 이동을 이미 확인한 뒤 컷신만 보정했을 때는 `--shots-only`를 추가한다. `--threat`는 손전등 노출/가림/소등·빈 배터리, 실제 QTE 속도 다양성/실패, 전역 소리 조사·연속 이동·순회 복귀를 확인한다. 두 검수는 `--package --shipping` 및 배포 후 `--release`를 지원하며 각 격리 실행의 fresh JSON을 필수 확인한다.
+
+정비소의 원본 배치 변경은 `finalbayapply`로 한 번만 적용했다. `FinaleUpdate/bay-applied.json`이 재적용을 차단하므로 기존 수정 도구를 다시 실행하지 않는다. 최종 탈출의 일반 로직 회귀는 `escape`(19개), 수리/회복 연결은 기존 `repairsense`, 저장 호환은 `checkpoint`를 사용한다. 변경 구간 검수와 전체 수동 완주를 구분한다.
+
+
+## ST-028 국소 최적화 검수
+
+`python Tools/run_review.py repairsense <label> --optimization`은 실제 렌더·셰이더 준비 후 기존/최적화 효과300회와 크라켄 이동600단계의 함수 경과시간·호출 수를 비교한다. 보이는 아이템 위치, 화면 밖 효과 수명/반환, 캐시 만료·정지·소리/위치 변경도 확인한다. 패키지는 `--package --shipping` 추가. 게임 규칙은 기존 `--threat`, 실제 회수는 `pickupreview`로 별도 검수한다. CPU/저장 격리는 기존 도구를 따른다. 함수 시간은 전체 FPS나 GPU 성능 수치가 아니다.
+
+
+## 잠수부·손전등·도로 보급 검수
+
+`python Tools/run_review.py repairsense <label> --diver-comfort`는 실제 키 입력 경로로 대기/네 방향/대시/줍기 취소/가방 복귀를 검사하고, 동일 장면 손전등 전후 프레임과 자연60초 보급 재배치·E 회수·저장 호환을 확인한다. 결과 `DiverComfortReview/runtime.json`의42개 검사, 동작/조명 PNG. Shipping은 `--package --shipping`, 활성 교체본은 `--release` 추가. 저장 격리/CPU 제한 유지.

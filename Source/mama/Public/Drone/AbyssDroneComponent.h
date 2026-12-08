@@ -61,6 +61,7 @@ public:
     int32 TargetSite=INDEX_NONE;
     UPROPERTY() TObjectPtr<AActor> Drone;
     UPROPERTY() TObjectPtr<AActor> Wreck;
+    UPROPERTY() TObjectPtr<AActor> Workbench;
     UPROPERTY() TObjectPtr<UPointLightComponent> Indicator;
     UPROPERTY() TObjectPtr<USpotLightComponent> AssistLight;
     UPROPERTY() TArray<TObjectPtr<AActor>> Enemies;

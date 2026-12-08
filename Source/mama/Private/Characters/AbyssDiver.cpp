@@ -91,10 +91,10 @@ AAbyssDiver::AAbyssDiver()
     Flashlight->SetupAttachment(HandLamp,HandLamp->DoesSocketExist(TEXT("Beam")) ? TEXT("Beam") : TEXT("SOCKET_Beam"));
     if (!HandLamp->DoesSocketExist(Flashlight->GetAttachSocketName()))
         Flashlight->SetRelativeLocation(FVector(22,0,0));
-    Flashlight->SetIntensity(18000);
-    Flashlight->SetAttenuationRadius(3200);
-    Flashlight->SetInnerConeAngle(25);
-    Flashlight->SetOuterConeAngle(48);
+    Flashlight->SetIntensity(60000);
+    Flashlight->SetAttenuationRadius(6000);
+    Flashlight->SetInnerConeAngle(38);
+    Flashlight->SetOuterConeAngle(65);
     Flashlight->SetLightColor(FLinearColor(0.65, 0.88, 1));
     Flashlight->SetCastShadows(true);
     DiveGlow = CreateDefaultSubobject<UPointLightComponent>(TEXT("DiveLamp"));
@@ -102,7 +102,7 @@ AAbyssDiver::AAbyssDiver()
     Glow->SetupAttachment(RootComponent);
     Glow->SetRelativeLocation(FVector(0, 0, 110));
     Glow->SetIntensity(260);
-    Glow->SetAttenuationRadius(360);
+    Glow->SetAttenuationRadius(520);
     Glow->SetLightColor(Abyss::Teal);
 }
 
@@ -211,19 +211,41 @@ void AAbyssDiver::Orbit(float DeltaX, float DeltaY)
         if(!FMath::IsNearlyZero(DeltaX)||!FMath::IsNearlyZero(DeltaY))G->Experience->Mark(UAbyssExperienceComponent::Look);
     }
     ViewYaw=FRotator::NormalizeAxis(ViewYaw+DeltaX*.65f);
-    if (bAngledView) ViewPitch=FMath::Clamp(ViewPitch+DeltaY*.65f,-85.f,-10.f);
-    CameraBoom->SetWorldRotation(FRotator(bAngledView ? ViewPitch : -90.f,ViewYaw,0));
+    if (bFirstPersonShown) EyePitch=FMath::Clamp(EyePitch+DeltaY*.65f,-80.f,80.f);
+    else if (bAngledView) ViewPitch=FMath::Clamp(ViewPitch+DeltaY*.65f,-85.f,-10.f);
+    CameraBoom->SetWorldRotation(FRotator(bFirstPersonShown ? EyePitch : bAngledView ? ViewPitch : -90.f,ViewYaw,0));
 }
 // [AI] 끝
 // [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
 void AAbyssDiver::ToggleView()
 {
+    if(bFirstPerson){ToggleFirstPerson();return;}   // 1인칭에서 V는 3인칭으로 돌아간다
     if(auto* G=Abyss::Game(this))G->Experience->Mark(UAbyssExperienceComponent::Look);
     bAngledView=!bAngledView;
     Orbit(0);
     CameraBoom->TargetArmLength=bAngledView ? 1800 : 2000;
 }
 // [AI] 끝
+void AAbyssDiver::ToggleFirstPerson()
+{
+    if(auto* G=Abyss::Game(this))G->Experience->Mark(UAbyssExperienceComponent::Look);
+    bFirstPerson=!bFirstPerson;
+    EyePitch=0.f;
+    ShowFirstPerson(bFirstPerson && ActionViewHold<=0.f);
+}
+void AAbyssDiver::ShowFirstPerson(bool bOn)
+{
+    bFirstPersonShown=bOn;
+    // 팔 길이 0이면 Tick의 근접 판정이 잠수부 몸과 손전등 모델을 숨긴다.
+    CameraBoom->TargetArmLength=bOn ? 0 : bAngledView ? 1800 : 2000;
+    CameraBoom->TargetOffset=FVector(0,0,bOn ? 70 : 55);
+    Camera->FieldOfView=bOn ? 85 : 72;
+    // 숨긴 몸이 손에서 나가는 손전등 빛을 가리지 않게 한다.
+    DiverMesh->SetCastShadow(!bOn);
+    HandLamp->SetCastShadow(!bOn);
+    if(!bOn)Flashlight->SetRelativeRotation(FRotator::ZeroRotator);
+    Orbit(0);
+}
 // [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
 void AAbyssDiver::Tick(float Dt)
 {
@@ -234,6 +256,12 @@ void AAbyssDiver::Tick(float Dt)
     {
         Camera->PostProcessSettings.bOverride_AutoExposureBias=G->Experience->bDarkLighting;
         Camera->PostProcessSettings.AutoExposureBias=-1.f;
+        // 1인칭에서 몸을 쓰는 동작(피격 제외)이 나오면 3인칭으로 보여 주고, 끝나고 잠시 뒤 돌아온다.
+        const bool bBodyAction=(ActionRemaining>0.f && CurrentClip!=ActionClips.FindRef(TEXT("Hit"))) || G->bHidden ||
+            G->RepairSite!=INDEX_NONE || G->SalvageSite!=INDEX_NONE || G->bEnded;
+        ActionViewHold=bBodyAction ? .35f : FMath::Max(0.f,ActionViewHold-Dt);
+        const bool bWantFirstPerson=bFirstPerson && ActionViewHold<=0.f;
+        if(bWantFirstPerson!=bFirstPersonShown)ShowFirstPerson(bWantFirstPerson);
         // At a wall the retracted camera must not be filled by the diver's back.
         const bool Close=FVector::DistSquared(Camera->GetComponentLocation(),GetActorLocation()+CameraBoom->TargetOffset)<FMath::Square(300.f);
         DiverMesh->SetOwnerNoSee(Close);
@@ -250,7 +278,7 @@ void AAbyssDiver::Tick(float Dt)
     const bool bFocused=FApp::IsUnattended() || (FApp::HasFocus() && GEngine && GEngine->GameViewport &&
         GEngine->GameViewport->Viewport && GEngine->GameViewport->Viewport->HasFocus());
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    const bool bPlaying = !G->bMenu && !G->bInventory && !G->bEnded && !G->DroneSupport->bChoiceOpen && !G->DroneSupport->bAiming && bFocused;
+    const bool bPlaying = !G->bMenu && !G->bAdminOpen && !G->bInventory && !G->bEnded && !G->DroneSupport->bChoiceOpen && !G->DroneSupport->bAiming && bFocused;
 // [AI] 끝
     if (!bPlaying)
     {
@@ -268,7 +296,7 @@ void AAbyssDiver::Tick(float Dt)
             Orbit(MouseX * .5f, MouseY * .5f);
     }
     bHadGameplayFocus=bPlaying;
-    if(!G->bMenu)UpdateBubbles(Dt,!G->bEnded && G->Oxygen>0);
+    if(!G->bMenu&&!G->bAdminOpen)UpdateBubbles(Dt,!G->bEnded && G->Oxygen>0);
     if (!bPlaying || FocusSettling>0.f) { bSprinting=false; return; }
 
     auto Held = [PC](FKey Primary, FKey Alternate)
@@ -286,7 +314,7 @@ void AAbyssDiver::Tick(float Dt)
     FHitResult StandingFloor;
     FCollisionQueryParams StandingQuery;StandingQuery.AddIgnoredActor(this);
     const bool bGrounded=GetWorld()->LineTraceSingleByChannel(StandingFloor,GetActorLocation()+FVector(0,0,20),GetActorLocation()-FVector(0,0,130),ECC_WorldStatic,StandingQuery) && StandingFloor.ImpactNormal.Z>.65f;
-    const bool bStanding=bGrounded && !G->bHidden && G->RepairSite==INDEX_NONE && (Move.IsNearlyZero() || (ActionRemaining>0 && CurrentClip==GroundPickupClip));
+    const bool bStanding=bGrounded && !G->bHidden && G->RepairSite==INDEX_NONE && ActionRemaining>0 && CurrentClip==GroundPickupClip;
     if (bStanding && StandingClip) Clip=StandingClip;
     const float DesiredYaw=Move.IsNearlyZero()?ViewYaw:float(Move.Rotation().Yaw);
     const float TurnYaw=FMath::FindDeltaAngleDegrees(float(GetActorRotation().Yaw),DesiredYaw);
@@ -311,8 +339,11 @@ void AAbyssDiver::Tick(float Dt)
         Clip=ActionClips.FindRef(FName(Loops[FMath::Clamp(G->NextRepairStage(),0,2)]));
     }
     ActionRemaining=FMath::Max(0.f,ActionRemaining-Dt);
+    // A collected item is already awarded; moving must immediately resume the swimming kick.
+    if(!Move.IsNearlyZero() && CurrentClip==ActionClips.FindRef(TEXT("Pickup")))ActionRemaining=0;
     // 서기↔수영은 자세 차이가 커서 길게, 나머지는 짧게 섞는다(이전에는 즉시 바뀌어 자세가 튀었다).
     auto* Blend=UAbyssBlendAnimInstance::Ensure(DiverMesh);
+    if(Blend)Blend->PlayRate=ActionRemaining>0 ? 1.f : bSprinting ? 1.15f : Move.IsNearlyZero() ? 1.f : 1.35f;
     if (ActionRemaining<=0.f && Clip && Blend && Blend->Current()!=Clip)
     {
         const bool bPosture=(Clip==StandingClip)!=(CurrentClip==StandingClip);
@@ -335,12 +366,13 @@ void AAbyssDiver::Tick(float Dt)
         // [AI] 끝
     }
     Flashlight->SetVisibility(G->bLight && !G->bHidden);
+    if (bFirstPersonShown) Flashlight->SetWorldRotation(CameraBoom->GetComponentRotation());
     // [AI: ChatGPT] 시작 - 이동으로 바닥 높이가 달라져도 현재 포즈의 발 접지 유지
     KeepPickupAboveFloor();
     // [AI] 끝
     // Light the camera-facing side of the suit against the dark harbor hull.
     DiveGlow->SetWorldLocation(GetActorLocation()-CameraBoom->GetForwardVector()*115.f+FVector(0,0,35));
-    DiveGlow->SetIntensity(G->bLight && !G->bHidden ? (G->Experience->bDarkLighting ? 35.f : 180.f) : 12.f);
+    DiveGlow->SetIntensity(G->bLight && !G->bHidden ? (G->Experience->bDarkLighting ? 75.f : 180.f) : 12.f);
 }
 // [AI] 끝
 

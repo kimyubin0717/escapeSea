@@ -17,8 +17,9 @@ function droneHUDHTML(d){
   return `<div class="drone-hud"><strong>탐사 드론 · ${droneNames[d.selected]}</strong><span>${esc(d.status||'대기')}</span><p>${esc(d.guidance||'')}</p>${d.selected===3?`<small>[X] 소음 지점 지정 · ${d.cooldown>0?'재사용 '+Math.ceil(d.cooldown)+'초':'준비 완료'}</small>`:d.selected===4?'<small>보조광 노출 · 은신 중 자동 소등</small>':''}</div>`;
 }
 function escapeShotHTML(s){
-  const qte=s.escapePhase===2,retry=s.escapePhase===5;
-  return `<div class="cinema-bars" aria-hidden="true"></div><section class="escape-caption ${qte||retry?'emergency':''}" role="status"><small>NAUTILUS · ${s.escapePhase===1?'출항':s.escapePhase===3?'긴급 상승':'외부 공격 감지'}</small><h2>${qte?'무언가 선체를 움켜쥐었습니다':retry?'선체가 버티고 있습니다 · 다시 조타하세요':s.escapePhase===3?'촉수 분리 · 최대 출력으로 탈출':'정비소 출항 · 수중 항로 진입'}</h2>${qte?`<p>핸들을 좌우로 빠르게 번갈아 꺾으세요</p><div class="steering-controls"><button data-escape="escape_left" aria-label="왼쪽으로 조타 (A)">[A]</button><div><strong id="escape-percent">${Math.round(s.escapeProgress*100)}%</strong><div class="escape-track"><i id="escape-fill" style="width:${s.escapeProgress*100}%"></i></div><small id="escape-time">${Math.ceil(s.escapeTime)}초</small></div><button data-escape="escape_right" aria-label="오른쪽으로 조타 (D)">[D]</button></div>`:retry?'<button data-escape="space">다시 시도 · [SPACE]</button>':'<p>[SPACE] 장면 건너뛰기 · [ESC] 메뉴</p>'}</section>`;
+  if(s.escapePhase===4)return `<section class="escape-caption" role="status"><small>NAUTILUS · 1인칭 운전석</small><h2>탑승 완료 · 출항 준비</h2><p>수리한 잠수함의 운전석입니다. [F]를 눌러 출항하세요.</p><button data-escape="escape_start">출항 · [F]</button><p>[A] / [D] 조타</p></section>`;
+  const qte=s.escapePhase===2,retry=s.escapePhase===5,capture=s.escapePhase===1&&s.escapeCapturing;
+  return `<div class="cinema-bars" aria-hidden="true"></div><section class="escape-caption ${qte||retry?'emergency':''}" role="status"><small>NAUTILUS · ${s.escapePhase===1?(capture?'크라켄 포획':'출항'):s.escapePhase===3?'긴급 상승':'외부 공격 감지'}</small><h2>${qte?'무언가 선체를 움켜쥐었습니다':retry?'선체가 버티고 있습니다 · 다시 조타하세요':s.escapePhase===3?'촉수 분리 · 최대 출력으로 탈출':capture?'크라켄의 촉수가 선체를 감싸고 있습니다':'정비소 출항 · 수중 항로 진입'}</h2>${qte?`<p>핸들을 좌우로 빠르게 번갈아 꺾으세요</p><div class="steering-controls"><button data-escape="escape_left" aria-label="왼쪽으로 조타 (A)">[A]</button><div><strong id="escape-percent">${Math.round(s.escapeProgress*100)}%</strong><div class="escape-track"><i id="escape-fill" style="width:${s.escapeProgress*100}%"></i></div><small id="escape-time">${Math.ceil(s.escapeTime)}초</small></div><button data-escape="escape_right" aria-label="오른쪽으로 조타 (D)">[D]</button></div>`:retry?'<button data-escape="space">다시 시도 · [SPACE]</button>':'<p>[SPACE] 장면 건너뛰기 · [ESC] 메뉴</p>'}</section>`;
 }
 document.addEventListener('keydown',e=>{
   if(typeof state==='undefined'||typeof view==='undefined'||view!=='game')return;
@@ -38,6 +39,7 @@ document.addEventListener('keydown',e=>{
   if(state.escapePhase>0){
     if(e.key==='Escape')return;
     e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+    if(e.key.toLowerCase()==='f')action('escape_start');
     if(['a','arrowleft'].includes(e.key.toLowerCase())){action('escape_left');pressEscape('escape_left');}
     if(['d','arrowright'].includes(e.key.toLowerCase())){action('escape_right');pressEscape('escape_right');}
     if(e.key===' ')action('space');return;

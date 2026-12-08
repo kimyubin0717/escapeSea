@@ -12,7 +12,7 @@ const scenarios = {
   missing:['수리 재료 부족',{inventory:true,parts:[1,0,0],notice:'Not enough parts. Collect 2 POWER CELL.',missingPart:0},'부족한 재료 강조와 알림.'],
   ready:['수리 재료 준비',{inventory:true,parts:[2,2,2]},'모든 재료를 모아 수리할 수 있는 상태입니다.'],
   pickup:['부품 회수 상호작용',{prompt:'[E] SALVAGE POWER CELL / timing check'},'가까운 부품의 상호작용 안내.'],
-  salvage:['회수 타이밍 이벤트',{salvage:true},'2.4초 안에 녹색 구간에서 SPACE. 실패하면 추적 경고가 표시됩니다.'],
+  salvage:['회수 타이밍 이벤트',{salvage:true},'매번 달라지는 속도에 맞춰 녹색 구간에서 SPACE. 실패하면 추적 경고가 표시됩니다.'],
   salvageSuccess:['회수 성공',{parts:[1,0,0],notice:'POWER CELL secured.'},'성공 시 부품 추가와 안내.'],
   crafted:['제작 완료 알림',{parts:[0,1,0],notice:'HULL ALLOY crafted.'},'제작 완료 메시지 미리보기 · 수집목표 아래에서 5초 후 사라집니다.'],
   salvageFail:['회수 실패',{alert:true,chasing:true,notice:'SALVAGE FAILED / noise alerted the stalkers.'},'실패·시간 초과·이탈 시 소음 알림.'],
@@ -34,6 +34,22 @@ const scenarios = {
   oxygenDeath:['산소 고갈 실패',{ended:true,oxygen:0,health:0,elapsed:153,reason:'OXYGEN DEPLETED. The deep takes another diver.'},'산소 고갈 종료 화면.'],
   death:['체력 소진 실패',{ended:true,health:0,elapsed:196,reason:'DIVER LOST / health depleted.'},'사망 종료 화면.']
 };
+// [AI: ChatGPT] 시작 - 미리보기에도 실제 게임과 동일한 QTE 변화 적용
+let previewSalvageSpeed=1,previewSalvageTarget=.45;
+function randomApart(previous,min,max,gap){
+  gap=Math.min(gap,(max-min)*.4);
+  const low=Math.max(min,Math.min(max,previous-gap)),high=Math.max(min,Math.min(max,previous+gap));
+  const roll=min+Math.random()*(max-min-(high-low));
+  return roll<low?roll:roll+high-low;
+}
+function beginPreviewSalvage(){
+  state.salvage=true;phase=0;
+  previewSalvageSpeed=randomApart(previewSalvageSpeed,.75,1.55,.3);
+  previewSalvageTarget=randomApart(previewSalvageTarget,.2,.72,.18);
+  state.salvageSpeed=previewSalvageSpeed;state.salvageTarget=previewSalvageTarget;state.salvageWindow=.17;
+  salvageStart=performance.now();
+}
+// [AI] 끝
 let state = base(), salvageStart = 0, phase = 0, clockStart = 0, clockOffset = 0;
 let bag = new GridInventory(), bagMessage = '';
 let eventToasts=[],toastSerial=0;
@@ -106,7 +122,7 @@ function render(){
     const tips=['','손전등을 켜고 가까운 벽과 출입구를 확인하세요.','이동 키가 반대입니다. 잠깐 멈춰 방향을 확인하세요.','달리기를 멈추고 산소 잔량을 확인하세요.','느려진 이동에 맞춰 추적자와 거리를 두세요.'];
     html+=frame('condition',`<div role="status" aria-live="polite">${s.conditionWarning?'곧 발생 · ':''}${labels[s.condition]||''}</div><small>${Math.ceil(s.conditionRemaining||0)}초 ${s.conditionWarning?'후 시작 · 지금은 정상 조작 가능':'후 회복'}</small><p>${tips[s.condition]||''}</p>`);
   }
-  html+=frame('restore',`<div class="title">노틸러스 복구</div><div class="goal-summary">${next<0?'모든 장치 수리 완료':`${next+1}단계 · ${systems[next]} 복구`}</div><div class="system active"><div class="goal-row"><strong>${next<0?'잠수함 탑승':items[next]}</strong><span>${next<0?'탈출 준비':`${s.parts[next]} / 2개`}</span></div><small>${next<0?'탈출구로 이동하세요':`${locations[next]} · ${systems[next]}`}</small></div><p>${s.guide?esc(s.guide):next<0?'탈출구에서 [E]를 눌러 탈출하세요.':s.parts[next]<2?`${items[next]} 2개를 모으세요.`:`선체 가까이에서 [E]를 눌러 ${systems[next]} 수리`}</p>${repairReadout(s)}`);
+  html+=frame('restore',`<div class="title">노틸러스 복구</div><div class="goal-summary">${next<0?'모든 장치 수리 완료':`${next+1}단계 · ${systems[next]} 복구`}</div><div class="system active"><div class="goal-row"><strong>${next<0?'잠수함 탑승':items[next]}</strong><span>${next<0?'탈출 준비':`${s.parts[next]} / 2개`}</span></div><small>${next<0?'잠수함 선체 가까이에서 탑승하세요':`${locations[next]} · ${systems[next]}`}</small></div><p>${s.guide?esc(s.guide):next<0?'잠수함에서 [E]로 탑승한 뒤 운전석에서 [F]로 출항하세요.':s.parts[next]<2?`${items[next]} 2개를 모으세요.`:`선체 가까이에서 [E]를 눌러 ${systems[next]} 수리`}</p>${repairReadout(s)}`);
   const gameDay=s.gameDay||1,gameMinute=s.gameMinute||0;
   const gameClock=`${String(Math.floor(gameMinute/60)).padStart(2,'0')}:${String(gameMinute%60).padStart(2,'0')}`;
   html+=`<div class="timer"><div class="game-date" aria-label="게임 날짜와 시간">${gameDay}일차 · ${gameClock}</div><strong id="diveTime" aria-label="잠수 경과 시간">${time(s.elapsed)}</strong></div>`;
@@ -121,7 +137,12 @@ function render(){
   if(s.inventory&&!s.ended){
     html+='<div class="shade"></div>'+frame('equipment',inventoryHTML());
   }
-  if(s.salvage&&!s.ended)html+=frame('salvage','<div class="title">부품 회수</div><div class="muted">흰 선이 칠해진 구간에 들어오면 [SPACE]를 누르세요</div><div class="track"><div class="zone"></div><div id="marker" class="marker"></div></div><div class="warning">빗나가거나 늦거나 자리를 뜨면, 소리를 듣고 몰려옵니다</div>');
+  // [AI: ChatGPT] 시작 - 랜덤 성공 구간과 실제 속도를 즉시 표시
+  if(s.salvage&&!s.ended){
+    const speed=s.salvageSpeed||1,target=s.salvageTarget??.45,width=s.salvageWindow??.17;
+    html+=frame('salvage',`<div class="title">회수 타이밍 <span class="qte-speed">${speed<.95?'느림':speed>1.25?'빠름':'보통'} · ×${speed.toFixed(2)}</span></div><div class="muted">흰 선이 녹색 구간에 들어오면 [SPACE]를 누르세요</div><div class="track"><div class="zone" style="left:${target*100}%;width:${width*100}%"></div><div id="marker" class="marker" style="left:${Math.max(0,Math.min(1,phase))*100}%"></div></div><div class="warning">매번 위치·속도가 바뀝니다 · 실패하면 소리를 듣고 몰려옵니다</div>`);
+  }
+  // [AI] 끝
   if(s.ended)html+='<div class="shade ending-shade"></div>'+frame('ending',`<div class="title ${s.won?'teal':'danger'}${!s.won&&/OXYGEN/.test(s.reason)?' drown':''}">${s.won?'탈출 성공':/OXYGEN/.test(s.reason)?'산소 고갈':'사망'}</div><p>${esc(s.reason)}</p>${s.failureTip?`<p class="failure-advice">${esc(s.failureTip)}</p>`:''}<footer>잠수 시간 ${time(s.elapsed)} · [R] 다시 시작</footer>${!s.won?(savedPointRows(s.saves).length?'<button data-menu="saves">저장 시점 선택</button>':'<p>저장된 기록이 없습니다. 처음부터 다시 시작해 주세요.</p><button data-menu="new">처음부터 다시 시작</button>'):''}`);
   if(s.ended&&menuPanel==='saves')html+=menuPanelHTML();
   if(!s.ended)html+=toastHTML();
@@ -147,11 +168,11 @@ function choose(key){
   if(key==='salvageSuccess')notifyToast('POWER CELL +1');
   if(key==='crafted')notifyToast('HULL ALLOY 제작 완료','craft');
   if(key==='escape')notifyToast('모든 잠수함 시스템 복구 완료','repair');
-  const preset=scenarios[key];state={...base(),...structuredClone(preset[1])};bag=new GridInventory();bagMessage='';phase=0;salvageStart=performance.now();clockStart=salvageStart;clockOffset=state.elapsed;$('scenario').value=key;$('description').textContent=preset[2];render();
+  const preset=scenarios[key];state={...base(),...structuredClone(preset[1])};bag=new GridInventory();bagMessage='';phase=0;salvageStart=performance.now();if(state.salvage)beginPreviewSalvage();clockStart=salvageStart;clockOffset=state.elapsed;$('scenario').value=key;$('description').textContent=preset[2];render();
 }
 function salvageResult(){
   state.salvage=false;
-  if(phase>=.45&&phase<=.62){
+  if(phase>=state.salvageTarget&&phase<=state.salvageTarget+state.salvageWindow&&phase<1){
     if(bag.add('power')){state.parts[0]++;state.notice='POWER CELL secured.';notifyToast('POWER CELL +1');}
     else{state.notice='INVENTORY FULL / clear space before collecting.';bagMessage=state.notice;}
   }
@@ -166,7 +187,7 @@ function interact(){
     if(bag.add('tank')){state.tanks++;state.notice='OXYGEN TANK stored. [Q] to use.';state.prompt='';notifyToast('OXYGEN TANK +1');}
     else{state.notice='INVENTORY FULL / 2 x 2 cells required.';bagMessage=state.notice;}
   }
-  else if(state.prompt.includes('SALVAGE')){state.salvage=true;phase=0;salvageStart=performance.now();}
+  else if(state.prompt.includes('SALVAGE')){beginPreviewSalvage();}
   else if(state.repaired.every(Boolean)){state.ended=true;state.won=true;state.reason='NAUTILUS RESTORED. You escaped the drowned city.';}
   else if(state.inventory||state.repair>0||state.prompt.includes('STAGE')){
     const k=state.repaired.findIndex(v=>!v);
@@ -293,7 +314,7 @@ function animate(now){
   if(expired.length){for(const t of expired)$('event-toast-'+t.id)?.remove();eventToasts=eventToasts.filter(t=>t.expires>now);}
   if(view==='game'&&!state.ended){state.elapsed=clockOffset+(now-clockStart)/1000;const timer=$('diveTime');if(timer)timer.textContent=time(state.elapsed);}
   updateOxygenDepletion(now);
-  if(view==='game'&&state.salvage){phase=Math.min(1,(now-salvageStart)/2400);const marker=$('marker');if(marker)marker.style.left=phase*100+'%';if(phase>=1)salvageResult();}
+  if(view==='game'&&state.salvage){phase=Math.min(1,(now-salvageStart)*previewSalvageSpeed/2400);const marker=$('marker');if(marker)marker.style.left=phase*100+'%';if(phase>=1)salvageResult();}
   if(runActive&&now-lastSavedAt>=5000){saveRun();lastSavedAt=now;}
   requestAnimationFrame(animate);
 }

@@ -91,10 +91,14 @@ TArray<FString> UAbyssExperienceComponent::NearbyLandmarks() const
 {
     TArray<FString> Result;const auto* G=Game();const auto* P=UGameplayStatics::GetPlayerPawn(this,0);if(!G || !P)return Result;
     TArray<TPair<double,FString>> Nearby;
+    // [AI: ChatGPT] 시작 - 먼 건물의 태그·이름·제곱근 계산 생략
+    const FVector At=P->GetActorLocation();
     for(const auto& Room:G->CityInteriors)
     {
+        const FVector D=Room.Center-At;if(D.SizeSquared2D()>FMath::Square(5000.0))continue;
         const FName Key=RoomKey(Room.Roof);if(Key.IsNone() || Key.ToString().Contains(TEXT("Lobby_")))continue;
-        const FVector D=Room.Center-P->GetActorLocation();const double Distance=D.Size2D();if(Distance>5000)continue;
+        const double Distance=D.Size2D();
+        // [AI] 끝
         const TCHAR* Bearing=FMath::Abs(D.X)>FMath::Abs(D.Y) ? (D.X>0 ? TEXT("동") : TEXT("서")) : (D.Y>0 ? TEXT("북") : TEXT("남"));
         Nearby.Emplace(Distance,FString::Printf(TEXT("%s · %s쪽 %dm"),*RoomName(Key),Bearing,FMath::RoundToInt(Distance/100)));
     }
@@ -104,13 +108,19 @@ TArray<FString> UAbyssExperienceComponent::NearbyLandmarks() const
 }
 TArray<FString> UAbyssExperienceComponent::Journal() const
 {
-    TArray<FString> Result;auto* G=Game();if(!G)return Result;
+    TArray<FString> Result;auto* G=Game();if(!G || Progress.Visited.IsEmpty())return Result;
+    // [AI: ChatGPT] 시작 - 방문한 방마다 전체 보급함을 다시 훑지 않도록 한 번 집계
+    TMap<FName,FIntPoint> Counts;
+    for(const auto& Site:G->Sites)if(Site.Kind==FAbyssSite::LootCache && Site.InteriorRoof)
+    {
+        auto& Count=Counts.FindOrAdd(RoomKey(Site.InteriorRoof),FIntPoint(0,0));++Count.X;Count.Y+=Site.bUsed;
+    }
     for(FName Key:Progress.Visited)
     {
-        int32 Total=0,Opened=0;
-        for(const auto& Site:G->Sites)if(Site.Kind==FAbyssSite::LootCache && Site.InteriorRoof && RoomKey(Site.InteriorRoof)==Key){++Total;Opened+=Site.bUsed;}
+        const FIntPoint* Count=Counts.Find(Key);const int32 Total=Count?Count->X:0,Opened=Count?Count->Y:0;
         Result.Add(RoomName(Key)+(Total>0 ? FString::Printf(TEXT(" · 보급함 %d/%d%s"),Opened,Total,Opened==Total ? TEXT(" · 확인 완료") : TEXT(" · 남은 보급함 있음")) : TEXT(" · 방문함")));
     }
+    // [AI] 끝
     Result.Sort();return Result;
 }
 FString UAbyssExperienceComponent::RoomStatus() const

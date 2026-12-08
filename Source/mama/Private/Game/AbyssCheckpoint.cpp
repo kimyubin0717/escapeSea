@@ -5,11 +5,22 @@
 #include "Save/AbyssSaveService.h"
 #include "Characters/AbyssDiver.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 
 void AAbyssGameMode::InitializeCheckpoint()
 {
+    TArray<AActor*> Stations,Anchors;
+    UGameplayStatics::GetAllActorsWithTag(this,TEXT("EscapeSeaCheckpointStation"),Stations);
+    UGameplayStatics::GetAllActorsWithTag(this,TEXT("EscapeSeaCheckpointAnchor"),Anchors);
+    if(!Stations.IsEmpty()&&!CheckpointMarker)
+    {
+        CheckpointMarker=Stations[0];CheckpointPosition=Anchors.IsEmpty()?CheckpointMarker->GetActorLocation()+FVector(0,-180,0):Anchors[0]->GetActorLocation();
+        auto* Light=NewObject<UPointLightComponent>(CheckpointMarker);Light->SetupAttachment(CheckpointMarker->GetRootComponent());Light->SetRelativeLocation(FVector(0,0,310));Light->SetIntensity(100);Light->SetAttenuationRadius(650);Light->SetLightColor(FLinearColor(.12f,1.f,.7f));Light->SetCastShadows(false);Light->RegisterComponent();Light->SetWorldLocation(CheckpointMarker->GetActorLocation()+FVector(0,-120,310));
+        if(auto* Caption=Label(FVector::ZeroVector,TEXT("SAVE [E]"),FColor(110,255,210),70)){Caption->SetActorLocation(CheckpointMarker->GetActorLocation()+FVector(0,0,425));Caption->SetActorRotation(FRotator(0,-90,0));}
+        return;
+    }
     TArray<AActor*> Hulls;UGameplayStatics::GetAllActorsWithTag(this,TEXT("AbyssMk2Hull"),Hulls);
     if(Hulls.IsEmpty() || CheckpointMarker)return;
     FVector Center,Extent;Hulls[0]->GetActorBounds(false,Center,Extent);
@@ -39,7 +50,7 @@ bool AAbyssGameMode::AtCheckpoint() const
 {
     const auto* P=UGameplayStatics::GetPlayerPawn(this,0);
     if(!P || !CheckpointMarker || bMenu || bEnded || bInventory || EscapePhase>0 || RepairSite!=INDEX_NONE || SalvageSite!=INDEX_NONE || DroneSupport->bChoiceOpen || DroneSupport->bAiming ||
-        FVector::DistSquared(P->GetActorLocation(),CheckpointPosition+FVector(0,0,70))>FMath::Square(160.f))return false;
+        FVector::DistSquared(P->GetActorLocation(),CheckpointPosition+FVector(0,0,70))>FMath::Square(230.f))return false;
     FCollisionQueryParams Query;Query.AddIgnoredActor(P);Query.AddIgnoredActor(CheckpointMarker);
     return !GetWorld()->LineTraceTestByChannel(P->GetActorLocation(),CheckpointPosition+FVector(0,0,60),ECC_Visibility,Query);
 }
