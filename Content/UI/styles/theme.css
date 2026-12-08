@@ -419,3 +419,6 @@ input[type=range]:focus-visible{outline:1px dashed #171c19;outline-offset:2px}
 .timer{padding-top:27px}.timer .game-date{position:absolute;left:0;right:0;top:96px;font:400 14px/1 var(--num);color:#c3c4b8;text-shadow:0 1px 3px #000,0 0 8px #000}
 .drone-hud{padding-top:56px}.drone-hud span,.drone-hud p,.drone-hud small{line-height:17px}
 .restore>.title,.title-saves .save-summary small,.pause-status .save-summary small{font-size:18px;color:#2c332e}
+/* 시작 영상: 결과 영상과 같은 자리·같은 건너뛰기 단추 */
+#openingVideo{position:absolute;inset:0;z-index:90;width:100%;height:100%;object-fit:cover;background:#000}
+#openingSkip{position:absolute;right:2.5%;bottom:4%;z-index:91;padding:6px 10px;background:none;border:0;color:#d9d7cb;font-size:16px;text-shadow:0 1px 3px #000,0 0 10px #000}
