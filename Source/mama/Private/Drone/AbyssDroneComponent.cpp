@@ -66,7 +66,7 @@ void UAbyssDroneComponent::Initialize()
 bool UAbyssDroneComponent::NearWreck() const
 {
     const auto* P=UGameplayStatics::GetPlayerPawn(this,0);
-    if(!P || !Wreck || State.bRecovered || FVector::DistSquared(P->GetActorLocation(),WreckPosition+FVector(0,0,35))>FMath::Square(230.f))return false;
+    if(!P || !Wreck || State.bRecovered || FVector::DistSquared(P->GetActorLocation(),WreckPosition+FVector(0,0,35))>FMath::Square(260.f))return false;
     FCollisionQueryParams Q;Q.AddIgnoredActor(P);Q.AddIgnoredActor(Wreck);
     if(Workbench)Q.AddIgnoredActor(Workbench);
     return !GetWorld()->LineTraceTestByChannel(P->GetActorLocation(),WreckPosition+FVector(0,0,25),ECC_Visibility,Q);

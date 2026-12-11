@@ -1,6 +1,7 @@
 #include "UI/AbyssUIComponent.h"
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
 #include "Drone/AbyssDroneComponent.h"
+#include "World/AbyssExplorationComponent.h"
 // [AI] 끝
 #include "Game/AbyssExperienceComponent.h"
 #include "Status/AbyssConditionsComponent.h"
@@ -45,6 +46,8 @@ void UAbyssUIComponent::SendState()
     O->SetNumberField(TEXT("condition"), static_cast<uint8>(Condition.Active != EAbyssCondition::None ? Condition.Active : Condition.Pending));
     O->SetNumberField(TEXT("conditionRemaining"), Condition.Remaining);
     O->SetBoolField(TEXT("conditionWarning"), Condition.Pending != EAbyssCondition::None);
+    O->SetNumberField(TEXT("conditionDuration"), Condition.Pending != EAbyssCondition::None ? G->Conditions->WarningDuration : G->Conditions->Duration);
+    O->SetNumberField(TEXT("fins"), G->FinsRemaining);  // 오리발 이동속도 버프 남은 시간(버프 아이콘)
     O->SetNumberField(TEXT("oxygen"),100.f*G->Oxygen/G->OxygenCapacity);O->SetNumberField(TEXT("health"),G->Health);
     O->SetNumberField(TEXT("hurt"),FMath::Clamp(G->HurtFeedbackRemaining/1.5f,0.f,1.f));
     O->SetNumberField(TEXT("battery"),G->BatteryRemaining);O->SetNumberField(TEXT("tanks"),G->Inventory[3]);
@@ -53,7 +56,7 @@ void UAbyssUIComponent::SendState()
     // [AI: ChatGPT] 시작 - 실제 QTE 속도를 화면에 표시
     O->SetNumberField(TEXT("salvageSpeed"),G->SalvageSpeed);
     // [AI] 끝
-    O->SetBoolField(TEXT("inventory"),G->bInventory);O->SetBoolField(TEXT("menu"),G->bMenu);O->SetBoolField(TEXT("hasSave"),HasSave());
+    O->SetBoolField(TEXT("inventory"),G->bInventory);O->SetBoolField(TEXT("mapOpen"),G->Exploration&&G->Exploration->bMapOpen);O->SetBoolField(TEXT("menu"),G->bMenu);O->SetBoolField(TEXT("hasSave"),HasSave());
 // [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
     O->SetBoolField(TEXT("hasCheckpoint"),HasCheckpoint());
     auto Saves=MakeShared<FJsonObject>();Saves->SetObjectField(TEXT("auto"),AutoSaveInfo);Saves->SetObjectField(TEXT("checkpoint"),CheckpointSaveInfo);Saves->SetArrayField(TEXT("history"),SaveHistory);O->SetObjectField(TEXT("saves"),Saves);
@@ -62,7 +65,7 @@ void UAbyssUIComponent::SendState()
     O->SetStringField(TEXT("area"),G->Experience->Area());O->SetStringField(TEXT("roomStatus"),G->Experience->RoomStatus());
     auto Strings=[](const TArray<FString>& Values){TArray<TSharedPtr<FJsonValue>> Result;for(const auto& V:Values)Result.Add(MakeShared<FJsonValueString>(V));return Result;};
     O->SetArrayField(TEXT("landmarks"),Strings(G->Experience->NearbyLandmarks()));O->SetArrayField(TEXT("journal"),Strings(G->Experience->Journal()));
-    O->SetStringField(TEXT("failureTip"),G->bEnded&&!G->bWon ? G->Ending.Contains(TEXT("OXYGEN")) ? TEXT("산소가 소진됐습니다. 다음 잠수에서는 30% 경고가 뜰 때 보급 위치와 예비 산소통 [Q]를 확인하세요.") : TEXT("적의 공격으로 체력이 소진됐습니다. 시야를 끊고, 걷거나 손전등을 꺼 노출을 줄이세요. 피난처 표지도 활용할 수 있습니다.") : FString());
+    O->SetStringField(TEXT("failureTip"),G->bEnded&&!G->bWon ? G->Ending.Contains(TEXT("OXYGEN")) ? TEXT("산소가 소진됐습니다. 다음 잠수에서는 30% 경고가 뜰 때 보급 위치와 예비 산소통 [Q]를 확인하세요.") : G->Ending.Contains(TEXT("짓눌")) ? TEXT("조타 시간이 끝나 촉수가 선체를 짓눌렀습니다. 다음에는 [A]와 [D]를 쉬지 말고 번갈아 눌러 게이지를 끝까지 채우세요.") : TEXT("적의 공격으로 체력이 소진됐습니다. 시야를 끊고, 걷거나 손전등을 꺼 노출을 줄이세요. 피난처 표지도 활용할 수 있습니다.") : FString());
 // [AI] 끝
     O->SetBoolField(TEXT("hidden"),G->bHidden);O->SetBoolField(TEXT("light"),G->bLight);O->SetBoolField(TEXT("inside"),G->bInsideBuilding);
     O->SetBoolField(TEXT("alert"),G->Alert>0.15f);O->SetBoolField(TEXT("chasing"),G->bChasing);
@@ -70,7 +73,7 @@ void UAbyssUIComponent::SendState()
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     O->SetStringField(TEXT("reason"),G->Ending);
     O->SetStringField(TEXT("prompt"),G->InteractionPrompt());
-    O->SetNumberField(TEXT("escapePhase"),G->EscapePhase);O->SetBoolField(TEXT("escapeCapturing"),G->EscapePhase==1&&G->EscapeClock>3.4f);O->SetNumberField(TEXT("escapeProgress"),G->EscapeProgress);O->SetNumberField(TEXT("escapeTime"),G->EscapeTimeLeft);O->SetNumberField(TEXT("escapeSide"),G->EscapeLastSide);
+    O->SetNumberField(TEXT("escapePhase"),G->EscapePhase);O->SetBoolField(TEXT("escapeCapturing"),G->EscapePhase==1&&G->EscapeClock>G->EscapeGrabStart-.2f);O->SetNumberField(TEXT("escapeProgress"),G->EscapeProgress);O->SetNumberField(TEXT("escapeTime"),G->EscapeTimeLeft);O->SetNumberField(TEXT("escapeSide"),G->EscapeLastSide);
     auto D=G->DroneSupport->ToJson();D->SetBoolField(TEXT("open"),G->DroneSupport->bChoiceOpen);D->SetBoolField(TEXT("aiming"),G->DroneSupport->bAiming);D->SetStringField(TEXT("status"),G->DroneSupport->Status);D->SetStringField(TEXT("guidance"),G->DroneSupport->Guidance);O->SetObjectField(TEXT("drone"),D);
 // [AI] 끝
     FString Guide;

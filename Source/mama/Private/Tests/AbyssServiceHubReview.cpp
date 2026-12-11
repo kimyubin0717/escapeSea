@@ -1,4 +1,4 @@
-﻿#include "Game/AbyssGameMode.h"
+#include "Game/AbyssGameMode.h"
 #include "Characters/AbyssDiver.h"
 #include "Player/AbyssController.h"
 #include "UI/AbyssUIComponent.h"
@@ -60,6 +60,13 @@ void AAbyssGameMode::RunServiceHubReview(float Dt)
         FCollisionQueryParams Q;Q.AddIgnoredActor(P);
         auto Route=[&](FVector From,FVector To){FHitResult Hit;const bool Block=GetWorld()->SweepSingleByChannel(Hit,From,To,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(34,65),Q);if(Block)UE_LOG(LogTemp,Display,TEXT("HUB_ROUTE_BLOCK %s %s at %s"),*From.ToString(),*GetNameSafe(Hit.GetActor()),*Hit.ImpactPoint.ToString());return !Block;};
         const float Z=CheckpointPosition.Z+70;
+        // ST-063 정문·옆문은 닫힌 채 시작한다: 닫힘이면 막히고, [E]로 연 뒤에는 기존 통로가 그대로 열린다.
+        Check(BayDoors.Num()==2&&!Route(FVector(-3320,17800,Z),FVector(-3320,18200,Z))&&!Route(FVector(-1600,18636,Z),FVector(-2100,18636,Z)),TEXT("closed_bay_doors_block_entry"));
+        P->SetActorLocation(FVector(-3320,17850,Z));Check(InteractionTarget()==-4,TEXT("main_gate_offers_e_toggle"));Interact();
+        P->SetActorLocation(FVector(-1700,18636,Z));Check(InteractionTarget()==-5,TEXT("side_door_offers_e_toggle"));Interact();
+        for(int32 D=0;D<BayDoors.Num();++D){BayDoors[D].Alpha=0;PoseBayDoor(D);}
+        Check(BayDoors.Num()==2&&!BayDoors[0].bClosed&&!BayDoors[1].bClosed&&Route(FVector(-1600,18636,Z),FVector(-2100,18636,Z)),TEXT("e_opens_both_bay_doors"));
+        P->SetActorLocation(CheckpointPosition+FVector(0,0,70));
         Check(Route(FVector(-3320,17800,Z),FVector(-3320,18200,Z))&&Route(FVector(-3320,18200,Z),FVector(-4450,18200,Z))&&Route(FVector(-4450,18200,Z),FVector(-4450,19020,Z)),TEXT("player_capsule_can_enter_and_reach_save_lane"));
         Check(Route(FVector(-3320,17800,Z),FVector(-3320,18200,Z))&&Route(FVector(-3320,18200,Z),FVector(-2300,18200,Z))&&Route(FVector(-2300,18200,Z),FVector(-2300,19030,Z)),TEXT("player_capsule_can_enter_and_reach_drone_lane"));
         Check(Route(FVector(-4450,20450,Z),FVector(-2300,20450,Z)),TEXT("rear_cross_aisle_is_clear"));

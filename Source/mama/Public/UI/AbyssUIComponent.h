@@ -19,6 +19,8 @@ public:
     virtual void TickComponent(float Dt,ELevelTick TickType,FActorComponentTickFunction* ThisTick) override;
     void HandleAction(const FString& Action,const FString& Payload=TEXT(""));
     bool IsConnected() const { return bReady; }
+    /** ST-060 UI가 열린 동안 ESC·TAB을 브라우저 포커스와 무관하게 HTML UI 키 처리로 바로 전달한다. */
+    bool ForwardUIKey(const struct FKey& Key);
     void SendState();
     bool SaveRun();
     bool LoadRun();

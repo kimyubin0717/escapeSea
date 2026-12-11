@@ -3,6 +3,7 @@
 #include "Game/AbyssExperienceComponent.h"
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
 #include "Drone/AbyssDroneComponent.h"
+#include "World/AbyssExplorationComponent.h"
 // [AI] 끝
 #include "Game/AbyssGameMode.h"
 #include "GameFramework/PlayerController.h"
@@ -70,7 +71,7 @@ void UAbyssUIComponent::HandleAction(const FString& Action,const FString& Payloa
     else if(Action==TEXT("drone_close")){G->DroneSupport->CloseChoice();}
     else if(!G->bMenu && G->DroneSupport->bChoiceOpen)
     {
-        if(Action==TEXT("drone_choose") && Payload.Len()==1 && Payload[0]>=TEXT('0') && Payload[0]<=TEXT('4'))G->DroneSupport->Choose(Payload[0]-TEXT('0'));
+        if(Action==TEXT("drone_choose") && Payload.Len()==1 && Payload[0]>=TEXT('0') && Payload[0]<=TEXT('5'))G->DroneSupport->Choose(Payload[0]-TEXT('0'));
     }
     else if(!G->bMenu && G->DroneSupport->bAiming)
     {
@@ -83,6 +84,15 @@ void UAbyssUIComponent::HandleAction(const FString& Action,const FString& Payloa
         if(Action==TEXT("escape_left"))G->SteerEscape(-1);
         if(Action==TEXT("escape_right"))G->SteerEscape(1);
         if(Action==TEXT("space"))G->SkipEscapeShot();
+    }
+    // ST-059 탐사 지도(HTML 쪽 키 입력)
+    else if(!G->bMenu && !G->bEnded && !G->bInventory && Action==TEXT("m")){G->Exploration->ToggleMap();}
+    else if(G->Exploration->bMapOpen && (Action==TEXT("map_close")||Action==TEXT("map_up")||Action==TEXT("map_down")||Action==TEXT("map_set")||Action==TEXT("e")))
+    {
+        if(Action==TEXT("map_close"))G->Exploration->ToggleMap();
+        if(Action==TEXT("map_up"))G->Exploration->MoveSelection(-1);
+        if(Action==TEXT("map_down"))G->Exploration->MoveSelection(1);
+        if(Action==TEXT("map_set")||Action==TEXT("e"))G->Exploration->ToggleWaypointOnSelection();
     }
     else if(!G->bMenu && !G->bEnded && Action==TEXT("g")){G->DroneSupport->OpenChoice();}
     else if(!G->bMenu && !G->bEnded && Action==TEXT("x")){G->DroneSupport->BeginAim();}

@@ -1,3 +1,57 @@
+## ST-046~047 · 후반 영상 연결·새 오프닝 통합 · 20261208_222015_155266
+
+ST-046: FFmpeg 스킬로 원본7초 성공 영상(1280×720,24fps,VP9)과 실제 게임 전후 프레임을 비교했다. 게임에서 이미 탈출한 뒤 영상 첫 장면에서 다시 붙잡히는 흐름을 확인해, 원본5~7초의 자유 상승 구간만2초로 편집했다. 앞0.25초/뒤0.4초 검은 페이드, 전체48프레임 디코딩·첫/끝 휘도0 확인. 사망 영상2개는 유지했다. 원본 영상은 Before에 보존했다.
+
+크라켄은 숨겨진 대기부터 공격을 반복하던 대신 접근 수영→포획 공격1회→원본 KR_Grab 반복→탈출 수영으로0.25초 블렌딩한다. 기존 감싸기/분리 모프·게임 판정·모델/맵/리그는 변경하지 않았다. 조타/외부 카메라 컷은 짧은 암전으로 가리고, 종료 직전 검은 프레임에서 편집 엔딩으로 연결한다. 재시작 때 페이드는 해제한다. 코드: Game/AbyssEscape.cpp·GameMode.h, 검수 Tests/AbyssFinaleReview.cpp와 Tools/run_review.py --film.
+
+ST-047: 작업 중 새 업로드2595e95(2026-12-08 21:54 KST)를 재조회해 확인했다. first-person-view의 시작 영상·opening.js·index·CSS4파일만 병합하고 기존 후반/1인칭/로컬 에셋 수정을 보존했다. 원본 opening.webm46초 VP9,1280×720,5,822,732바이트 SHA-256 d1b6b86ed309b809593bd6dd869c0fdd937dbeab00b0a2ea40a02daf3674696a 일치. 영상 자체는 편집하지 않았다. 이전 영상의 늦은 오류가 새 영상을 닫는 문제를 JS 검사로 재현하고 현재 인스턴스 확인으로 보완했다.
+
+실제 CEF 새 잠수 버튼→SPACE 건너뛰기→정상 게임, 다시 시작 메뉴→46초 끝까지 재생→정상 새 게임을 확인했다. 각new1회·영상 중 게임 시간 정지·실제1280×720 재생 PASS. 반복 클릭/종료/오류/초기 정체/이전 콜백/이어하기·저장 불러오기/동작 감소 설정 JS PASS. 시작 영상 진단은 백그라운드·저장 격리·CEF 진단 포트를 사용했고, Shipping 후반 검수는 진단 포트 없이 실행했다.
+
+최종 원본/Shipping/활성 교체 EXE 후반25항목씩, 탈출 로직26, Development 저장34, 읽기 전용 editorverify PASS. JS opening/ending/runtime/experience/drone PASS. 에디터 빌드·Development/Shipping 패키징 성공·source_unchanged 확인. PackageBuild·Build/Windows·ZipTest·ZIP 동기화, 88파일 해시·ZIP CRC·사용자 저장/설정 보존. CPU2논리/16.66% 제한·보호 중지 없음.
+
+전후 비교는 실제 게임을 약8Hz로 샘플링해 FFmpeg로 묶었다. 전체 프레임이나 FPS 성능 측정으로 해석하지 않는다. 전체 수동 완주·청취·장시간 메모리/성능·모든 실패 조합은 이번 범위가 아니다. 기존 미완료는 유지한다.
+
+근거: C:/Users/pkt10/EscapeSeaFinale20261208/completion.json·before.mp4·after.mp4·before-cuts.jpg·after-cuts.jpg·video-check.json·Opening/native-result.json·native-opening*.png. 원본/배포 실행 결과 Saved/Automation/Review/finale1208-*-result.json 및 opening1208-native-result.json, Package/published.json. Shipping/활성 실제 JSON은 C:/Users/pkt10/MamaCityBlender/PackageReview/finale1208-ship·finale1208-active의 FinaleReview/runtime.json.
+
+## ST-045 · GitHub 1인칭 시점 변경 · 20261208_211047_388172
+
+escapeSea/first-person-view afe3025(기능 d0e851b,2026-12-07)의 변경을 비교했다. 이미 적용된 UI6ff3b52는 유지하고 잠수부 cpp/h·컨트롤러·조작안내 JS2개 총5파일을 원본에 반영했다. C는1/3인칭 전환, V는1인칭에서3인칭 복귀, 눈높이/FOV85·상하80도·몸/손전등 모델 숨김을 사용한다. 줍기/설치/은신/수리/회수/사망은 잠시3인칭, 종료0.35초 뒤1인칭 복귀하며 피격은1인칭 유지. 기존 ST-043 UI와 ST-044 에셋/동작·로컬 소스 변경을 보존했다.
+
+첫 실제 렌더 검사에서 손전등 방향 불일치를 발견했다. 애니메이션 손을 부모로 둔 손전등에1인칭 동안 절대 회전을 사용하고3인칭 복귀 시 기존 상대 회전을 복구하도록 최소 보완했다. 같은 검사가 보완 후 PASS. 첫 실행은 초기 렌더 정체 후180초 제한으로 중단되었고 실패/시간초과 기록은 보존했다. 후속 통과를 전체 FPS·장시간 성능 안정성으로 해석하지 않는다.
+
+최종 원본/Shipping/실제 활성 EXE 각각1인칭33항목 PASS. 실제 컨트롤러 C/V 키·잠수부 Tick·렌더, 상하 시선·손전등 방향·카메라/몸 숨김·동작별 자동 전환과 복귀·메뉴/인벤토리 전환 차단을 확인했다. 동작 상태는 검수에서 격리 준비했으며 전체 수동 플레이는 아니다. Development 저장34, Shipping 실제 출항/조타/재시도/탈출20, 읽기 전용 editorverify PASS. 관련 experience/runtime/drone JS(QTE1,024시도 포함) PASS.
+
+에디터 증분 빌드·Development/Shipping 패키징 성공, source_unchanged 확인. PackageBuild·Build/Windows·ZipTest·ZIP을 20261208_211047_388172로 동기화하고 86파일해시·ZIP CRC·사용자 저장/설정을 보존했다. 기존 로컬 수정 55파일의 크기/수정시각 보존 확인. 엔진/패키징은 CPU2논리/16.66% 제한·백그라운드 실행, CPU 보호 중지 없음. 과거 harbor/census 시간초과, 장시간 메모리·전체 수동 완주·청취·다른 PC 검수는 별도로 유지한다.
+
+근거: C:/Users/pkt10/EscapeSeaUpdate20261208/completion.json·Before·editor-build*.log, Saved/Automation/Review/fp1208-*-result.json·FirstPersonReview/runtime.json·Package/published.json. Shipping/활성 검수는 C:/Users/pkt10/MamaCityBlender/PackageReview/fp1208-ship·fp1208-active의 FirstPersonReview/runtime.json 및3개 화면 PNG.
+
+## ST-044 · GitHub 에셋 d35ab7c 반영(새 술래 2종·크라켄 v6·잠수부/등각류/기간투라 동작) · 20261207_195903_265423
+
+UnderwaterHideSeek_Assets d35ab7c(2026-11-30)와 현재 프로젝트를 비교해 바뀐 것만 반영했다. 기존 클립은 경로·이름을 유지하고 뼈 트랙만 원본으로 교체(레벨·코드 참조 유지). 새 테이크는 기존 이름 규칙으로 추가.
+- 잠수부: v5 동작 24클립(Swim 49·SwimFast 21·SwimIdle 144 등) 미터 원본으로 교체(reimport_git_rigs.py -abyssdiveronly). DV_Idle_Stand/Vertical/SwimIdle_Long 3개는 게임 미사용이라 만들지 않음.
+- 등각류·기간투라: 동작 v5 교체. 크라켄 v6: 메시 가중치 재임포트(재질·물리 유지), 기존5 교체+새6(Alert·Death·Grab·SwimFast·TurnL/R).
+- 새 생물: 악마불가사리(11동작)·바다거미(10동작) 재질·텍스처 포함 임포트. 보물상자 매복 술래를 지점 번호로 등각류/불가사리/바다거미 3종 순환(AbyssExploration.cpp), +Y 정면 보정(AbyssHunters.cpp ForwardY). 다이버B 메시는 잠수부 스켈레톤 공유로 임포트만(게임 미연결).
+- 도구: Tools/Presentation/apply_github_update_20261207.py, Tools/QA/check_new_crawlers.py, export_anim_poses.py에 새 생물 추가.
+
+검증: CUDA 원본 대조(gpu_git_vs_unreal.py) 몬스터 전 클립 프레임 수 일치·최대 0.18cm. 잠수부는 미터 스켈레톤(크기비 0.01) 기준 v5 동작 일치(Swim 계열 최대 0.59cm). Hide/Death/Pickup 등은 잠수부 원본 동작 그대로 유지(사용자 승인 동작, 교체 대상 아님). 새 술래 3종 Idle/Search/Attack 접두사 연결·재질 PASS.
+회귀: exploration 29·presentation 265·movement 157·escape 26·balance 48·rigreview PASS, 저장 보존. Development/Shipping 패키징(source_unchanged), Shipping pickupreview 2·패키지 balance 48(2회)·editorverify PASS. releasepublish로 Build/Windows·ZipTest·ZIP·PackageBuild 갱신, 86파일 검증·저장 보존.
+
+12-01~12-04 변경 뒤 갱신되지 않던 검사 조건 정리(게임 로직 변경 없음): 시작점=사용자 12-02 배치 표식(X=-2360), 평소 대기는 수영 대기(선 자세는 바닥 줍기만), 문틀 통과 스윕 180→100cm(Market_2 실내 매대), 길가 보급 제외 집계, 속도 ×1.2 기대값, 1단계 단말 순서 위반만 확인. balance 손전등 검사는 8000cm 높이에서 늦게 보이는 건물 윗층(AbyssUpperStorey)이 간헐적으로 가려 20000cm로 옮기고 경계값을 GAME_DESIGN 48m에 맞춰 50m로 조정.
+
+남은 문제: harbor는 290항목 PASS 후 마지막 단계에서 Review timeout. 3번째 수리 뒤 즉시 승리를 기대하지만 12-02부터 탈출 연출(EscapePhase)로 바뀌어 기다리다 멈춤(탈출 자체는 escape 26 PASS). census도 Review timeout. 재시도 2회 후 보류.
+## ST-043 · GitHub 실물 UI 적용 · 20261205_212214_018998
+
+ui-deep-sea-horror a096bd3(2026-12-02)의 새 UI만 원본 Content/UI에 병합했다. 이미지6개는 LFS SHA-256·크기·PNG 형식을 확인했다. 목표/저장 기록판·시계·수리/탈출 표시등·A/D 조타 단추·드론 조종기와 종료 문구를 반영했다. 최신 main의 탑승 대기/F 출항·크라켄 포획 안내·녹색 QTE/속도/30Hz 갱신을 보존했다. C++·맵·모델·사용자 배치는 변경하지 않았다.
+
+드론/조타 JS33항목, runtime QTE1,024시도, 체크포인트 메뉴·일시정지·엔딩 UI PASS. 브라우저720p/FHD의6화면씩12화면·이미지 디코딩·화면 경계·A/D 키/클릭 PASS(주입된 UI 상태이며 실제 게임 검수와 구분). 원본 에디터 및 Shipping·활성 교체 EXE의 탑승/출항/조타/재시도/탈출20항목씩 PASS. Development 저장34 및 최종 입력8·CEF 연결/첫 화면 표시 완료 PASS. 읽기 전용 에디터 연결 PASS.
+
+첫 Development 입력 실행 ui1205-dev는 UI 첫 화면 표시 완료 전에 마우스 회전 검사에서 실패하고 종료 시 비정상 코드가 발생했다. UI3파일만 이전 상태로 되돌린 비교 실행8항목과 새 UI 복원 후 실행8항목은 모두 PASS. 로딩 시점 영향 가능성이 있으나 원인은 미확정이며 결함 수정 완료로 처리하지 않는다. 로그/실패 결과를 보존했다.
+
+Development/Shipping 증분 패키징 성공, PackageBuild·활성 Build/Windows·ZipTest·ZIP 동기화. 86파일해시·ZIP CRC·저장/설정 보존 PASS, 변경UI9파일은 원본/3실행 경로/ZIP 추가 대조. CPU2논리/16.66% 제한 유지·보호 중지 없음. 전체 수동 완주·청취·장시간 안정성은 이번 검수 범위가 아니다.
+
+근거: C:/Users/pkt10/EscapeSeaUI20261205/completion.json·visual-result.json·Before, Saved/Automation/Review/ui1205-*-result.json 및 Package/published.json. 실제 Shipping/활성 실행 근거는 C:/Users/pkt10/MamaCityBlender/PackageReview/ui1205-ship 및 ui1205-active의 FinaleReview/runtime.json.
+
 ## ST-042 · QTE 우선 개선·탐색 UI 최적화 · 20261204_221426_757759
 
 연속 QTE의 위치/속도 차이를 보장하고, 녹색 성공 구간·속도 표시·판정 위치 최대30Hz 전송을 적용했다. 브라우저 미리보기의 고정45~62% 판정도 현재 랜덤 구간으로 수정했다. 한 시도 동안 속도는 일정하다. QTE 실패 소음·보상/저장 규칙과 승인 모델/배치는 유지했다.
@@ -198,3 +252,11 @@ Development+Shipping 패키징213.44초/성공/원본 불변. Build/Windows·Zip
 자식 프로세스 포함 수리 검수 CPU 최고16.28%. CPU 보호 중지 없음. 짧은 RAM 표본과 제한된 CPU를 무제한 일반 플레이 성능·메모리 누수 없음의 근거로 삼지 않는다. 이번 GPU/VRAM 별도 계측은 없다.
 
 전체 수동 완주·실제 소리 청취·모든 해상도/모달·장시간 메모리는 미완료다. 직접 drag 시도는 긴 벽 회전 투어 완료로 표시하지 않았으며, Orbit/충돌·복귀는 실제 렌더 fixture로 확인했다. 기존 자동 완주363.36초와 단계별 수동 성공 기록은 TEST_RESULTS.md에 유지한다.
+## ST-065 · 정비소 및 1인칭 동작 · 20261211_030443_436932
+
+원본 맵에서 기능 없는 배치 소품 86개를 제거하고, 들어갈 수 있는 건물의 런타임 장식 가구 생성을 없앴다. 정비소 문, 저장 단말기, 드론 접근, 안전 구역 및 보급 입력을 Development에서 확인했다. 기존 스켈레톤에서 손목 굽힘을 제한하고 줍기의 뻗기·접촉·회수와 금고 회전을 다듬었다. 에디터와 Shipping 실제 장비 획득 및 6구간 자세 검수에 통과했다. 활성 배포 영상은 `Saved/Automation/Review/FilmCheck/FirstPersonFilm.mp4`다. 현재 장갑은 각 손에 단일 손 뼈를 사용한다.
+
+## ST-066 · 상호작용·손가락·수리 카메라 · 20261211_034714_376188
+
+160cm 상호작용과 195cm 회수·수리 유지 거리를 적용했다. 별도 1인칭 메시의 손가락을 30개 관절로 리깅하고 작업별 파지 포즈를 만들었다. 수리 세 단계 모두 정비소 내부 카메라에서 선체가 프레임에 들어오고, 종료하면 1인칭으로 돌아온다. 수리 간접 조명으로 어두운 선체를 확인할 수 있다. 활성 Shipping의 실제 장비 획득과 수리를 검증하고 EXE·Paks·ZIP을 확인했다.
+

@@ -28,7 +28,8 @@
 void AAbyssGameMode::RunDiverComfortReview(float Dt)
 {
     static int32 Stage=-1,Failures=0,Shot=0,SupplySite=INDEX_NONE,InitialSites=0,InitialRoadSeed=0;
-    static float Clock=0,Warmup=0,FirstAnim=0,LastAnim=0,RoadStarted=0,MaxFoot=0;
+    static float FlashBackup[4]={0,0,0,0};
+static float Clock=0,Warmup=0,FirstAnim=0,LastAnim=0,RoadStarted=0,MaxFoot=0;
     static bool TimeAdvanced=false,Sampled=false,SavesChecked=false;
     static FVector Home,FirstLeft,FirstRight;
     static ACameraActor* Camera=nullptr;
@@ -64,8 +65,8 @@ void AAbyssGameMode::RunDiverComfortReview(float Dt)
         if(Stage==9||Stage==10)
         {
             P->DiverMesh->SetComponentTickEnabled(false);
-            P->Flashlight->SetIntensity(Stage==9?18000:60000);P->Flashlight->SetAttenuationRadius(Stage==9?3200:6000);
-            P->Flashlight->SetInnerConeAngle(Stage==9?25:38);P->Flashlight->SetOuterConeAngle(Stage==9?48:65);
+            if(Stage==9){FlashBackup[0]=P->Flashlight->Intensity;FlashBackup[1]=P->Flashlight->AttenuationRadius;FlashBackup[2]=P->Flashlight->InnerConeAngle;FlashBackup[3]=P->Flashlight->OuterConeAngle;P->Flashlight->SetIntensity(18000);P->Flashlight->SetAttenuationRadius(3200);P->Flashlight->SetInnerConeAngle(25);P->Flashlight->SetOuterConeAngle(48);}
+            else {P->Flashlight->SetIntensity(FlashBackup[0]);P->Flashlight->SetAttenuationRadius(FlashBackup[1]);P->Flashlight->SetInnerConeAngle(FlashBackup[2]);P->Flashlight->SetOuterConeAngle(FlashBackup[3]);}
         }
         if(Stage==11)
         {
@@ -142,7 +143,7 @@ void AAbyssGameMode::RunDiverComfortReview(float Dt)
     {
         if(Shot==0&&Clock>1){FScreenshotRequest::RequestScreenshot(Folder/(Stage==9?TEXT("flashlight-before.png"):TEXT("flashlight-after.png")),true,false);++Shot;}
         if(Clock<1.6f)return;
-        if(Stage==10)Check(P->Flashlight->Intensity==60000&&P->Flashlight->AttenuationRadius==6000&&P->Flashlight->OuterConeAngle==65,TEXT("wider_brighter_60m_flashlight"));
+        if(Stage==10)Check(P->Flashlight->Intensity==90000&&P->Flashlight->AttenuationRadius==7500&&P->Flashlight->OuterConeAngle==38&&P->Flashlight->VolumetricScatteringIntensity>=1.5f&&P->Flashlight->GetAttachParent()==P->Camera,TEXT("eye_level_wide_cone_75m_flashlight"));
         Begin(Stage+1);return;
     }
     if(Stage==11||Stage==12)

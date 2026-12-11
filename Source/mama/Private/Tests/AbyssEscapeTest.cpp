@@ -1,4 +1,5 @@
 // [AI: ChatGPT] 시작 - 탈출 연출 회귀 검사
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Game/AbyssGameMode.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -48,25 +49,32 @@ void AAbyssGameMode::RunEscapeCheck()
     Check(EscapeGrips.Num()==2&&EscapeGrips[0]->GetSkeletalMeshAsset()&&EscapeGrips[1]->GetSkeletalMeshAsset(),TEXT("Two wrapping tentacles have skeletal assets"));
     Check(!RoamingKraken||RoamingKraken->IsHidden(),TEXT("Roaming Kraken is hidden while the cinematic double is active"));
     TickEscapeEncounter(4.f);
+    Check(EscapePhase==1&&EscapeKraken->IsVisible()&&EscapeVessels[0]->GetActorLocation().Z>Docked.Z+300&&FMath::Abs(EscapeVessels[0]->GetActorLocation().Y-Docked.Y)>2500,TEXT("Hull leaves the bay straight away and climbs while the kraken approaches"));
+    const FVector BeforeApproach=EscapeKraken->GetComponentLocation()-EscapeVessels[0]->GetActorLocation();TickEscapeEncounter(1.9f);
     Check(EscapePhase==1&&EscapeGrips[0]->IsVisible()&&EscapeCamera->GetCameraComponent()->FieldOfView>=45.f&&EscapeCamera->GetCameraComponent()->FieldOfView<=75.f,TEXT("External shot shows the tentacle capture"));
     Check(EscapeGripRoots.Num()==2&&EscapeGripRoots[0]->IsVisible()&&EscapeGrips[0]->Bounds.GetBox().Min.Z>500,TEXT("Tentacle roots are connected and clear of the seabed"));
-    const FVector BeforeApproach=EscapeKraken->GetComponentLocation()-EscapeVessels[0]->GetActorLocation();TickEscapeEncounter(1.2f);
+    TickEscapeEncounter(.5f);
     Check(FVector::Dist(BeforeApproach,EscapeKraken->GetComponentLocation()-EscapeVessels[0]->GetActorLocation())>300,TEXT("Kraken body lunges toward the ship during capture"));
     SkipEscapeShot();TickEscapeEncounter(.01f);
     Check(EscapePhase==2&&EscapeProgress==0,TEXT("Skipping the shot still requires steering"));
     TickEscapeEncounter(.1f);
     Check(EscapeCamera->GetCameraComponent()->FieldOfView==80.f&&EscapeLights.Num()==2&&EscapeLights[0]->Intensity>0,TEXT("First-person emergency cabin lights activate"));
     bHasStarted=true;OpenPauseMenu();const float Clock=EscapeClock;Tick(2.f);
-    Check(bPauseMenu&&EscapeClock==Clock,TEXT("Pause freezes the escape encounter"));ResumeFromPause();
+    Check(bPauseMenu&&EscapeClock==Clock&&UGameplayStatics::IsGamePaused(this),TEXT("Pause freezes the escape encounter and the world"));ResumeFromPause();Tick(0.f);Check(!UGameplayStatics::IsGamePaused(this),TEXT("Resume unpauses the world"));
     EscapeTimeLeft=.01f;TickEscapeEncounter(.02f);
-    Check(EscapePhase==5,TEXT("Steering timeout offers retry instead of a soft lock"));
-    SkipEscapeShot();Check(EscapePhase==2&&EscapeTimeLeft==18&&EscapeProgress==0,TEXT("Retry resets the steering challenge"));
+    Check(EscapePhase==5&&!bEnded,TEXT("Steering timeout starts the crush sequence"));
+    {const FVector Scale=EscapeVessels[0]->GetActorScale3D();TickEscapeEncounter(1.8f);
+     Check(EscapeVessels[0]->GetActorScale3D().Z<Scale.Z*.8f&&EscapeBlood&&EscapeBlood->IsVisible(),TEXT("Crush squeezes the hull and spills blood"));
+     SkipEscapeShot();TickEscapeEncounter(.01f);
+     Check(bEnded&&!bWon&&Ending.Contains(TEXT("짓눌")),TEXT("Failed steering ends the run with a crush death"));}
+    // Back to a fresh steering attempt for the success path.
+    bEnded=false;EscapePhase=2;EscapeClock=0;EscapeProgress=0;EscapeTimeLeft=18;EscapeLastSide=0;
     EscapeInputClock=1;SteerEscape(-1);const float Progress=EscapeProgress;
     SteerEscape(1);Check(EscapeProgress==Progress,TEXT("Duplicate rapid inputs respect the minimum interval"));
     EscapeInputClock=1;SteerEscape(-1);Check(EscapeProgress<Progress,TEXT("Repeating the same side cannot win the challenge"));
     for(int32 I=0;I<24&&EscapePhase==2;++I){EscapeInputClock=1;SteerEscape(I%2?1:-1);}
     Check(EscapePhase==3,TEXT("Alternating steering releases the submarine"));
-    TickEscapeEncounter(4.6f);
+    TickEscapeEncounter(EscapeReleaseTime+.1f);
     Check(bEnded&&bWon&&bEscapeEncounterComplete,TEXT("Release shot finishes in victory"));
     const auto Vessels=EscapeVessels;const auto Originals=EscapeVesselOrigins;const auto Sockets=EscapeVesselSockets;
     ResetEscapeEncounter();

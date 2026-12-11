@@ -42,6 +42,8 @@ public:
     void Tick(float,FSlateApplication&,TSharedRef<ICursor>) override {}
     bool HandleKeyDownEvent(FSlateApplication&,const FKeyEvent& Key) override
     {
+        // ST-060 인벤토리·메뉴·드론 선택이 열린 동안 ESC·TAB은 포커스를 기다리지 않고 바로 처리.
+        if(!Key.IsRepeat()&&UI.IsValid()&&UI->ForwardUIKey(Key.GetKey()))return true;
         if(Key.GetKey()!=EKeys::F||Key.IsRepeat()||!UI.IsValid())return false;
         auto* G=Cast<AAbyssGameMode>(UGameplayStatics::GetGameMode(UI.Get()));
         if(!G||G->EscapePhase!=4||G->bMenu||G->bAdminOpen||G->bEnded)return false;
@@ -51,7 +53,7 @@ public:
 FString EncodeUIMessage(const TSharedRef<FJsonObject>& O){FString S;FJsonSerializer::Serialize(O,TJsonWriterFactory<>::Create(&S));return S;}
 TSharedPtr<FJsonObject> DecodeUIMessage(const FString& S){TSharedPtr<FJsonObject> O;FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(S),O);return O;}
 }
-UAbyssUIComponent::UAbyssUIComponent(){PrimaryComponentTick.bCanEverTick=true;}
+UAbyssUIComponent::UAbyssUIComponent(){PrimaryComponentTick.bCanEverTick=true;PrimaryComponentTick.bTickEvenWhenPaused=true;}
 AAbyssGameMode* UAbyssUIComponent::Game() const {return Cast<AAbyssGameMode>(UGameplayStatics::GetGameMode(this));}
 void UAbyssUIComponent::BeginPlay()
 {
@@ -131,6 +133,16 @@ void UAbyssUIComponent::EndPlay(const EEndPlayReason::Type Reason)
     if(GEngine && GEngine->GameViewport && ViewportWidget.IsValid())GEngine->GameViewport->RemoveViewportWidgetContent(ViewportWidget.ToSharedRef());
     Browser.Reset();ViewportWidget.Reset();LoadingCover.Reset();Super::EndPlay(Reason);
 }
+bool UAbyssUIComponent::ForwardUIKey(const FKey& Key)
+{
+    const bool Esc=Key==EKeys::Escape,Tab=Key==EKeys::Tab;
+    if((!Esc&&!Tab)||!Browser.IsValid()||!bReady||!bInteractive)return false;
+    const AAbyssGameMode* G=Game();
+    if(!G||(Tab&&G->bMenu))return false; // 메뉴 안 TAB은 브라우저 기본 동작(버튼 이동) 유지
+    // 웹 페이지의 기존 keydown 처리(app.js·drone.js·admin.js·ending.js)를 그대로 태운다.
+    Browser->ExecuteJavascript(FString::Printf(TEXT("document.dispatchEvent(new KeyboardEvent('keydown',{key:'%s',bubbles:true,cancelable:true}))"),Esc?TEXT("Escape"):TEXT("Tab")));
+    return true;
+}
 void UAbyssUIComponent::TickComponent(float Dt,ELevelTick TickType,FActorComponentTickFunction* ThisTick)
 {
     Super::TickComponent(Dt,TickType,ThisTick);
@@ -151,7 +163,11 @@ void UAbyssUIComponent::TickComponent(float Dt,ELevelTick TickType,FActorCompone
                 if(Interactive)FSlateApplication::Get().SetKeyboardFocus(Browser);
                 else FSlateApplication::Get().SetAllUserFocusToGameViewport();
             }
+            SyncClock=1.f; // 열고 닫은 직후 화면을 다음 프레임에 바로 갱신
         }
+        // 보이게 바뀐 같은 프레임에는 포커스가 안 잡힐 수 있어, 놓친 동안 계속 다시 맞춘다(클릭 없이 키 입력).
+        else if(Interactive&&FSlateApplication::IsInitialized()&&!Browser->HasKeyboardFocus()&&!Browser->HasFocusedDescendants())
+            FSlateApplication::Get().SetKeyboardFocus(Browser);
         // [AI: ChatGPT] 시작 - QTE 중에는 브라우저 프레임 속도로 실제 판정 위치 전송
         const float SyncInterval=G->SalvageSite!=INDEX_NONE ? 1.f/30.f : .1f;
         SyncClock+=Dt;if(SyncClock>=SyncInterval){SyncClock=0;SendState();}

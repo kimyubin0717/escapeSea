@@ -38,8 +38,34 @@ const KO_TEXT={
   'Oxygen is full. Save your tank.':'산소가 충분합니다. 산소통을 아껴두세요.',
   'Oxygen tank used. +55 oxygen.':'산소통을 사용해 산소를 55 회복했습니다.',
   'No oxygen tanks. Find green canisters in the city.':'예비 산소통이 없습니다. 도시에서 초록색 산소통을 찾아보세요.',
-  'Battery depleted. Flashlight disabled.':'배터리가 소진되어 손전등을 켤 수 없습니다.'
+  'Battery depleted. Flashlight disabled.':'배터리가 소진되어 손전등을 켤 수 없습니다.',
+  // ST-050: remaining game-side notices, prompts and site names.
+  '[E] Take underwater welder / repair tool':'[E] 수중 용접기 챙기기 · 수리 도구',
+  '[E] RECHARGE FLASHLIGHT':'[E] 손전등 충전',
+  '[E] REFILL OXYGEN':'[E] 산소 보충',
+  '[E] COLLECT RESERVE TANK':'[E] 예비 산소통 줍기',
+  'ALL STAGES UNLOCKED / ENTER HATCH':'모든 수리 완료 · 탈출구로 들어가세요',
+  'Welder needed / collect it on the harbor deck':'용접기가 필요합니다 · 항구 갑판에서 챙기세요',
+  'REPAIRING / stay near the submarine':'수리 중 · 잠수함 근처에 머무르세요',
+  'Flashlight battery is full.':'손전등 배터리가 가득 찼습니다.',
+  'Oxygen is full.':'산소가 가득 찼습니다.',
+  'Reserve tank collected. Press Q to use it.':'예비 산소통을 주웠습니다. [Q]로 사용하세요.',
+  'Hidden. Stay still. A hunter that already saw you may still find you.':'숨었습니다. 움직이지 마세요. 이미 나를 본 추적자는 찾아낼 수 있습니다.',
+  'Left cover.':'은신처에서 나왔습니다.',
+  'Repair POWER, HULL and DRIVE beside the submarine first.':'먼저 잠수함 옆에서 전력·선체·추진 장치를 수리하세요.',
+  'Find the underwater welder on the harbor deck.':'항구 갑판에서 수중 용접기를 찾으세요.',
+  'REPAIR STARTED / stay here for 4 seconds. Next stage unlocks automatically.':'수리 시작 · 4초 동안 이 자리에 머무르세요. 다음 단계는 자동으로 열립니다.',
+  'Subsystem restored.':'장치를 복구했습니다.',
+  'ADMIN / ESCAPE PREVIEW':'관리자 · 탈출 미리보기',
+  'OXYGEN DEPLETED / ADMIN PREVIEW':'산소 고갈 · 관리자 미리보기',
+  'DIVER LOST / ADMIN PREVIEW':'잠수 실패 · 관리자 미리보기',
+  'TREASURE CHEST':'보물 상자','SUBMARINE BOARDING':'잠수함 탑승','KELP / HIDE':'해초 · 은신',
+  'ROAD OXYGEN REFILL':'길가 산소 보급','ROAD FLASHLIGHT BATTERY':'길가 손전등 배터리',
+  'RESERVE OXYGEN TANK':'예비 산소통','FLASHLIGHT BATTERY':'손전등 배터리','OXYGEN REFILL':'산소 보급',
+  'SWIM FINS':'오리발','UNDERWATER WELDER':'수중 용접기','SAVE [E]':'저장 [E]'
 };
+// Names that can appear inside longer composed text (longest first so compound names win).
+const KO_NAMES=Object.keys(KO_TEXT).filter(k=>/^[A-Z0-9 /\[\]]+$/.test(k)&&!k.startsWith('[E]')).sort((a,b)=>b.length-a.length);
 function ko(value){
   let text=String(value);
 // [AI: ChatGPT] 시작 - 상자 회수 안내 언어 일치
@@ -50,7 +76,15 @@ function ko(value){
     .replace(/^CHECK SUCCESS \/ (.+) stored in inventory\.$/,(_,item)=>`${ko(item)} 회수 완료 · 장비 보관함에 넣었습니다.`)
     .replace(/^(.+) opened \/ (.+) added to equipment\.$/,(_,site,item)=>`${ko(site)} 개방 · ${ko(item)} 1개를 확보했습니다.`)
     .replace(/^Collect 2 (.+)\.$/,(_,item)=>`${ko(item)} 2개가 필요합니다.`)
-    .replace(/^(.+) installed\. Subsystem restored\.$/,(_,item)=>`${ko(item)} 설치 완료 · 장치를 복구했습니다.`);
-  for(const key of ['POWER CELL','HULL ALLOY','DRIVE PART','OXYGEN TANK','FLASHLIGHT'])text=text.replaceAll(key,KO_TEXT[key]);
+    .replace(/^(.+) installed\. Subsystem restored\.$/,(_,item)=>`${ko(item)} 설치 완료 · 장치를 복구했습니다.`)
+    .replace(/^\[E\] SALVAGE (.+) \/ timing check$/,(_,item)=>`[E] ${ko(item)} 회수 · 타이밍 판정`)
+    .replace(/^\[E\] UNLOCK (.+) \/ timing check$/,(_,site)=>`[E] ${ko(site)} 열기 · 타이밍 맞추기`)
+    .replace(/^Next repair: stage (\d+) \/ (.+)$/,(_,step,item)=>`다음 수리: ${Number(step)}단계 · ${ko(item)}`)
+    .replace(/^STAGE (\d+) LOCKED \/ Need 2 (.+)\. Missing part highlighted in inventory\.$/,(_,step,item)=>`${step}단계 잠김 · ${ko(item)} 2개가 필요합니다. 부족한 부품을 장비 보관함에 표시했습니다.`)
+    .replace(/^Flashlight charged\. \+(\d+) seconds\. Press F to toggle\.$/,(_,s)=>`손전등 충전 · +${s}초. [F]로 켜고 끌 수 있습니다.`)
+    .replace(/^Oxygen refilled\. \+(\d+) oxygen\.$/,(_,n)=>`산소 보충 · +${n}`)
+    .replace(/^SERVICE (\d+)$/,(_,n)=>`정비 지점 ${Number(n)}`);
+  for(const key of KO_NAMES)text=text.replaceAll(key,KO_TEXT[key]);
+  text=text.replace(/\bSERVICE (\d+)\b/g,(_,n)=>`정비 지점 ${Number(n)}`);
   return text;
 }

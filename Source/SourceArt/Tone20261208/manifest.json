@@ -1,0 +1,6292 @@
+{
+ "textures": [
+  {
+   "path": "/Game/IntegratedCity/Player/Textures/T_Diver_BaseColor",
+   "name": "T_Diver_BaseColor",
+   "kind": "accent",
+   "file": "Game__IntegratedCity__Player__Textures__T_Diver_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Player/Textures/T_Diver_Emissive",
+   "name": "T_Diver_Emissive",
+   "kind": "emissive",
+   "file": "Game__IntegratedCity__Player__Textures__T_Diver_Emissive.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Wood_Walnut_D",
+   "name": "T_Wood_Walnut_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Wood_Walnut_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Wood_Pine_D",
+   "name": "T_Wood_Pine_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Wood_Pine_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Wood_Oak_D",
+   "name": "T_Wood_Oak_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Wood_Oak_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Wood_Floor_Walnut_D",
+   "name": "T_Wood_Floor_Walnut_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Wood_Floor_Walnut_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Spark_Core",
+   "name": "T_Spark_Core",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Spark_Core.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Smoke_Tiled_D",
+   "name": "T_Smoke_Tiled_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Smoke_Tiled_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Smoke_SubUV",
+   "name": "T_Smoke_SubUV",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Smoke_SubUV.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Rock_Smooth_Granite_D",
+   "name": "T_Rock_Smooth_Granite_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Rock_Smooth_Granite_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Rock_Slate_D",
+   "name": "T_Rock_Slate_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Rock_Slate_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Rock_Sandstone_D",
+   "name": "T_Rock_Sandstone_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Rock_Sandstone_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Rock_Marble_Polished_D",
+   "name": "T_Rock_Marble_Polished_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Rock_Marble_Polished_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Rock_Basalt_D",
+   "name": "T_Rock_Basalt_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Rock_Basalt_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_ground_Moss_D",
+   "name": "T_ground_Moss_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_ground_Moss_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Ground_Gravel_D",
+   "name": "T_Ground_Gravel_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Ground_Gravel_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Ground_Grass_D",
+   "name": "T_Ground_Grass_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Ground_Grass_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Gradinet_01",
+   "name": "T_Gradinet_01",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Gradinet_01.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Fire_Tiled_D",
+   "name": "T_Fire_Tiled_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Fire_Tiled_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Fire_SubUV",
+   "name": "T_Fire_SubUV",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Fire_SubUV.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Explosion_SubUV",
+   "name": "T_Explosion_SubUV",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Explosion_SubUV.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Dust_Particle_D",
+   "name": "T_Dust_Particle_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Dust_Particle_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Concrete_Tiles_D",
+   "name": "T_Concrete_Tiles_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Concrete_Tiles_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Concrete_Poured_D",
+   "name": "T_Concrete_Poured_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Concrete_Poured_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Concrete_Panels_D",
+   "name": "T_Concrete_Panels_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Concrete_Panels_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Concrete_Grime_D",
+   "name": "T_Concrete_Grime_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Concrete_Grime_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_CobbleStone_Smooth_D",
+   "name": "T_CobbleStone_Smooth_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_CobbleStone_Smooth_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_CobbleStone_Pebble_D",
+   "name": "T_CobbleStone_Pebble_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_CobbleStone_Pebble_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Bush_D",
+   "name": "T_Bush_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Bush_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Brick_Hewn_Stone_D",
+   "name": "T_Brick_Hewn_Stone_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Brick_Hewn_Stone_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Brick_Cut_Stone_D",
+   "name": "T_Brick_Cut_Stone_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Brick_Cut_Stone_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Brick_Clay_Old_D",
+   "name": "T_Brick_Clay_Old_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Brick_Clay_Old_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Brick_Clay_New_D",
+   "name": "T_Brick_Clay_New_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Brick_Clay_New_D.png"
+  },
+  {
+   "path": "/Game/Textures/AbyssalCity/Surfaces/T_Brick_Clay_Beveled_D",
+   "name": "T_Brick_Clay_Beveled_D",
+   "kind": "env",
+   "file": "Game__Textures__AbyssalCity__Surfaces__T_Brick_Clay_Beveled_D.png"
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/Textures/T_Neon_WindowDark_BC",
+   "name": "T_Neon_WindowDark_BC",
+   "kind": "env",
+   "file": "Game__Materials__AbyssalCity__NeonDistrict__Textures__T_Neon_WindowDark_BC.png"
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/Textures/T_Neon_WetAsphalt_BC",
+   "name": "T_Neon_WetAsphalt_BC",
+   "kind": "env",
+   "file": "Game__Materials__AbyssalCity__NeonDistrict__Textures__T_Neon_WetAsphalt_BC.png"
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/Textures/T_Neon_Roof_BC",
+   "name": "T_Neon_Roof_BC",
+   "kind": "env",
+   "file": "Game__Materials__AbyssalCity__NeonDistrict__Textures__T_Neon_Roof_BC.png"
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/Textures/T_Neon_PearlEnamel_BC",
+   "name": "T_Neon_PearlEnamel_BC",
+   "kind": "env",
+   "file": "Game__Materials__AbyssalCity__NeonDistrict__Textures__T_Neon_PearlEnamel_BC.png"
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/Textures/T_Neon_OxideAlloy_BC",
+   "name": "T_Neon_OxideAlloy_BC",
+   "kind": "env",
+   "file": "Game__Materials__AbyssalCity__NeonDistrict__Textures__T_Neon_OxideAlloy_BC.png"
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/Textures/T_Neon_Graphite_BC",
+   "name": "T_Neon_Graphite_BC",
+   "kind": "env",
+   "file": "Game__Materials__AbyssalCity__NeonDistrict__Textures__T_Neon_Graphite_BC.png"
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/Textures/T_Neon_FloodPool_BC",
+   "name": "T_Neon_FloodPool_BC",
+   "kind": "env",
+   "file": "Game__Materials__AbyssalCity__NeonDistrict__Textures__T_Neon_FloodPool_BC.png"
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/Textures/T_Neon_CurtainGlass_BC",
+   "name": "T_Neon_CurtainGlass_BC",
+   "kind": "env",
+   "file": "Game__Materials__AbyssalCity__NeonDistrict__Textures__T_Neon_CurtainGlass_BC.png"
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/Textures/T_Neon_BlueCeramic_BC",
+   "name": "T_Neon_BlueCeramic_BC",
+   "kind": "env",
+   "file": "Game__Materials__AbyssalCity__NeonDistrict__Textures__T_Neon_BlueCeramic_BC.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Shipwreck/Textures/T_Shipwreck_BaseColor",
+   "name": "T_Shipwreck_BaseColor",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Shipwreck__Textures__T_Shipwreck_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Shipwreck/T_Shipwreck_BaseColor",
+   "name": "T_Shipwreck_BaseColor",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Shipwreck__T_Shipwreck_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/WhaleSkeleton/Textures/T_WhaleSkeleton_BaseColor",
+   "name": "T_WhaleSkeleton_BaseColor",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Seafloor__WhaleSkeleton__Textures__T_WhaleSkeleton_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/WhaleSkeleton/T_WhaleSkeleton_BaseColor",
+   "name": "T_WhaleSkeleton_BaseColor",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Seafloor__WhaleSkeleton__T_WhaleSkeleton_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/Tetrapod/Textures/T_Tetrapod_BaseColor",
+   "name": "T_Tetrapod_BaseColor",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Seafloor__Tetrapod__Textures__T_Tetrapod_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/Tetrapod/T_Tetrapod_BaseColor",
+   "name": "T_Tetrapod_BaseColor",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Seafloor__Tetrapod__T_Tetrapod_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/SeaCave/Textures/T_SeaCave_BaseColor",
+   "name": "T_SeaCave_BaseColor",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Seafloor__SeaCave__Textures__T_SeaCave_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/SeaCave/T_SeaCave_BaseColor",
+   "name": "T_SeaCave_BaseColor",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Seafloor__SeaCave__T_SeaCave_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/BrinePool/Textures/T_BrinePool_BaseColor",
+   "name": "T_BrinePool_BaseColor",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Seafloor__BrinePool__Textures__T_BrinePool_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/BrinePool/T_BrinePool_BaseColor",
+   "name": "T_BrinePool_BaseColor",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Seafloor__BrinePool__T_BrinePool_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/Breakwater/Textures/T_Breakwater_BaseColor",
+   "name": "T_Breakwater_BaseColor",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Seafloor__Breakwater__Textures__T_Breakwater_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/Breakwater/T_Breakwater_BaseColor",
+   "name": "T_Breakwater_BaseColor",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Seafloor__Breakwater__T_Breakwater_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Player/Meshes/Textures/T_Diver_Emissive",
+   "name": "T_Diver_Emissive",
+   "kind": "emissive",
+   "file": "Game__IntegratedCity__Player__Meshes__Textures__T_Diver_Emissive.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Player/Meshes/Textures/T_Diver_BaseColor",
+   "name": "T_Diver_BaseColor",
+   "kind": "accent",
+   "file": "Game__IntegratedCity__Player__Meshes__Textures__T_Diver_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Player/DiverB/T_DiverB_Emissive",
+   "name": "T_DiverB_Emissive",
+   "kind": "emissive",
+   "file": "Game__IntegratedCity__Player__DiverB__T_DiverB_Emissive.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Player/DiverB/T_DiverB_BaseColor",
+   "name": "T_DiverB_BaseColor",
+   "kind": "accent",
+   "file": "Game__IntegratedCity__Player__DiverB__T_DiverB_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Monsters/Kraken/Textures/T_Kraken_Emissive",
+   "name": "T_Kraken_Emissive",
+   "kind": "emissive",
+   "file": "Game__IntegratedCity__Monsters__Kraken__Textures__T_Kraken_Emissive.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Monsters/Kraken/Textures/T_Kraken_BaseColor",
+   "name": "T_Kraken_BaseColor",
+   "kind": "accent",
+   "file": "Game__IntegratedCity__Monsters__Kraken__Textures__T_Kraken_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/mama_holo_screen_art",
+   "name": "mama_holo_screen_art",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Geometry__mama_holo_screen_art.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/mama_holo_screen_art_ncl1_1",
+   "name": "mama_holo_screen_art_ncl1_1",
+   "kind": "env",
+   "file": "Game__IntegratedCity__Geometry__mama_holo_screen_art_ncl1_1.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Monsters/Gigantura/Textures/T_Gigantura_Emissive",
+   "name": "T_Gigantura_Emissive",
+   "kind": "emissive",
+   "file": "Game__IntegratedCity__Monsters__Gigantura__Textures__T_Gigantura_Emissive.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Monsters/Gigantura/Textures/T_Gigantura_BaseColor",
+   "name": "T_Gigantura_BaseColor",
+   "kind": "accent",
+   "file": "Game__IntegratedCity__Monsters__Gigantura__Textures__T_Gigantura_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Monsters/GiantIsopod/Textures/T_GiantIsopod_Emissive",
+   "name": "T_GiantIsopod_Emissive",
+   "kind": "emissive",
+   "file": "Game__IntegratedCity__Monsters__GiantIsopod__Textures__T_GiantIsopod_Emissive.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Monsters/GiantIsopod/Textures/T_GiantIsopod_BaseColor",
+   "name": "T_GiantIsopod_BaseColor",
+   "kind": "accent",
+   "file": "Game__IntegratedCity__Monsters__GiantIsopod__Textures__T_GiantIsopod_BaseColor.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Monsters/DeepSeaEel/Textures/T_DeepSeaEel_Emissive",
+   "name": "T_DeepSeaEel_Emissive",
+   "kind": "emissive",
+   "file": "Game__IntegratedCity__Monsters__DeepSeaEel__Textures__T_DeepSeaEel_Emissive.png"
+  },
+  {
+   "path": "/Game/IntegratedCity/Monsters/DeepSeaEel/Textures/T_DeepSeaEel_BaseColor",
+   "name": "T_DeepSeaEel_BaseColor",
+   "kind": "accent",
+   "file": "Game__IntegratedCity__Monsters__DeepSeaEel__Textures__T_DeepSeaEel_BaseColor.png"
+  }
+ ],
+ "materials": [
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_DiveLight_Aluminum",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.800000011920929,
+    0.8199999928474426
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_DiveLight_Anodized",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.11999999731779099,
+    0.3499999940395355
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_DiveLight_Glass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_DiveLight_LED",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_DiveLight_Orange",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.25,
+    0.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_DiveLight_Reflector",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.949999988079071,
+    0.949999988079071
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_DiveLight_Rubber",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Water_Lake",
+   "cls": "Material",
+   "param": "Color",
+   "kind": "env",
+   "rgb": [
+    0.3019610047340393,
+    0.35294100642204285,
+    0.4392159879207611
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Ground_Grass",
+   "cls": "Material",
+   "param": "Base Color tint",
+   "kind": "env",
+   "rgb": [
+    0.6700000166893005,
+    0.6623286604881287,
+    0.6029999852180481
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Basic_Wall",
+   "cls": "Material",
+   "param": "Color",
+   "kind": "env",
+   "rgb": [
+    0.8103449940681458,
+    0.7878779768943787,
+    0.654682993888855
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Basic_Floor",
+   "cls": "Material",
+   "param": "Color",
+   "kind": "env",
+   "rgb": [
+    0.25902700424194336,
+    0.3203819990158081,
+    0.383774995803833
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Props/M_Frame",
+   "cls": "Material",
+   "param": "Color",
+   "kind": "env",
+   "rgb": [
+    0.48776501417160034,
+    0.44787099957466125,
+    0.383774995803833
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_BCD_Buckle",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.18000000715255737,
+    0.18000000715255737,
+    0.1899999976158142
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_BCD_Hose",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_BCD_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.8500000238418579,
+    0.8700000047683716
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_BCD_Padding",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05999999865889549,
+    0.05999999865889549,
+    0.06499999761581421
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_BCD_Plate",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.054999999701976776
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_BCD_Trim",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.30000001192092896,
+    0.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_BCD_Webbing",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_BCD_Wing",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.014999999664723873,
+    0.029999999329447746,
+    0.07000000029802322
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_DiveLight_Aluminum",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.800000011920929,
+    0.8199999928474426
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_DiveLight_Anodized",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.11999999731779099,
+    0.3499999940395355
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_DiveLight_Glass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_DiveLight_LED",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_DiveLight_Orange",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.25,
+    0.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_DiveLight_Reflector",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.949999988079071,
+    0.949999988079071
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_DiveLight_Rubber",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Fin_Blade",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.0,
+    0.44999998807907104,
+    0.6499999761581421
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Fin_Foot",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.029999999329447746,
+    0.03500000014901161
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Fin_Rail",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.3499999940395355,
+    0.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Mask_Buckle",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.10000000149011612,
+    0.10000000149011612,
+    0.10999999940395355
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Mask_Frame",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.0,
+    0.3499999940395355,
+    0.550000011920929
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Mask_Lens",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.07999999821186066,
+    0.10000000149011612
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Mask_Silicone",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.029999999329447746,
+    0.03500000014901161
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Reg_Accent",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.75,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Reg_Black",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.029999999329447746,
+    0.03500000014901161
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Reg_Chrome",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.8999999761581421,
+    0.9200000166893005
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Reg_GaugeFace",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.949999988079071,
+    0.8999999761581421
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Reg_Hose",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.02500000037252903
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Reg_Needle",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.05000000074505806,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Welder_Body",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.75,
+    0.11999999731779099,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Welder_Cable",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.029999999329447746,
+    0.029999999329447746
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Welder_Copper",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.44999998807907104,
+    0.2199999988079071
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Welder_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.6000000238418579,
+    0.6000000238418579,
+    0.6200000047683716
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Welder_Panel",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.03999999910593033,
+    0.03999999910593033,
+    0.04500000178813934
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Welder_Red",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.699999988079071,
+    0.05000000074505806,
+    0.03999999910593033
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/M_Welder_Screen",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.20000000298023224,
+    1.0,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_BCD_Buckle",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.18000000715255737,
+    0.18000000715255737,
+    0.1899999976158142
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_BCD_Hose",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_BCD_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.8500000238418579,
+    0.8700000047683716
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_BCD_Padding",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05999999865889549,
+    0.05999999865889549,
+    0.06499999761581421
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_BCD_Plate",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.054999999701976776
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_BCD_Trim",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.30000001192092896,
+    0.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_BCD_Webbing",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_BCD_Wing",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.014999999664723873,
+    0.029999999329447746,
+    0.07000000029802322
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Fin_Blade",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.0,
+    0.44999998807907104,
+    0.6499999761581421
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Fin_Foot",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.029999999329447746,
+    0.03500000014901161
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Fin_Rail",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.3499999940395355,
+    0.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Mask_Buckle",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.10000000149011612,
+    0.10000000149011612,
+    0.10999999940395355
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Mask_Frame",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.0,
+    0.3499999940395355,
+    0.550000011920929
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Mask_Lens",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.07999999821186066,
+    0.10000000149011612
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Mask_Silicone",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.029999999329447746,
+    0.03500000014901161
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Reg_Accent",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.75,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Reg_Black",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.029999999329447746,
+    0.03500000014901161
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Reg_Chrome",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.8999999761581421,
+    0.9200000166893005
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Reg_GaugeFace",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.949999988079071,
+    0.8999999761581421
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Reg_Hose",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.02500000037252903
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Reg_Needle",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.05000000074505806,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Welder_Body",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.75,
+    0.11999999731779099,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Welder_Cable",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.029999999329447746,
+    0.029999999329447746
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Welder_Copper",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.44999998807907104,
+    0.2199999988079071
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Welder_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.6000000238418579,
+    0.6000000238418579,
+    0.6200000047683716
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Welder_Panel",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.03999999910593033,
+    0.03999999910593033,
+    0.04500000178813934
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Welder_Red",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.699999988079071,
+    0.05000000074505806,
+    0.03999999910593033
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Equipment/Meshes/M_Welder_Screen",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.20000000298023224,
+    1.0,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Amber_Furnace_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    1.0,
+    0.1899999976158142,
+    0.012000000104308128
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Brushed_Alloy_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.3199999928474426,
+    0.3700000047683716,
+    0.4000000059604645
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Concrete_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.2849999964237213,
+    0.2750000059604645,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Concrete_Shadow_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.13500000536441803,
+    0.125,
+    0.1550000011920929
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Cyan_Tube_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.012000000104308128,
+    0.7900000214576721,
+    0.9599999785423279
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Graphite_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.04600000008940697,
+    0.06199999898672104,
+    0.08699999749660492
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Night_Glass_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.017999999225139618,
+    0.0820000022649765,
+    0.14000000059604645
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Orchid_Tube_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.8600000143051147,
+    0.02500000037252903,
+    0.33000001311302185
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Oxide_Ceramic_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.3400000035762787,
+    0.1899999976158142,
+    0.1899999976158142
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Petrol_Panel_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.08500000089406967,
+    0.17499999701976776,
+    0.19499999284744263
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Rose_Glass_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.4300000071525574,
+    0.035999998450279236,
+    0.23999999463558197
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Ultraviolet_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.5099999904632568,
+    0.041999999433755875,
+    0.7699999809265137
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Vermilion_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.800000011920929,
+    0.014000000432133675,
+    0.03500000014901161
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/CP_Warm_Window_002",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.8500000238418579,
+    0.4399999976158142,
+    0.14000000059604645
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/M_City_Asphalt",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.06400000303983688,
+    0.08500000089406967,
+    0.09300000220537186
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/M_City_Curb",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.3199999928474426,
+    0.38199999928474426,
+    0.36000001430511475
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/M_City_Lane_001",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.38999998569488525,
+    0.6200000047683716,
+    0.5699999928474426
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/M_City_Paving",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.17499999701976776,
+    0.21799999475479126,
+    0.2150000035762787
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/M_City_SeabedCool",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.10499999672174454,
+    0.14499999582767487,
+    0.1509999930858612
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/M_City_SeabedSlate",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.1379999965429306,
+    0.17399999499320984,
+    0.18700000643730164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Geometry/M_City_SeabedWarm",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.14499999582767487,
+    0.1550000011920929,
+    0.14800000190734863
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Shipwreck/M_Wreck_Glass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.10000000149011612,
+    0.1599999964237213,
+    0.1599999964237213
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Shipwreck/M_Seabed_Sediment",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.33000001311302185,
+    0.3100000023841858,
+    0.27000001072883606
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Shipwreck/M_Seabed_Rock",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.2199999988079071,
+    0.20999999344348907,
+    0.20000000298023224
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/StreetLamp/M_StreetLamp_Rust",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.30000001192092896,
+    0.12999999523162842,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/StreetLamp/M_StreetLamp_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.11999999731779099,
+    0.1599999964237213,
+    0.15000000596046448
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/StreetLamp/M_StreetLamp_Lens",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    1.0,
+    0.8500000238418579,
+    0.6000000238418579
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/StreetLamp/M_StreetLamp_Hazard",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.699999988079071,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/StreetLamp/M_StreetLamp_Concrete",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.41999998688697815,
+    0.4099999964237213,
+    0.3799999952316284
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/SeaCave/M_Cave_Glow",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.20000000298023224,
+    0.800000011920929,
+    0.699999988079071
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Seafloor/BrinePool/M_Brine_Surface",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "env",
+   "rgb": [
+    0.05000000074505806,
+    0.1599999964237213,
+    0.18000000715255737
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Monsters/GiantStarfish/M_GiantStarfish",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_TankBand_Webbing",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_TankBand_Steel",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.8500000238418579,
+    0.8700000047683716
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_TankBand_Buckle",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.11999999731779099,
+    0.11999999731779099,
+    0.12999999523162842
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Sub_Chrome",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.8500000238418579,
+    0.8700000047683716
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Sub2_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3199999928474426,
+    0.3400000035762787,
+    0.36000001430511475
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Sealant_Tin",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.699999988079071,
+    0.7200000286102295,
+    0.7400000095367432
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Sealant_Stripe",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.8500000238418579,
+    0.15000000596046448
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Sealant_Label",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.25,
+    0.6200000047683716
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Sealant_Grip",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Sealant_Goo",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.550000011920929,
+    0.5699999928474426,
+    0.6000000238418579
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_ScubaTank_Paint",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.6200000047683716,
+    0.029999999329447746
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_ScubaTank_Knob",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.029999999329447746,
+    0.03500000014901161
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_ScubaTank_Chrome",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.8999999761581421,
+    0.9200000166893005
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_ScubaTank_Boot",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_ScubaTank_Band",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.8999999761581421,
+    0.8799999952316284
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Rotor_Shaft",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.699999988079071,
+    0.699999988079071,
+    0.7200000286102295
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Rotor_Insulation",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.6000000238418579,
+    0.11999999731779099,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Rotor_Core",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.18000000715255737,
+    0.18000000715255737,
+    0.20000000298023224
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Rotor_Copper",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.41999998688697815,
+    0.20000000298023224
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_Yellow",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.75,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_Steel",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.44999998807907104,
+    0.4699999988079071,
+    0.5
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_Rust",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3499999940395355,
+    0.1599999964237213,
+    0.07000000029802322
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_Rubber",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_Red",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.75,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_PCB",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.2199999988079071,
+    0.07999999821186066
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_Gold",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.699999988079071,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_GlowBlue",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.10000000149011612,
+    0.5,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_Glass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.10000000149011612,
+    0.25
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_Dark",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.054999999701976776
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_Canister",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.6200000047683716,
+    0.6800000071525574,
+    0.7200000286102295
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_Cable",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.3499999940395355,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_Brass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.6200000047683716,
+    0.25
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Part_Absorbent",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.44999998807907104,
+    0.20000000298023224,
+    0.6000000238418579
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_GlassPowder_Grain",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.41999998688697815,
+    0.699999988079071,
+    0.7799999713897705
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_GlassPowder_Fine",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8600000143051147,
+    0.8999999761581421,
+    0.9200000166893005
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_GlassPowder_Chip",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.550000011920929,
+    0.7799999713897705,
+    0.8199999928474426
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_DomeShard_Edge",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.7200000286102295,
+    0.8799999952316284,
+    0.8999999761581421
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_DomeGlass_Ring",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3499999940395355,
+    0.36000001430511475,
+    0.3799999952316284
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_DomeGlass_Gasket",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_DomeGlass_Bolt",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.75,
+    0.75,
+    0.7200000286102295
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Monsters/SeaSpider/M_SeaSpider",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_DomeGlass_Acrylic",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.550000011920929,
+    0.75,
+    0.800000011920929
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_CopperWire_Tape",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05999999865889549
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_CopperWire_Tag",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.8999999761581421,
+    0.8500000238418579
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_CopperWire_Copper",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.44999998807907104,
+    0.2199999988079071
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Battery_Rubber",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Battery_Red",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.029999999329447746,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Battery_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.800000011920929,
+    0.8199999928474426
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Battery_Hazard",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.699999988079071,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Battery_Glow",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.10000000149011612,
+    1.0,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/Meshes/M_Battery_Case",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.07999999821186066,
+    0.09000000357627869,
+    0.10000000149011612
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_TankBand_Webbing",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_TankBand_Steel",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.8500000238418579,
+    0.8700000047683716
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Battery_Case",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.07999999821186066,
+    0.09000000357627869,
+    0.10000000149011612
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Battery_Glow",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.10000000149011612,
+    1.0,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Battery_Hazard",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.699999988079071,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Battery_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.800000011920929,
+    0.8199999928474426
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Battery_Red",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.029999999329447746,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Battery_Rubber",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Part_Absorbent",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.44999998807907104,
+    0.20000000298023224,
+    0.6000000238418579
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Part_Brass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.6200000047683716,
+    0.25
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Part_Canister",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.6200000047683716,
+    0.6800000071525574,
+    0.7200000286102295
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Part_Dark",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.054999999701976776
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Part_Glass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.10000000149011612,
+    0.25
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Part_GlowBlue",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.10000000149011612,
+    0.5,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Part_Gold",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.699999988079071,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Part_PCB",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.2199999988079071,
+    0.07999999821186066
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Part_Red",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.75,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Part_Rust",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3499999940395355,
+    0.1599999964237213,
+    0.07000000029802322
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Part_Steel",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.44999998807907104,
+    0.4699999988079071,
+    0.5
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Part_Yellow",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.75,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2In_Cushion",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.30000001192092896,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2In_Floor",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.12999999523162842,
+    0.14000000059604645,
+    0.15000000596046448
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2In_FloorGuide",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.30000001192092896,
+    0.800000011920929,
+    0.8999999761581421
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2In_LED",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.9800000190734863,
+    0.949999988079071
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2In_MedGreen",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.550000011920929,
+    0.25
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2In_PanelGrey",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3199999928474426,
+    0.3400000035762787,
+    0.36000001430511475
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2In_PanelWhite",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8600000143051147,
+    0.8700000047683716,
+    0.8600000143051147
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2In_Screen",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.3499999940395355,
+    0.44999998807907104
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2In_StatusGreen",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.10000000149011612,
+    0.800000011920929,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2In_TankWhite",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.8999999761581421,
+    0.8799999952316284
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2_Antifoul",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.11999999731779099,
+    0.12999999523162842,
+    0.14000000059604645
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2_DarkMetal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05999999865889549,
+    0.06499999761581421,
+    0.07000000029802322
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2_Hazard",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.75,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2_LampLens",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.949999988079071,
+    0.8500000238418579
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3199999928474426,
+    0.3400000035762787,
+    0.36000001430511475
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2_PaintOrange",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.9200000166893005,
+    0.3199999928474426,
+    0.03999999910593033
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2_PaintWhite",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8199999928474426,
+    0.8399999737739563,
+    0.8299999833106995
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2_PanelLine",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.03999999910593033,
+    0.04500000178813934,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub2_Window",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.05000000074505806,
+    0.07000000029802322
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_SubIn_Black",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.02500000037252903,
+    0.02500000037252903,
+    0.02800000086426735
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_SubIn_Red",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub_Chrome",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.8500000238418579,
+    0.8700000047683716
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub_Crack",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.014999999664723873,
+    0.012000000104308128,
+    0.009999999776482582
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub_Glass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.05999999865889549,
+    0.07999999821186066
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub_Hull",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.550000011920929,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub_Interior",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.014999999664723873,
+    0.014999999664723873,
+    0.017999999225139618
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.11999999731779099,
+    0.12999999523162842,
+    0.14000000059604645
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub_OK",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.8500000238418579,
+    0.20000000298023224
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub_Rust",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3499999940395355,
+    0.1599999964237213,
+    0.07000000029802322
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/M_Sub_Warning",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.05000000074505806,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_TankBand_Buckle",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.11999999731779099,
+    0.11999999731779099,
+    0.12999999523162842
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Sub_Chrome",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.8500000238418579,
+    0.8700000047683716
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Sub2_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3199999928474426,
+    0.3400000035762787,
+    0.36000001430511475
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Sealant_Tin",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.699999988079071,
+    0.7200000286102295,
+    0.7400000095367432
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Sealant_Stripe",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.8500000238418579,
+    0.15000000596046448
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Sealant_Label",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.25,
+    0.6200000047683716
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Sealant_Grip",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Sealant_Goo",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.550000011920929,
+    0.5699999928474426,
+    0.6000000238418579
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Battery_Case",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.07999999821186066,
+    0.09000000357627869,
+    0.10000000149011612
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Battery_Glow",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.10000000149011612,
+    1.0,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Battery_Hazard",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.699999988079071,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Battery_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.800000011920929,
+    0.8199999928474426
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Battery_Red",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.029999999329447746,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Battery_Rubber",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Part_Absorbent",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.44999998807907104,
+    0.20000000298023224,
+    0.6000000238418579
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Part_Brass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.6200000047683716,
+    0.25
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Part_Canister",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.6200000047683716,
+    0.6800000071525574,
+    0.7200000286102295
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Part_Dark",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.054999999701976776
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Part_Glass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.10000000149011612,
+    0.25
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Part_GlowBlue",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.10000000149011612,
+    0.5,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Part_Gold",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.699999988079071,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Part_PCB",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.2199999988079071,
+    0.07999999821186066
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Part_Red",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.75,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Part_Rust",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3499999940395355,
+    0.1599999964237213,
+    0.07000000029802322
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Part_Steel",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.44999998807907104,
+    0.4699999988079071,
+    0.5
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Part_Yellow",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.75,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2In_Cushion",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.30000001192092896,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2In_Floor",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.12999999523162842,
+    0.14000000059604645,
+    0.15000000596046448
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2In_FloorGuide",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.30000001192092896,
+    0.800000011920929,
+    0.8999999761581421
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2In_LED",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.9800000190734863,
+    0.949999988079071
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2In_MedGreen",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.550000011920929,
+    0.25
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2In_PanelGrey",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3199999928474426,
+    0.3400000035762787,
+    0.36000001430511475
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2In_PanelWhite",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8600000143051147,
+    0.8700000047683716,
+    0.8600000143051147
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2In_Screen",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.3499999940395355,
+    0.44999998807907104
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2In_StatusGreen",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.10000000149011612,
+    0.800000011920929,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2In_TankWhite",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.8999999761581421,
+    0.8799999952316284
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2_Antifoul",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.11999999731779099,
+    0.12999999523162842,
+    0.14000000059604645
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2_DarkMetal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05999999865889549,
+    0.06499999761581421,
+    0.07000000029802322
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2_Hazard",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.75,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2_LampLens",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.949999988079071,
+    0.8500000238418579
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3199999928474426,
+    0.3400000035762787,
+    0.36000001430511475
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2_PaintOrange",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.9200000166893005,
+    0.3199999928474426,
+    0.03999999910593033
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2_PaintWhite",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8199999928474426,
+    0.8399999737739563,
+    0.8299999833106995
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2_PanelLine",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.03999999910593033,
+    0.04500000178813934,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub2_Window",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.05000000074505806,
+    0.07000000029802322
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_SubIn_Black",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.02500000037252903,
+    0.02500000037252903,
+    0.02800000086426735
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_SubIn_Red",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub_Chrome",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.8500000238418579,
+    0.8700000047683716
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub_Crack",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.014999999664723873,
+    0.012000000104308128,
+    0.009999999776482582
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub_Glass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.05999999865889549,
+    0.07999999821186066
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub_Hull",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.550000011920929,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub_Interior",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.014999999664723873,
+    0.014999999664723873,
+    0.017999999225139618
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.11999999731779099,
+    0.12999999523162842,
+    0.14000000059604645
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub_OK",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.8500000238418579,
+    0.20000000298023224
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub_Rust",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3499999940395355,
+    0.1599999964237213,
+    0.07000000029802322
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/NautilusMk2/Meshes/M_Sub_Warning",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.05000000074505806,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_ScubaTank_Paint",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.6200000047683716,
+    0.029999999329447746
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_ScubaTank_Knob",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.029999999329447746,
+    0.03500000014901161
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_ScubaTank_Chrome",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.8999999761581421,
+    0.9200000166893005
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_ScubaTank_Boot",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_ScubaTank_Band",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.8999999761581421,
+    0.8799999952316284
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Rotor_Shaft",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.699999988079071,
+    0.699999988079071,
+    0.7200000286102295
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Rotor_Insulation",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.6000000238418579,
+    0.11999999731779099,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Rotor_Core",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.18000000715255737,
+    0.18000000715255737,
+    0.20000000298023224
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Rotor_Copper",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.41999998688697815,
+    0.20000000298023224
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_Yellow",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.75,
+    0.05000000074505806
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_Steel",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.44999998807907104,
+    0.4699999988079071,
+    0.5
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_Rust",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3499999940395355,
+    0.1599999964237213,
+    0.07000000029802322
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_Rubber",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_Red",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.75,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_PCB",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.029999999329447746,
+    0.2199999988079071,
+    0.07999999821186066
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_Gold",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.699999988079071,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_GlowBlue",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.10000000149011612,
+    0.5,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_Glass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.10000000149011612,
+    0.25
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_Dark",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.054999999701976776
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_Canister",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.6200000047683716,
+    0.6800000071525574,
+    0.7200000286102295
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_Cable",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.3499999940395355,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_Brass",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8500000238418579,
+    0.6200000047683716,
+    0.25
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Part_Absorbent",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.44999998807907104,
+    0.20000000298023224,
+    0.6000000238418579
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_GlassPowder_Grain",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.41999998688697815,
+    0.699999988079071,
+    0.7799999713897705
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_GlassPowder_Fine",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8600000143051147,
+    0.8999999761581421,
+    0.9200000166893005
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_GlassPowder_Chip",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.550000011920929,
+    0.7799999713897705,
+    0.8199999928474426
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_DomeShard_Edge",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.7200000286102295,
+    0.8799999952316284,
+    0.8999999761581421
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_DomeGlass_Ring",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.3499999940395355,
+    0.36000001430511475,
+    0.3799999952316284
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_DomeGlass_Gasket",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_DomeGlass_Bolt",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.75,
+    0.75,
+    0.7200000286102295
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_DomeGlass_Acrylic",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.550000011920929,
+    0.75,
+    0.800000011920929
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_CopperWire_Tape",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05999999865889549
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_CopperWire_Tag",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.8999999761581421,
+    0.8500000238418579
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_CopperWire_Copper",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.44999998807907104,
+    0.2199999988079071
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Battery_Rubber",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Battery_Red",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.029999999329447746,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Battery_Metal",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.800000011920929,
+    0.800000011920929,
+    0.8199999928474426
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Battery_Hazard",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    1.0,
+    0.699999988079071,
+    0.019999999552965164
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Battery_Glow",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.10000000149011612,
+    1.0,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Salvage/M_Battery_Case",
+   "cls": "Material",
+   "param": "Param",
+   "kind": "accent",
+   "rgb": [
+    0.07999999821186066,
+    0.09000000357627869,
+    0.10000000149011612
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/UrbanPolish/M_Urban_SiltStain",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.08500000089406967,
+    0.11500000208616257,
+    0.0949999988079071
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/UrbanPolish/M_Urban_Rubber",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.026000000536441803,
+    0.03500000014901161,
+    0.03999999910593033
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/UrbanPolish/M_Urban_RoadStripe",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.5099999904632568,
+    0.6000000238418579,
+    0.5400000214576721
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/UrbanPolish/M_Urban_PaintedSteel",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.05999999865889549,
+    0.20000000298023224,
+    0.1899999976158142
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/UrbanPolish/M_Urban_Limestone",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.3799999952316284,
+    0.4300000071525574,
+    0.4300000071525574
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/UrbanPolish/M_Urban_Enamel",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.6499999761581421,
+    0.41999998688697815,
+    0.15000000596046448
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/UrbanPolish/M_Urban_DarkMetal",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.07000000029802322,
+    0.09000000357627869,
+    0.10000000149011612
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/UrbanPolish/M_Urban_Concrete",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.25999999046325684,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/UrbanPolish/M_Urban_Bronze",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.3199999928474426,
+    0.1899999976158142,
+    0.07500000298023224
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/UrbanPolish/M_Urban_Brick",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.3400000035762787,
+    0.14499999582767487,
+    0.09000000357627869
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/UrbanPolish/M_Urban_BlueGlass",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.03500000014901161,
+    0.15000000596046448,
+    0.1899999976158142
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/UrbanPolish/M_Urban_Basalt",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.07400000095367432,
+    0.10000000149011612,
+    0.10400000214576721
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Streetscape/M_City_SiltDark",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.0689999982714653,
+    0.10599999874830246,
+    0.11100000143051147
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Streetscape/M_City_SiltBand",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.10300000011920929,
+    0.14499999582767487,
+    0.1459999978542328
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Streetscape/M_City_SeabedWarm",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.14499999582767487,
+    0.1550000011920929,
+    0.14800000190734863
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Streetscape/M_City_SeabedSlate",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.1379999965429306,
+    0.17399999499320984,
+    0.18700000643730164
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Streetscape/M_City_SeabedCool",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.10499999672174454,
+    0.14499999582767487,
+    0.1509999930858612
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Streetscape/M_City_Paving",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.17499999701976776,
+    0.21799999475479126,
+    0.2150000035762787
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Streetscape/M_City_Lane",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.38999998569488525,
+    0.6200000047683716,
+    0.5699999928474426
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Streetscape/M_City_Junction",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.07900000363588333,
+    0.10300000011920929,
+    0.10899999737739563
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Streetscape/M_City_HarborGold",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.6700000166893005,
+    0.3799999952316284,
+    0.12999999523162842
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Streetscape/M_City_Curb",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.3199999928474426,
+    0.38199999928474426,
+    0.36000001430511475
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Streetscape/M_City_Crossing",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.6800000071525574,
+    0.7900000214576721,
+    0.699999988079071
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Streetscape/M_City_Asphalt",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.06400000303983688,
+    0.08500000089406967,
+    0.09300000220537186
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/M_Urban_Rubber",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.026000000536441803,
+    0.03500000014901161,
+    0.03999999910593033
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/M_Urban_PaintedSteel",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.05999999865889549,
+    0.20000000298023224,
+    0.1899999976158142
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/M_Urban_Limestone",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.3799999952316284,
+    0.4300000071525574,
+    0.4300000071525574
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/M_Urban_Enamel",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.6499999761581421,
+    0.41999998688697815,
+    0.15000000596046448
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/M_Urban_DarkMetal",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.07000000029802322,
+    0.09000000357627869,
+    0.10000000149011612
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/M_Urban_Concrete",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.25999999046325684,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/M_Urban_Cabinet",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.23000000417232513,
+    0.14000000059604645,
+    0.08500000089406967
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/M_Urban_Bronze",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.3199999928474426,
+    0.1899999976158142,
+    0.07500000298023224
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/M_Urban_Brick",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.3400000035762787,
+    0.14499999582767487,
+    0.09000000357627869
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/M_Urban_BlueGlass",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.03500000014901161,
+    0.15000000596046448,
+    0.1899999976158142
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/M_Urban_Basalt",
+   "cls": "MaterialInstanceConstant",
+   "param": "DiffuseColor",
+   "kind": "env",
+   "rgb": [
+    0.07400000095367432,
+    0.10000000149011612,
+    0.10400000214576721
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Variants/M_NeonCyan",
+   "cls": "MaterialInstanceConstant",
+   "param": "Color",
+   "kind": "env",
+   "rgb": [
+    0.05000000074505806,
+    0.949999988079071,
+    1.0
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Variants/M_HazardYellow",
+   "cls": "MaterialInstanceConstant",
+   "param": "Color",
+   "kind": "accent",
+   "rgb": [
+    0.9800000190734863,
+    0.8199999928474426,
+    0.05000000074505806
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Variants/M_ContainerRed",
+   "cls": "MaterialInstanceConstant",
+   "param": "Color",
+   "kind": "env",
+   "rgb": [
+    0.8500000238418579,
+    0.15000000596046448,
+    0.10000000149011612
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Variants/M_ContainerOrange",
+   "cls": "MaterialInstanceConstant",
+   "param": "Color",
+   "kind": "env",
+   "rgb": [
+    0.949999988079071,
+    0.41999998688697815,
+    0.05000000074505806
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Variants/M_ContainerBlue",
+   "cls": "MaterialInstanceConstant",
+   "param": "Color",
+   "kind": "env",
+   "rgb": [
+    0.07999999821186066,
+    0.2800000011920929,
+    0.8500000238418579
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Variants/M_BioGreen",
+   "cls": "MaterialInstanceConstant",
+   "param": "Color",
+   "kind": "env",
+   "rgb": [
+    0.05000000074505806,
+    0.949999988079071,
+    0.3499999940395355
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Variants/M_AlarmRed",
+   "cls": "MaterialInstanceConstant",
+   "param": "Color",
+   "kind": "accent",
+   "rgb": [
+    0.949999988079071,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "a": 1.0
+  }
+ ],
+ "export_failed": [],
+ "expression_probe": true,
+ "constants": [
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Water_Lake",
+   "node": "MaterialExpressionConstant3Vector_2",
+   "kind": "env",
+   "rgb": [
+    -1.0,
+    -1.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Water_Lake",
+   "node": "MaterialExpressionConstant3Vector_3",
+   "kind": "env",
+   "rgb": [
+    -1.0,
+    -1.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Ground_Grass",
+   "node": "MaterialExpressionConstant3Vector_9",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/Exploration/M_ExplorerWood",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.23999999463558197,
+    0.10999999940395355,
+    0.04500000178813934
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/Exploration/M_ExplorerWood",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.23999999463558197,
+    0.10999999940395355,
+    0.04500000178813934
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/Exploration/M_ExplorerSteel",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.04500000178813934,
+    0.1599999964237213,
+    0.18000000715255737
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/Exploration/M_ExplorerSteel",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.04500000178813934,
+    0.1599999964237213,
+    0.18000000715255737
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/Exploration/M_ExplorerBrass",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.6499999761581421,
+    0.4000000059604645,
+    0.14000000059604645
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Models/AbyssalCity/Interiors/Exploration/M_ExplorerBrass",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.6499999761581421,
+    0.4000000059604645,
+    0.14000000059604645
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/UrbanPolish/M_Urban_SiltStain",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.08500000089406967,
+    0.11500000208616257,
+    0.0949999988079071
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/UrbanPolish/M_Urban_RoadStripe",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.5099999904632568,
+    0.6000000238418579,
+    0.5400000214576721
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/UrbanPolish/M_Urban_RoadStripe",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.02500000037252903,
+    0.03200000151991844,
+    0.026000000536441803
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/UrbanPolish/M_CityInteriorCutaway",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.03999999910593033,
+    0.15000000596046448,
+    0.1899999976158142
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Wood_Walnut",
+   "node": "MaterialExpressionConstant3Vector_30",
+   "kind": "env",
+   "rgb": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Wood_Pine",
+   "node": "MaterialExpressionConstant3Vector_29",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Wood_Pine",
+   "node": "MaterialExpressionConstant3Vector_30",
+   "kind": "env",
+   "rgb": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Wood_Oak",
+   "node": "MaterialExpressionConstant3Vector_30",
+   "kind": "env",
+   "rgb": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Wood_Floor_Walnut_Polished",
+   "node": "MaterialExpressionConstant3Vector_10",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Water_Ocean",
+   "node": "MaterialExpressionConstant3Vector_4",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Water_Ocean",
+   "node": "MaterialExpressionConstant3Vector_22",
+   "kind": "env",
+   "rgb": [
+    -1.0,
+    -1.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Tech_Hex_Tile",
+   "node": "MaterialExpressionConstant3Vector_7",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Tech_Checker_Dot",
+   "node": "MaterialExpressionConstant3Vector_7",
+   "kind": "env",
+   "rgb": [
+    0.25,
+    0.25,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Tech_Checker_Dot",
+   "node": "MaterialExpressionConstant3Vector_8",
+   "kind": "env",
+   "rgb": [
+    0.5,
+    0.5,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Tech_Checker_Dot",
+   "node": "MaterialExpressionConstant3Vector_10",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Rock_Slate",
+   "node": "MaterialExpressionConstant3Vector_14",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Rock_Slate",
+   "node": "MaterialExpressionConstant3Vector_15",
+   "kind": "env",
+   "rgb": [
+    0.6349999904632568,
+    0.6349999904632568,
+    0.6349999904632568
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Rock_Sandstone",
+   "node": "MaterialExpressionConstant3Vector_20",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Rock_Sandstone",
+   "node": "MaterialExpressionConstant3Vector_21",
+   "kind": "env",
+   "rgb": [
+    0.6349999904632568,
+    0.6349999904632568,
+    0.6349999904632568
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Rock_Marble_Polished",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.5,
+    0.5,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Rock_Marble_Polished",
+   "node": "MaterialExpressionConstant3Vector_4",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Rock_Basalt",
+   "node": "MaterialExpressionConstant3Vector_6",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Rock_Basalt",
+   "node": "MaterialExpressionConstant3Vector_15",
+   "kind": "env",
+   "rgb": [
+    0.6349999904632568,
+    0.6349999904632568,
+    0.6349999904632568
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Metal_Steel",
+   "node": "MaterialExpressionConstant3Vector_27",
+   "kind": "env",
+   "rgb": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Metal_Rust",
+   "node": "MaterialExpressionConstant3Vector_3",
+   "kind": "env",
+   "rgb": [
+    -1.0,
+    -1.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Metal_Rust",
+   "node": "MaterialExpressionConstant3Vector_20",
+   "kind": "env",
+   "rgb": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Metal_Gold",
+   "node": "MaterialExpressionConstant3Vector_18",
+   "kind": "env",
+   "rgb": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Metal_Copper",
+   "node": "MaterialExpressionConstant3Vector_18",
+   "kind": "env",
+   "rgb": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Metal_Burnished_Steel",
+   "node": "MaterialExpressionConstant3Vector_18",
+   "kind": "env",
+   "rgb": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Ground_Moss",
+   "node": "MaterialExpressionConstant3Vector_5",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Ground_Gravel",
+   "node": "MaterialExpressionConstant3Vector_4",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Concrete_Poured",
+   "node": "MaterialExpressionConstant3Vector_23",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Concrete_Poured",
+   "node": "MaterialExpressionConstant3Vector_24",
+   "kind": "env",
+   "rgb": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Concrete_Panels",
+   "node": "MaterialExpressionConstant3Vector_29",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Concrete_Panels",
+   "node": "MaterialExpressionConstant3Vector_30",
+   "kind": "env",
+   "rgb": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Concrete_Grime",
+   "node": "MaterialExpressionConstant3Vector_7",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_CobbleStone_Smooth",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Brick_Hewn_Stone",
+   "node": "MaterialExpressionConstant3Vector_8",
+   "kind": "env",
+   "rgb": [
+    0.20000000298023224,
+    0.20000000298023224,
+    0.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Brick_Cut_Stone",
+   "node": "MaterialExpressionConstant3Vector_6",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Brick_Cut_Stone",
+   "node": "MaterialExpressionConstant3Vector_7",
+   "kind": "env",
+   "rgb": [
+    0.20000000298023224,
+    0.20000000298023224,
+    0.20000000298023224
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Brick_Clay_Old",
+   "node": "MaterialExpressionConstant3Vector_20",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Brick_Clay_Old",
+   "node": "MaterialExpressionConstant3Vector_21",
+   "kind": "env",
+   "rgb": [
+    0.20000000298023224,
+    0.20000000298023224,
+    0.20000000298023224
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Surfaces/M_Brick_Clay_New",
+   "node": "MaterialExpressionConstant3Vector_8",
+   "kind": "env",
+   "rgb": [
+    0.20000000298023224,
+    0.20000000298023224,
+    0.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_SiltDark",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.0689999982714653,
+    0.10599999874830246,
+    0.11100000143051147
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_SiltBand",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.10300000011920929,
+    0.14499999582767487,
+    0.1459999978542328
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_SeabedWarm",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.14499999582767487,
+    0.1550000011920929,
+    0.14800000190734863
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_SeabedSlate",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.1379999965429306,
+    0.17399999499320984,
+    0.18700000643730164
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_SeabedCool",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.10499999672174454,
+    0.14499999582767487,
+    0.1509999930858612
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_Paving",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.17499999701976776,
+    0.21799999475479126,
+    0.2150000035762787
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_Lane",
+   "node": "MaterialExpressionConstant3Vector_2",
+   "kind": "env",
+   "rgb": [
+    0.38999998569488525,
+    0.6200000047683716,
+    0.5699999928474426
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_Lane",
+   "node": "MaterialExpressionConstant3Vector_3",
+   "kind": "env",
+   "rgb": [
+    0.039000000804662704,
+    0.06199999898672104,
+    0.05700000002980232
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_Junction",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.07900000363588333,
+    0.10300000011920929,
+    0.10899999737739563
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_HarborGold",
+   "node": "MaterialExpressionConstant3Vector_2",
+   "kind": "env",
+   "rgb": [
+    0.6700000166893005,
+    0.3799999952316284,
+    0.12999999523162842
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_HarborGold",
+   "node": "MaterialExpressionConstant3Vector_3",
+   "kind": "env",
+   "rgb": [
+    0.06700000166893005,
+    0.03799999877810478,
+    0.013000000268220901
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_Curb",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.3199999928474426,
+    0.38199999928474426,
+    0.36000001430511475
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_Crossing",
+   "node": "MaterialExpressionConstant3Vector_2",
+   "kind": "env",
+   "rgb": [
+    0.6800000071525574,
+    0.7900000214576721,
+    0.699999988079071
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_Crossing",
+   "node": "MaterialExpressionConstant3Vector_3",
+   "kind": "env",
+   "rgb": [
+    0.06800000369548798,
+    0.07900000363588333,
+    0.07000000029802322
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Streetscape/M_City_Asphalt",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.06400000303983688,
+    0.08500000089406967,
+    0.09300000220537186
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_StreetEdge",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.12999999523162842,
+    0.20999999344348907,
+    0.21699999272823334
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_ReflectiveWhite",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.5600000023841858,
+    0.7099999785423279,
+    0.699999988079071
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_ReflectiveWhite",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.04479999840259552,
+    0.0568000003695488,
+    0.0560000017285347
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_ReflectiveGold",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.6499999761581421,
+    0.3199999928474426,
+    0.07400000095367432
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_ReflectiveGold",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.06499999761581421,
+    0.03200000151991844,
+    0.007400000002235174
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_NightGlass",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.05700000002980232,
+    0.14100000262260437,
+    0.164000004529953
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_Magenta",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.7400000095367432,
+    0.10199999809265137,
+    0.30000001192092896
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_Magenta",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.9620000123977661,
+    0.13259999454021454,
+    0.38999998569488525
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_Foundation",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.0949999988079071,
+    0.13199999928474426,
+    0.14300000667572021
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_Cyan",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.02199999988079071,
+    0.5199999809265137,
+    0.6800000071525574
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_Cyan",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.040699999779462814,
+    0.9620000123977661,
+    1.2580000162124634
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_Amber",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.9399999976158142,
+    0.33000001311302185,
+    0.07000000029802322
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/NeonDistrict/M_Neon_Amber",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    1.4570000171661377,
+    0.5115000009536743,
+    0.10849999636411667
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Interiors/M_Urban_Rubber",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.026000000536441803,
+    0.03500000014901161,
+    0.03999999910593033
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Interiors/M_Urban_PaintedSteel",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.05999999865889549,
+    0.20000000298023224,
+    0.1899999976158142
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Interiors/M_Urban_Limestone",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.3799999952316284,
+    0.4300000071525574,
+    0.4300000071525574
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Interiors/M_Urban_Enamel",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.6499999761581421,
+    0.41999998688697815,
+    0.15000000596046448
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Interiors/M_Urban_DarkMetal",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.07000000029802322,
+    0.09000000357627869,
+    0.10000000149011612
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Interiors/M_Urban_Concrete",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.25999999046325684,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Interiors/M_Urban_Cabinet",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.23000000417232513,
+    0.14000000059604645,
+    0.08500000089406967
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Interiors/M_Urban_Bronze",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.3199999928474426,
+    0.1899999976158142,
+    0.07500000298023224
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Interiors/M_Urban_Brick",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.3400000035762787,
+    0.14499999582767487,
+    0.09000000357627869
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Interiors/M_Urban_BlueGlass",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.03500000014901161,
+    0.15000000596046448,
+    0.1899999976158142
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Interiors/M_Urban_BlueGlass",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.00800000037997961,
+    0.03500000014901161,
+    0.04500000178813934
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Interiors/M_Urban_Basalt",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.07400000095367432,
+    0.10000000149011612,
+    0.10400000214576721
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Effects/M_Heat_Distortion",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Effects/M_Burst",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/Materials/AbyssalCity/Blueprints/M_LightStage_Skybox_Master",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Warm_Window",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.8500000238418579,
+    0.4399999976158142,
+    0.14000000059604645
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Vermilion",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.800000011920929,
+    0.014000000432133675,
+    0.03500000014901161
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Ultraviolet",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.5099999904632568,
+    0.041999999433755875,
+    0.7699999809265137
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Rose_Glass",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.4300000071525574,
+    0.035999998450279236,
+    0.23999999463558197
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Petrol_Panel",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.08500000089406967,
+    0.17499999701976776,
+    0.19499999284744263
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Harbor/Berth/M_BerthAmber",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.5199999809265137,
+    0.25999999046325684,
+    0.04500000178813934
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Harbor/Berth/M_BerthCyan",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.07000000029802322,
+    0.550000011920929,
+    0.6800000071525574
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Harbor/Berth/M_BerthCyan",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.12600000202655792,
+    0.9900000095367432,
+    1.2239999771118164
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Harbor/Berth/M_BerthGraphite",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.03400000184774399,
+    0.05999999865889549,
+    0.06800000369548798
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Harbor/Berth/M_BerthIvory",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.5600000023841858,
+    0.6800000071525574,
+    0.6499999761581421
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Harbor/Berth/M_BerthSteel",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.17000000178813934,
+    0.25,
+    0.25999999046325684
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Oxide_Ceramic",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.3400000035762787,
+    0.1899999976158142,
+    0.1899999976158142
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Orchid_Tube",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.8600000143051147,
+    0.02500000037252903,
+    0.33000001311302185
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Night_Glass",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.017999999225139618,
+    0.0820000022649765,
+    0.14000000059604645
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Holo_Display",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.4399999976158142,
+    0.04500000178813934,
+    0.5600000023841858
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Graphite",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.04600000008940697,
+    0.06199999898672104,
+    0.08699999749660492
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Cyan_Tube",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.012000000104308128,
+    0.7900000214576721,
+    0.9599999785423279
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Concrete_Shadow",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.13500000536441803,
+    0.125,
+    0.1550000011920929
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Concrete",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.2849999964237213,
+    0.2750000059604645,
+    0.30000001192092896
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Brushed_Alloy",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.3199999928474426,
+    0.3700000047683716,
+    0.4000000059604645
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Terrain/Materials/CP_Amber_Furnace",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    1.0,
+    0.1899999976158142,
+    0.012000000104308128
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_RustStreak",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.44999998807907104,
+    0.17000000178813934,
+    0.05000000074505806
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_RustPatch",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.36000001430511475,
+    0.12999999523162842,
+    0.03999999910593033
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_RustHeavy",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.12999999523162842,
+    0.05000000074505806,
+    0.019999999552965164
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_Rust",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.3499999940395355,
+    0.1599999964237213,
+    0.07000000029802322
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_MetalCorroded",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.12999999523162842,
+    0.10999999940395355,
+    0.09000000357627869
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_LampBroken",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.029999999329447746,
+    0.03500000014901161,
+    0.03500000014901161
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_InteriorWallWrecked",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.30000001192092896,
+    0.2800000011920929,
+    0.2199999988079071
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_Interior",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.014999999664723873,
+    0.014999999664723873,
+    0.017999999225139618
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_HullWrecked",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.6000000238418579,
+    0.3799999952316284,
+    0.07999999821186066
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_Glass",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.019999999552965164,
+    0.05999999865889549,
+    0.07999999821186066
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_Crack",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.014999999664723873,
+    0.012000000104308128,
+    0.009999999776482582
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_Chrome",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.8500000238418579,
+    0.8500000238418579,
+    0.8700000047683716
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_Cable",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.699999988079071,
+    0.07999999821186066,
+    0.029999999329447746
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_BarnaclePurple",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.36000001430511475,
+    0.27000001072883606,
+    0.3400000035762787
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_BarnaclePink",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.6600000262260437,
+    0.46000000834465027,
+    0.4000000059604645
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_BarnacleOpening",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.05000000074505806,
+    0.029999999329447746,
+    0.03999999910593033
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_Barnacle",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.7200000286102295,
+    0.6800000071525574,
+    0.5799999833106995
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_Sub_Algae",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.05000000074505806,
+    0.10999999940395355,
+    0.029999999329447746
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Submarines/Materials/M_DomeShard_Edge",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.7200000286102295,
+    0.8799999952316284,
+    0.8999999761581421
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/ServiceHubFinal/M_ServiceHub_Signal",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.11999999731779099,
+    1.5,
+    1.0499999523162842
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/RepairBay/Materials/M_KrakenGripSkin_001",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.04500000178813934,
+    0.006000000052154064,
+    0.008999999612569809
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/RepairBay/Materials/M_KrakenGripSkin_001",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.2199999988079071,
+    0.06499999761581421,
+    0.10000000149011612
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/RepairBay/Materials/M_KrakenGripSuckers_001",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.47999998927116394,
+    0.30000001192092896,
+    0.33000001311302185
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/RepairBay/Materials/M_BaySteel",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.09000000357627869,
+    0.15000000596046448,
+    0.1899999976158142
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/RepairBay/Materials/M_BaySignal",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.11999999731779099,
+    0.6499999761581421,
+    0.47999998927116394
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/RepairBay/Materials/M_BayRubber",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.02500000037252903,
+    0.03500000014901161,
+    0.03999999910593033
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/RepairBay/Materials/M_BayIvory",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.6700000166893005,
+    0.7300000190734863,
+    0.6899999976158142
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/RepairBay/Materials/M_BayAmber",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.8600000143051147,
+    0.4300000071525574,
+    0.06499999761581421
+   ],
+   "a": 0.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Presentation/M_StreetLamp_Rust",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.30000001192092896,
+    0.12999999523162842,
+    0.05000000074505806
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Presentation/M_StreetLamp_Rust",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.30000001192092896,
+    0.12999999523162842,
+    0.05000000074505806
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Presentation/M_StreetLamp_Metal",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.11999999731779099,
+    0.1599999964237213,
+    0.15000000596046448
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Presentation/M_StreetLamp_Metal",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.11999999731779099,
+    0.1599999964237213,
+    0.15000000596046448
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Presentation/M_StreetLamp_Lens",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    1.0,
+    0.8500000238418579,
+    0.6000000238418579
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Presentation/M_StreetLamp_Hazard",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "accent",
+   "rgb": [
+    0.8999999761581421,
+    0.699999988079071,
+    0.05000000074505806
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Presentation/M_StreetLamp_Concrete",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.41999998688697815,
+    0.4099999964237213,
+    0.3799999952316284
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Presentation/M_StreetLamp_Concrete",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.41999998688697815,
+    0.4099999964237213,
+    0.3799999952316284
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Presentation/M_InteractionSpark",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.20000000298023224,
+    0.6499999761581421,
+    0.47999998927116394
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Presentation/M_InteractionSpark",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.20000000298023224,
+    0.6499999761581421,
+    0.47999998927116394
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Presentation/M_InteractionGround",
+   "node": "MaterialExpressionConstant3Vector_0",
+   "kind": "env",
+   "rgb": [
+    0.20000000298023224,
+    0.6499999761581421,
+    0.47999998927116394
+   ],
+   "a": 1.0
+  },
+  {
+   "path": "/Game/IntegratedCity/Presentation/M_InteractionGround",
+   "node": "MaterialExpressionConstant3Vector_1",
+   "kind": "env",
+   "rgb": [
+    0.20000000298023224,
+    0.6499999761581421,
+    0.47999998927116394
+   ],
+   "a": 1.0
+  }
+ ]
+}

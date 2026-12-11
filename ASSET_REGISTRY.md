@@ -51,3 +51,11 @@ ST-032 정비소6메시(6462tri)와 M_ServiceHub_Signal 발광 재질을 원본 
 ## 2026-12-01 UI 파일 동기화
 
 GitHub 3316a06의 변경 31개: 장비 이미지·NanumPen 글꼴/라이선스·결과 WebM 3개·HTML/JS/CSS. 신규/수정 LFS 이미지 17개 검증. 기존 맵·메시·리그·애니메이션 에셋/GUID 보존. 전후 UI 및 원본 해시는 `GitHubUI20261201/integration.json`과 `Before/Content/UI`를 따른다.
+## ST-065 · 장식 소품 및 1인칭 클립
+
+Harbor_Mk2 맵에서 배치 액터 86개를 제거했다. 해당 액터와 원본 맵 복구 자료는 `Saved/Automation/Review/ST065/remove.json`과 `Before`에 있다. `FP_*` 애니메이션 7개를 기존 잠수부 스켈레톤에 제자리 임포트했다. 기존 메시는 33,280 tris, 기존 스켈레톤은 23본이다. 확인용 뼈 각도는 `ST065/asset-reload.json`에 있다.
+
+## ST-066 · 1인칭 장갑
+
+전용 `SK_Diver_FP`와 별도 스켈레톤, 장갑 재질 3종, 동작 7개를 `Content/IntegratedCity/Player/FirstPerson/Articulated`에 추가했다. 장갑당 19,324 tris이며 양손 손가락 관절 30개, 장비 파지 뼈 1개를 사용한다. Blender 검수는 `Saved/Automation/Review/ST066/glove-qa.json`과 다각도 리뷰 시트에 있다. 게임 머리 높이에 있는 스킨드 소품이라 바닥 기준 높이 경고는 의도된 바인드 위치로 처리했다.
+

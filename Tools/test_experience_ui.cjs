@@ -8,7 +8,7 @@ vm.runInContext(fs.readFileSync(path.join(__dirname,'../Content/UI/scripts/exper
 let html=vm.runInContext('menuHTML()',ctx);assert.ok(html.includes('data-menu="resume"'));assert.ok(html.includes('data-menu="settings"')&&html.includes('data-menu="help"')&&html.includes('data-menu="journal"'));
 assert.ok(html.includes('월드·산소·추격은 멈춰 있습니다'));
 ctx.menuPanel='settings';html=vm.runInContext('menuPanelHTML()',ctx);assert.ok(html.includes('data-control="sensitivity"')&&html.includes('data-control="invertY"')&&html.includes('data-control="shake"'));assert.ok(vm.runInContext('menuHTML()',ctx).includes('inert'));
-ctx.menuPanel='help';html=vm.runInContext('menuPanelHTML()',ctx);assert.ok(html.includes('data-help-tab="basics"'));assert.ok(html.includes('tutorial_restart'));
+ctx.menuPanel='help';html=vm.runInContext('menuPanelHTML()',ctx);assert.ok(html.includes('data-help-tab="basics"'));assert.ok(html.includes('tutorial_restart'));assert.ok(html.includes('마우스 / F5')&&html.includes('1인칭·쿼터뷰 시점 전환'));
 const snapshot=vm.runInContext('saveSummaryHTML({available:true,savedAt:"2026-11-28T01:00:00Z",elapsed:120,repaired:2,parts:[1,2,3]},"잠수함 중간 저장")',ctx);assert.ok(snapshot.includes('2 / 3')&&snapshot.includes('전력 1')&&snapshot.includes('선체 2')&&snapshot.includes('추진 3'));
 ctx.state.journal=['은행 · 보급함 1/1 · 확인 완료'];ctx.menuPanel='journal';assert.ok(vm.runInContext('menuPanelHTML()',ctx).includes('확인 완료'));
 ctx.menuPanel='';ctx.state.pauseMenu=false;ctx.state.hasCheckpoint=false;assert.match(vm.runInContext('menuHTML()',ctx),/data-menu="checkpoint" disabled/);

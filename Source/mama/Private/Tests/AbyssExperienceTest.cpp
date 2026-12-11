@@ -39,18 +39,6 @@ void AAbyssGameMode::RunExperienceCheck()
     bHasStarted=true;bMenu=false;OpenPauseMenu();Tick(2.f);
     Check(bMenu&&bPauseMenu&&Elapsed==Time&&Oxygen==Air,TEXT("Pause freezes world progression and oxygen"));ResumeFromPause();
     Check(!bMenu&&!bPauseMenu&&P->GetActorLocation().Equals(Original),TEXT("Resume keeps current run and position without loading"));
-    const auto* Bay=CityInteriors.FindByPredicate([](const FAbyssCityInterior& R){return R.Roof&&R.Roof->ActorHasTag(TEXT("AbyssInterior_RepairBay"));});
-    const FAbyssCityWall* Gantry=Bay?Bay->Walls.FindByPredicate([](const FAbyssCityWall& W){return W.Component&&W.Component->GetStaticMesh()&&W.Component->GetStaticMesh()->GetName()==TEXT("SM_RepairBay_Gantry");}):nullptr;
-    Check(Gantry&&Gantry->OriginalMaterials.Num()>0,TEXT("Repair bay gantry participates in the existing cutaway"));
-    if(Gantry)
-    {
-        const auto Collision=Gantry->Component->GetCollisionEnabled();
-        P->SetActorLocation(FVector(Bay->Center.X,Bay->Center.Y,74));UpdateBuilding();
-        Check(Gantry->Component->GetMaterial(0)==CityWallGlass&&Gantry->Component->GetCollisionEnabled()==Collision,TEXT("Inside bay gantry becomes transparent without changing collision"));
-        P->SetActorLocation(FVector(Bay->Center.X+Bay->Extent.X+100,Bay->Center.Y,74));UpdateBuilding();
-        Check(Gantry->Component->GetMaterial(0)==Gantry->OriginalMaterials[0],TEXT("Leaving bay restores gantry original material"));
-        P->SetActorLocation(Original);UpdateBuilding();
-    }
     auto SavedSites=Sites;Sites.Empty();
     FAbyssSite Site;Site.Kind=FAbyssSite::LootCache;Site.Position=CheckpointPosition+FVector(40,0,70);Site.Name=TEXT("fixture");Sites.Add(Site);
     P->SetActorLocation(CheckpointPosition+FVector(0,0,70));Check(InteractionTarget()==-2,TEXT("Closest checkpoint takes focus"));
@@ -64,9 +52,12 @@ void AAbyssGameMode::RunExperienceCheck()
     NoticeTime=0;Notify(TEXT("new info"));Check(Notice==TEXT("new info"),TEXT("Routine notices resume after the urgent warning expires"));bSmokeTest=true;
 // [AI: ChatGPT] 시작 - 피격 표시와 무적 시간 분리 회귀 검사
     const float SavedHealth=Health;Health=100;DamageCooldown=0;Experience->LoadGrace=0;
+    // 정비소 안에서는 피해가 없으므로(확장된 정비소가 시작 지점을 포함) 정비소 밖 회수 지점에서 검사한다.
+    const FVector HurtFrom=P->GetActorLocation();
+    for(const auto& Salvage:Sites)if(Salvage.Kind<3){P->SetActorLocation(Salvage.Position);if(!IsInRepairBay())break;}
     DamageDiver(5);Check(Health==95&&HurtFeedbackRemaining>0,TEXT("Actual damage starts the red-edge feedback"));
     DamageCooldown=100;HurtFeedbackRemaining=0;DamageDiver(5);
-    Check(Health==95&&HurtFeedbackRemaining==0,TEXT("Invulnerability alone cannot create a false hit overlay"));Health=SavedHealth;
+    Check(Health==95&&HurtFeedbackRemaining==0,TEXT("Invulnerability alone cannot create a false hit overlay"));Health=SavedHealth;P->SetActorLocation(HurtFrom);
 // [AI] 끝
     SmokeStage=-99;UE_LOG(LogTemp,Display,TEXT("EXPERIENCE_TEST %s (%d checks)"),Passed?TEXT("ALL PASSED"):TEXT("FAILED"),Checks);FPlatformMisc::RequestExitWithStatus(false,Passed?0:1);
 }

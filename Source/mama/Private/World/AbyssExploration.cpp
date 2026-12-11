@@ -81,8 +81,14 @@ bool AAbyssGameMode::SpawnCacheAmbush(int32 SiteIndex)
         break;
     }
     if (!bFound) return false;
-    auto* Model = LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/IntegratedCity/Monsters/GiantIsopod/SK_GiantIsopod"));
-    auto* Walk = LoadObject<UAnimSequence>(nullptr,TEXT("/Game/IntegratedCity/Monsters/GiantIsopod/SK_GiantIsopod_Anim_Armature_IS_Walk"));
+    // 바닥 기는 술래 3종(GitHub 2026-11-30 원본)을 탐색 지점마다 번갈아 배치. 같은 AI·접두사 규칙(Idle/Search/Attack)을 쓴다.
+    static const TCHAR* Crawlers[][2]={
+        {TEXT("/Game/IntegratedCity/Monsters/GiantIsopod/SK_GiantIsopod"),TEXT("/Game/IntegratedCity/Monsters/GiantIsopod/SK_GiantIsopod_Anim_Armature_IS_Walk")},
+        {TEXT("/Game/IntegratedCity/Monsters/GiantStarfish/SK_GiantStarfish"),TEXT("/Game/IntegratedCity/Monsters/GiantStarfish/SK_GiantStarfish_Anim_Armature_Armature_Armature_SF_Walk")},
+        {TEXT("/Game/IntegratedCity/Monsters/SeaSpider/SK_SeaSpider"),TEXT("/Game/IntegratedCity/Monsters/SeaSpider/SK_SeaSpider_Anim_Armature_Armature_Armature_SS_Walk")}};
+    const int32 Kind=SiteIndex%UE_ARRAY_COUNT(Crawlers);
+    auto* Model = LoadObject<USkeletalMesh>(nullptr,Crawlers[Kind][0]);
+    auto* Walk = LoadObject<UAnimSequence>(nullptr,Crawlers[Kind][1]);
     if (!ensure(Model && Walk)) return false;
     const FBoxSphereBounds Bounds = Model->GetBounds();
     const float Scale = 140.f / FMath::Max(1.f,2*FMath::Max(Bounds.BoxExtent.X,Bounds.BoxExtent.Y));

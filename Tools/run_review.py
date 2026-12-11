@@ -24,10 +24,10 @@ shipping = '--shipping' in sys.argv
 package_root=Path.home()/('EscapeSeaRelease/Build/Windows' if '--release' in sys.argv else 'MamaCityBlender/PackageBuild/Package/Windows')
 package_exe = package_root/'mama/Binaries/Win64'/('mama-Win64-Shipping.exe' if shipping else 'mama.exe')
 package_userdir=Path.home()/'MamaCityBlender/PackageReview'/label
-if shipping and (not package or mode not in ('pickupreview','repairsense','consistency')):raise SystemExit('Shipping checks require a supported JSON review mode')
+if shipping and (not package or mode not in ('pickupreview','repairsense','consistency','fpfilm')):raise SystemExit('Shipping checks require a supported JSON review mode')
 if '--release' in sys.argv and not package:raise SystemExit('--release requires --package')
 if package:
-    if mode not in ('input','presentation','checkpoint','escape','balance','pickupreview','repairsense','consistency'):
+    if mode not in ('input','presentation','checkpoint','escape','balance','pickupreview','repairsense','consistency','fpfilm'):
         raise SystemExit('Unsupported package check')
     if not package_exe.is_file():raise SystemExit('Build the package before running package checks')
 if '--sync-pso' in sys.argv and not package:raise SystemExit('--sync-pso is a package diagnostic only')
@@ -35,7 +35,7 @@ flags = {'movement':'AbyssMovementCheck', 'harbor':'', 'input':'AbyssInputCheck'
          'exploration':'AbyssExplorationCheck', 'visual':'AbyssExplorationCheck',
          'audit':'AbyssAuditCheck', 'lobby':'AbyssLobbyCheck', 'balance':'AbyssBalanceCheck',
          'checkpoint':'AbyssCheckpointCheck', 'experience':'AbyssExperienceCheck',
-         'drone':'AbyssDroneCheck', 'presentation':'AbyssPresentationCheck', 'escape':'AbyssEscapeCheck', 'census':'AbyssCensusCheck', 'route':'AbyssRouteReview', 'demo':'AbyssDemoReel', 'unit':'', 'manual':'', 'material':'', 'materialverify':''}
+         'drone':'AbyssDroneCheck', 'presentation':'AbyssPresentationCheck', 'escape':'AbyssEscapeCheck', 'census':'AbyssCensusCheck', 'route':'AbyssRouteReview', 'unit':'', 'manual':'', 'material':'', 'materialverify':''}
 flags.update({'monsterplan':'','monsterapply':'','monsterretry':'','posebefore':'','poseafter':'','gpuunits':'','gpuframes':'','gpubatchtest':'','compose':'','mediatools':''})
 flags['videocheck']=''
 flags['rigreview']='AbyssRigRecheck'
@@ -56,7 +56,7 @@ flags['v4motiongpu']=''
 flags['v4verify']=''
 flags['v4compare']=''
 flags['layoutvisual']='AbyssCensusCheck'
-flags.update({'baylightapply':'','baylightverify':'','bayvisual':'AbyssCensusCheck'})
+flags.update({'baylightapply':'','baylightverify':'','bayvisual':'AbyssCensusCheck','propsvisual':'AbyssCensusCheck'})
 flags.update({'patrolreview':'AbyssRigRecheck','patrolgpu':''})
 flags['wreckaccess']=''
 flags['caveclearance']=''
@@ -81,6 +81,23 @@ flags['servicehubmaterialfix']=''
 flags['servicehubglow']=''
 flags['cockpitalign']=''
 flags['escapearms']=''
+flags['toneinspect']=''
+flags['substageapply']=''
+flags['toneapply']=''
+flags['labelfont']=''
+flags['departprobe']=''
+flags['bayaudit']=''
+flags['bayexpand']=''
+flags['interiorkit']=''
+flags['mataudit']=''
+flags['matinspect']=''
+flags['mapinspect']=''
+flags['propsimport']=''
+flags['bayfix']=''
+flags['weathering']=''
+flags['fpimport']=''
+flags['fpfilm']='AbyssCensusCheck'
+flags['bayprobe']=''
 flags['consistency']='AbyssConsistencyCheck'
 if mode not in flags:
     raise SystemExit('Unknown review mode')
@@ -91,46 +108,39 @@ def user_saves():
     return {str(p):hashlib.sha256(p.read_bytes()).hexdigest()
             for folder in folders for p in folder.rglob('*') if p.is_file()}
 before = user_saves()
-if mode=='demo':
-    # [AI: ChatGPT] 시작 - 기존 촬영·완성 영상 보존
-    previous=record/'Demo/frames'
-    if previous.exists():
-        archive=record/'DemoRuns'/datetime.now().strftime('%Y%m%d_%H%M%S_%f')
-        archive.mkdir(parents=True,exist_ok=False)
-        assert previous.resolve().is_relative_to(record.resolve()) and archive.resolve().is_relative_to(record.resolve())
-        shutil.move(str(previous),str(archive/'frames'))
-        for name in ('marks.json','positions.json','gpu_frame_qa.json'):
-            if (record/'Demo'/name).exists():shutil.copy2(record/'Demo'/name,archive/name)
-    # [AI] 끝
 log = record / (label + '.log')
 args = [str(engine), (root/'mama.uproject').as_posix(), '-game', '-AbyssSmokeTest', '-AbyssReviewCheck',
         '-unattended', '-nosound', '-onethread', '-ExecCmds=t.MaxFPS 30', '-abslog='+log.as_posix()]
 if flags[mode]: args.append('-'+flags[mode])
-if mode in ('visual','manual','census','route','demo','rigreview','pickupreview','divermotion','layoutvisual','v4motion','bayvisual','repairsense'):
+if mode in ('visual','manual','census','route','demo','rigreview','pickupreview','divermotion','layoutvisual','v4motion','bayvisual','propsvisual','repairsense'):
     args.remove('-onethread');args.remove('-ExecCmds=t.MaxFPS 30')
     args += ['-ExecCmds=t.MaxFPS 60',
              '-AbyssProfile','-windowed','-ResX=1280','-ResY=720']
-    if mode in ('visual','census','route','demo','rigreview','pickupreview','divermotion','layoutvisual','v4motion','bayvisual','repairsense'):
+    if mode in ('visual','census','route','demo','rigreview','pickupreview','divermotion','layoutvisual','v4motion','bayvisual','propsvisual','repairsense'):
         args.append('-RenderOffscreen')
-        if mode in ('census','route','demo','rigreview','pickupreview','divermotion','layoutvisual','v4motion','bayvisual','repairsense'):args.remove('-AbyssSmokeTest')
-        if mode=='demo':args+=['-BENCHMARK','-FPS=30']
+        if mode in ('census','route','demo','rigreview','pickupreview','divermotion','layoutvisual','v4motion','bayvisual','propsvisual','repairsense'):args.remove('-AbyssSmokeTest')
     else:
         args.remove('-AbyssSmokeTest');args.remove('-unattended');args.remove('-nosound')
 else: args.append('-nullrhi')
 if '--cef-debug' in sys.argv and not package:args.append('-cefdebug=9333')
+if mode=='manual' and '--background' in sys.argv:args+=['-RenderOffscreen','-unattended','-nosound']
 if mode=='repairsense' and '--servicehub' in sys.argv:args.append('-AbyssServiceHubReview')
 if mode=='repairsense' and '--shots-only' in sys.argv:args.append('-AbyssFinaleShots')
 if mode=='repairsense' and '--threat' in sys.argv:args.append('-AbyssThreatReview')
 if mode=='repairsense' and '--optimization' in sys.argv:args.append('-AbyssOptimizationReview')
 if mode=='repairsense' and '--diver-comfort' in sys.argv:args.append('-AbyssDiverComfortReview')
 if mode=='repairsense' and '--finale' in sys.argv:args.append('-AbyssFinaleReview')
-if mode=='repairsense' and '--comfort' in sys.argv:args.append('-AbyssComfortReview')
+if mode=='repairsense' and '--film' in sys.argv:args.append('-AbyssFinaleFilm')
 if mode=='pickupreview':
     args.append('-AbyssPickupReview')
     if '--small' in sys.argv:args=[a.replace('-ResX=1280','-ResX=1024').replace('-ResY=720','-ResY=576') for a in args]
 if mode=='divermotion':args.append('-AbyssDiverMotionReview')
 if mode=='layoutvisual':args.append('-AbyssStreetLayoutReview')
 if mode=='bayvisual':args+=['-AbyssStreetLayoutReview','-AbyssBayLightReview']
+if mode=='propsvisual':args+=['-AbyssStreetLayoutReview','-AbyssPropsReview']
+if mode=='fpfilm':
+    args=[a for a in args if a not in ('-nullrhi','-onethread','-AbyssSmokeTest','-ExecCmds=t.MaxFPS 30')]
+    args+=['-AbyssFPFilm','-RenderOffscreen','-windowed','-ResX=1280','-ResY=720','-ExecCmds=t.MaxFPS 60']
 if mode=='v4motion':args.append('-AbyssDiverV4Review')
 if mode=='caveprobe':args+=['-AbyssPatrolReview','-AbyssPatrolCaveOnly','-AbyssCaveProbeOnly']
 if mode in ('manual','input') and '--held-input' in sys.argv:args.append('-AbyssManualHeldInput')
@@ -139,7 +149,7 @@ if mode=='patrolreview':
     args=[a for a in args if a not in ('-nullrhi','-onethread','-AbyssSmokeTest','-ExecCmds=t.MaxFPS 30')]
     args+=['-AbyssPatrolReview','-RenderOffscreen','-AbyssProfile','-windowed','-ResX=1280','-ResY=720','-ExecCmds=t.MaxFPS 60']
     if '--cave-only' in sys.argv:args.append('-AbyssPatrolCaveOnly')
-if mode in ('layoutaudit','layoutapply','layoutverify','layoutroof','lightprune','v4plan','v4apply','v4verify','baylightapply','baylightverify','caveclearance','wreckaccess','pickupinspect','pickupaxis','editorverify','repairinspect','systemlinks','comfortlayout','comfortapply','bayinset','finalbayinspect','finalbayapply','servicehubapply','servicehubinspect','servicehubfix','servicehubmaterial','servicehubmaterialfix','servicehubglow','cockpitalign','escapearms'):
+if mode in ('layoutaudit','layoutapply','layoutverify','layoutroof','lightprune','v4plan','v4apply','v4verify','baylightapply','baylightverify','caveclearance','wreckaccess','pickupinspect','pickupaxis','editorverify','repairinspect','systemlinks','comfortlayout','comfortapply','bayinset','finalbayinspect','finalbayapply','servicehubapply','servicehubinspect','servicehubfix','servicehubmaterial','servicehubmaterialfix','servicehubglow','cockpitalign','escapearms','toneinspect','substageapply','toneapply','labelfont','departprobe','bayaudit','bayexpand','interiorkit','mataudit','matinspect','weathering','mapinspect','propsimport','bayfix','fpimport','bayprobe'):
     args.remove('-game');args.remove('-AbyssSmokeTest')
     script='Tools/IntegratedCity/fix_street_layout.py' if mode=='layoutapply' else 'Tools/QA/audit_street_layout.py'
     if mode=='layoutroof':script='Tools/IntegratedCity/fix_bay_roof_join.py'
@@ -161,6 +171,23 @@ if mode in ('layoutaudit','layoutapply','layoutverify','layoutroof','lightprune'
     if mode=='finalbayinspect':script='Tools/QA/inspect_final_bay.py'
     if mode=='finalbayapply':script='Tools/IntegratedCity/open_service_bay.py'
     if mode=='escapearms':script='Tools/IntegratedCity/enable_escape_arm_material.py'
+    # 전체 톤 통일(ST-049) 읽기 전용 조사. 적용 모드는 HANDOFF_CODEX_20261208.md 계획대로 추가한다.
+    if mode=='toneinspect':script='Tools/QA/inspect_tone.py'
+    if mode=='substageapply':script='Tools/IntegratedCity/apply_sub_stage_models.py'
+    if mode=='toneapply':script='Tools/IntegratedCity/apply_tone.py'
+    if mode=='labelfont':script='Tools/IntegratedCity/make_label_font.py'
+    if mode=='departprobe':script='Tools/QA/probe_departure_path.py'
+    if mode=='bayaudit':script='Tools/QA/audit_bay_surroundings.py'
+    if mode=='bayexpand':script='Tools/QA/apply_bay_expand.py'
+    if mode=='interiorkit':script='Tools/IntegratedCity/apply_interior_kit.py'
+    if mode=='mataudit':script='Tools/QA/audit_materials.py'
+    if mode=='matinspect':script='Tools/QA/inspect_material_inputs.py'
+    if mode=='weathering':script='Tools/IntegratedCity/apply_weathering.py'
+    if mode=='mapinspect':script='Tools/QA/inspect_map_sites.py'
+    if mode=='propsimport':script='Tools/IntegratedCity/apply_props.py'
+    if mode=='bayfix':script='Tools/QA/apply_bay_fix.py'
+    if mode=='fpimport':script='Tools/Presentation/import_diver_fp_actions.py'
+    if mode=='bayprobe':script='Tools/QA/probe_bay_openings.py'
     if mode=='cockpitalign':script='Tools/IntegratedCity/align_cockpit.py'
     if mode=='servicehubglow':script=root/'Tools/IntegratedCity/light_service_hub_signs.py'
     if mode=='servicehubmaterialfix':script=root/'Tools/IntegratedCity/fix_service_hub_materials.py'
@@ -258,7 +285,6 @@ if package:
 if stopped:failures.append(stopped)
 if code and not failures:failures.append('Process exit code '+str(code)+'; inspect console/log for the exception')
 passes = sum(bool(re.search(r'\b\w+_(?:TEST|CHECK) PASS(?:[: ]|$)',line)) for line in text.splitlines())
-if mode=='demo':passes=len(re.findall(r'DEMO_REEL PASS\b',text))
 if mode in ('gpuunits','gpuframes','gpubatchtest','compose','mediatools','videocheck','riggpu','pickupgpu','divermotiongpu','v4motiongpu','v4compare','patrolgpu','releasepublish'):
     passes=int(code==0)
 if mode=='pickupreview' and not shipping and 'QTE_LAYOUT_CHECK PASS' not in text:failures.append('Missing actual CEF QTE layout verification')
@@ -272,7 +298,7 @@ if package and mode=='pickupreview':
             failures.append('Packaged original pickup or floor check failed')
         elif shipping:passes+=1
 if mode=='repairsense':
-    evidence=(package_userdir/'Saved/Automation/Review' if package else record)/('ServiceHubReview/runtime.json' if '--servicehub' in sys.argv else 'DiverComfortReview/runtime.json' if '--diver-comfort' in sys.argv else 'OptimizationReview/runtime.json' if '--optimization' in sys.argv else 'ThreatReview/runtime.json' if '--threat' in sys.argv else 'FinaleReview/runtime.json' if '--finale' in sys.argv else 'ComfortReview/runtime.json' if '--comfort' in sys.argv else 'RepairSenseReview/runtime.json')
+    evidence=(package_userdir/'Saved/Automation/Review' if package else record)/('ServiceHubReview/runtime.json' if '--servicehub' in sys.argv else 'DiverComfortReview/runtime.json' if '--diver-comfort' in sys.argv else 'OptimizationReview/runtime.json' if '--optimization' in sys.argv else 'ThreatReview/runtime.json' if '--threat' in sys.argv else 'FinaleReview/runtime.json' if '--finale' in sys.argv else 'RepairSenseReview/runtime.json')
     if not evidence.is_file() or evidence.stat().st_mtime<started:failures.append('Missing fresh repair/air/sense evidence')
     else:
         review=json.loads(evidence.read_text(encoding='utf-8'))
@@ -281,11 +307,24 @@ if mode=='repairsense':
         elif '--optimization' in sys.argv:valid=review['failures']==0 and len(review['checks'])>=11
         elif '--threat' in sys.argv:valid=review['failures']==0 and len(review['checks'])>=12
         elif '--finale' in sys.argv:valid=review['failures']==0 and len(review['checks'])>=(10 if '--shots-only' in sys.argv else 12)
-        elif '--comfort' in sys.argv:valid=review['failures']==0 and len(review['checks'])>=16
         else:
             rows=review['stages'];valid=len(rows)==4 and review['e_presses']==3 and review['failures']==0
             valid=valid and all(row.get('stage')==i and row.get('power_light')==(i>=1) and row.get('drive_light')==(i>=3) for i,row in enumerate(rows))
         if not valid:failures.append('Repair stages, bay oxygen or actual resident chase failed')
+        elif shipping:passes+=1
+if mode=='fpfilm':
+    folder=(package_userdir/'Saved/Automation/Review' if package else record)/'FirstPersonFilm'
+    evidence=folder/'runtime.json'
+    if not evidence.is_file() or evidence.stat().st_mtime<started:
+        failures.append('Missing fresh first-person film')
+    else:
+        film=json.loads(evidence.read_text(encoding='utf-8'))
+        frames=film['film_frames']
+        if (film['failures'] or film['gear_pickups']!=2 or film['clips']!=7
+                or film.get('lamp_forward_min',-1)<.3
+                or {row['phase'] for row in frames}!=set(range(1,8))
+                or any(not (folder/row['file']).is_file() for row in frames)):
+            failures.append('Gear pickup or first-person film check failed')
         elif shipping:passes+=1
 if mode=='consistency':
     consistency_file=(package_userdir/'Saved/Automation/Review' if package else record)/'Consistency20261203/runtime.json'
@@ -318,7 +357,7 @@ if package:
     report['package_userdir']=str(package_userdir)
     report['synchronous_pso_diagnostic']='--sync-pso' in sys.argv
     report['ui_connected']=None if shipping else 'ABYSS_UI_CONNECTED:' in text
-    report['loading_complete']=(mode in ('pickupreview','repairsense') and passes>0 and not failures) if shipping else 'ABYSS_LOADING_COMPLETE:' in text
+    report['loading_complete']=(mode in ('pickupreview','repairsense','fpfilm') and passes>0 and not failures) if shipping else 'ABYSS_LOADING_COMPLETE:' in text
     report['ui_connection_evidence']='pickup JSON after startup gate' if shipping else 'CEF log'
 profile_record=package_userdir/'Saved/Automation/Review' if package else record
 report['frame_metrics'] = str(profile_record/('Perf-'+str(process.pid)+'.jsonl')) if mode in ('visual','manual','census','route','demo','rigreview','pickupreview','divermotion','v4motion','layoutvisual','bayvisual','repairsense') else None

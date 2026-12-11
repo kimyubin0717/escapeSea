@@ -8,6 +8,7 @@
 #include "Misc/Parse.h"
 // [AI] 끝
 #include "Status/AbyssConditionsComponent.h"
+#include "World/AbyssExplorationComponent.h"
 #include "Game/AbyssGameLookup.h"
 #include "Inventory/AbyssInventoryComponent.h"
 #include "Characters/AbyssDiver.h"
@@ -111,6 +112,7 @@ bool FAbyssSaveService::SaveRun(const UObject* Context,bool bCheckpoint,bool bAl
     if(auto P=UGameplayStatics::GetPlayerPawn(Context,0)){const auto Pos=P->GetActorLocation();S->SetNumberField(TEXT("x"),Pos.X);S->SetNumberField(TEXT("y"),Pos.Y);S->SetNumberField(TEXT("z"),Pos.Z);}
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     S->SetObjectField(TEXT("drone"),G->DroneSupport->ToJson());
+    if(G->Exploration->GridSize>0)S->SetObjectField(TEXT("exploration"),G->Exploration->ToJson());
     O->SetObjectField(TEXT("state"),S);O->SetStringField(TEXT("cargo"),G->Cargo->ToJson());
 // [AI] 끝
 // [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
@@ -146,7 +148,7 @@ bool FAbyssSaveService::LoadRun(const UObject* Context,bool bCheckpoint,const FS
     if(!FMath::IsFinite(Oxygen)||!FMath::IsFinite(Health)||!FMath::IsFinite(Battery)||!FMath::IsFinite(Elapsed)||!FMath::IsFinite(X)||!FMath::IsFinite(Y)||Oxygen<0||Oxygen>G->OxygenCapacity||Health<=0||Health>100||Battery<0||Battery>G->FlashlightDuration||Elapsed<0||Elapsed>1e8||FMath::Abs(X)>G->MapHalfExtent||FMath::Abs(Y)>G->MapHalfExtent)return false;
     const TArray<TSharedPtr<FJsonValue>> *Counts,*Repaired,*Used;
     if(!S->TryGetArrayField(TEXT("counts"),Counts)||Counts->Num()!=4||!S->TryGetArrayField(TEXT("repaired"),Repaired)||Repaired->Num()!=3||!S->TryGetArrayField(TEXT("used"),Used)||Used->Num()>G->Sites.Num())return false;
-    for(int32 I=Used->Num();I<G->Sites.Num();++I)if (G->Sites[I].Kind<FAbyssSite::LootCache&&!G->Sites[I].bRoadSupply)return false;
+    for(int32 I=Used->Num();I<G->Sites.Num();++I)if (G->Sites[I].Kind<FAbyssSite::LootCache&&G->Sites[I].Kind!=4&&!G->Sites[I].bRoadSupply)return false; // 뒤에 추가된 해초 은신처는 사용 상태가 없다
     double RoadSeed=G->RoadSupplySeed,RoadRemaining=60;
     if(S->HasField(TEXT("roadSupplySeed"))||S->HasField(TEXT("roadSupplyRemaining")))
         if(!S->TryGetNumberField(TEXT("roadSupplySeed"),RoadSeed)||!S->TryGetNumberField(TEXT("roadSupplyRemaining"),RoadRemaining)||
@@ -178,6 +180,8 @@ bool FAbyssSaveService::LoadRun(const UObject* Context,bool bCheckpoint,const FS
     if(S->HasField(TEXT("experience"))){if(!S->HasTypedField<EJson::Object>(TEXT("experience")))return false;ExperienceJson=S->GetObjectField(TEXT("experience"));}
     if(!UAbyssExperienceComponent::Deserialize(ExperienceJson,Progress))return false;
     double Z=70;S->TryGetNumberField(TEXT("z"),Z);if(!FMath::IsFinite(Z)||Z< -1000||Z>10000)Z=70;
+    // ST-059: 저장된 배경 건물 배치·탐사 안개를 먼저 되살려야 복귀 지점 검사가 그 배치 기준이 된다(옛 저장은 필드 없음 → 현재 배치 유지).
+    if(S->HasTypedField<EJson::Object>(TEXT("exploration")))G->Exploration->Restore(S->GetObjectField(TEXT("exploration")));
     FVector RestoreAt;if(!G->Experience->SafeRestorePoint(FVector(X,Y,Z),RestoreAt))return false;
     if(!G->Cargo->Restore(CargoJson,Values))return false;
 // [AI] 끝
@@ -206,6 +210,7 @@ bool FAbyssSaveService::LoadRun(const UObject* Context,bool bCheckpoint,const FS
     G->CavePatrols.Empty();G->StreetLightInterests.Empty();
     G->bHidden=false;G->bChasing=false;G->Alert=0;G->Memory=0;
     for(auto& Enemy:G->ExtraHunters)Enemy.Memory=0;
+    G->FlashStuns.Empty();
     G->MissingPartsUntil=0;G->MissingPart=INDEX_NONE;
 // [AI: ChatGPT] 시작 - 실제 피격과 무적 시간 표시 분리
     G->DamageCooldown=0;G->HurtFeedbackRemaining=0;

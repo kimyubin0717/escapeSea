@@ -47,12 +47,12 @@ FString UAbyssExperienceComponent::Tutorial() const
     const auto Unseen=[&](int32 Flag){return !(Progress.Seen&Flag);};
     if(G->SalvageSite!=INDEX_NONE && Unseen(Timing))return TEXT("회수 타이밍 · 흰 선이 녹색 구간에 들어오면 [SPACE]를 누르세요. 실패하면 소리가 납니다.");
     if(G->bInventory && Unseen(Inventory))return TEXT("장비 보관함 · 아이템을 드래그해서 정리할 수 있습니다. [TAB]으로 닫으면 잠수를 계속합니다.");
-    if(G->AtCheckpoint() && Unseen(Save))return TEXT("잠수함 중간 저장 · 청록색 SAVE 지점에서 [E]. 자동 저장과 별도로 보관됩니다.");
+    if(G->AtCheckpoint() && Unseen(Save))return TEXT("잠수함 중간 저장 · 청록색 저장 지점에서 [E]. 자동 저장과 별도로 보관됩니다.");
     if(G->DroneSupport->State.bRecovered && G->DroneSupport->State.Selected<0 && Unseen(Drone))return TEXT("탐사 드론 · [G]로 제안을 열고 기능 하나를 선택하세요. 선택 후에는 변경할 수 없습니다.");
     if(G->Oxygen<G->OxygenCapacity*.6f && G->Inventory[3]>0 && Unseen(Oxygen))return TEXT("산소 보충 · [Q]로 예비 산소통을 사용하세요. 산소가 가득 차면 사용하지 않습니다.");
     if(G->BatteryRemaining<G->FlashlightDuration*.4f && Unseen(Light))return TEXT("배터리 아끼기 · [F]로 손전등을 끌 수 있습니다. 어두워지지만 적에게 덜 노출됩니다.");
     if(Unseen(Move))return TEXT("첫 잠수 · [W A S D]로 주변을 움직여보세요. [SHIFT]는 빠르지만 산소를 더 소모합니다.");
-    if(Unseen(Look))return TEXT("주변 살피기 · 마우스로 시점을 움직이세요. [V]로 시점을 바꾸고 ESC 설정에서 감도를 조절할 수 있습니다.");
+    if(Unseen(Look))return TEXT("주변 살피기 · 마우스로 시선을 움직이세요. ESC 설정에서 감도를 조절할 수 있습니다.");
     if(Unseen(Interact))return TEXT("장비 챙기기 · 대상 가까이에서 이름과 [E] 안내를 확인하세요. 밝게 강조된 대상 하나에만 상호작용합니다.");
     if(Unseen(Inventory))return TEXT("장비 확인 · [TAB]으로 인벤토리를 열어 산소통과 부품을 확인해보세요.");
     const int32 Stage=G->NextRepairStage();

@@ -14,7 +14,7 @@ TSharedRef<SWidget> AbyssLoading::MakeScreen(const FText& Status)
         .HAlign(HAlign_Center).VAlign(VAlign_Center)
         [SNew(SVerticalBox)
             +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0,0,24,24)
-            [SNew(STextBlock).Text(FText::FromString(TEXT("Escape Sea"))).Font(FCoreStyle::GetDefaultFontStyle("Bold",36)).ColorAndOpacity(FLinearColor(.6f,.9f,.86f))]
+            [SNew(STextBlock).Text(FText::FromString(TEXT("이스케이프 씨"))).Font(FCoreStyle::GetDefaultFontStyle("Bold",36)).ColorAndOpacity(FLinearColor(.6f,.9f,.86f))]
             +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0,0,0,24)
             [SNew(SCircularThrobber)]
             +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)

@@ -100,6 +100,14 @@ void AAbyssGameMode::RunPresentationCheck()
     if(Gear!=INDEX_NONE)
     {
         Diver->SetActorLocation(Sites[Gear].Position+FVector(0,0,70));
+        const int32 Target=InteractionTarget();
+        {
+            FHitResult Hit;FCollisionQueryParams Q;Q.AddIgnoredActor(Diver);if(Sites[Gear].Visual)Q.AddIgnoredActor(Sites[Gear].Visual);
+            const FVector To=Sites[Gear].GroundFX?Sites[Gear].GroundFX->GetActorLocation()+FVector(0,0,35):Sites[Gear].Position;
+            const bool B=GetWorld()->LineTraceSingleByChannel(Hit,Diver->GetActorLocation(),To,ECC_Visibility,Q);
+            UE_LOG(LogTemp,Display,TEXT("PRESENTATION_GEAR_TRACE blocked=%d by=%s comp=%s to=%s hidden=%d"),B,*GetNameSafe(Hit.GetActor()),*GetNameSafe(Hit.GetComponent()),*To.ToString(),Hit.GetActor()?Hit.GetActor()->IsHidden():-1);
+        }
+        UE_LOG(LogTemp,Display,TEXT("PRESENTATION_GEAR site=%d target=%d at=%s diver=%s kind=%d"),Gear,Target,*Sites[Gear].Position.ToString(),*Diver->GetActorLocation().ToString(),Sites.IsValidIndex(Target)?Sites[Target].Kind:-1);
         Interact();UpdateInteractionEffects();
 // [AI: ChatGPT] 시작 - 서기·바닥 줍기 회귀 검사
         Check(Sites[Gear].bUsed && Diver->CurrentClip==Diver->ActionClips.FindRef(TEXT("Pickup")) && Diver->ActionRemaining>0,TEXT("Ground item pickup plays the original GitHub swimming reach animation"));

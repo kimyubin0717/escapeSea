@@ -2,14 +2,15 @@
 축 변환과 무관하게 뼈 사이 거리 행렬(cm)을 프레임마다 비교: 단위 오류, 다른 버전 클립, 깨진 뼈를 잡는다.
 입력: GitRigQA/bones_SK_*.json, RigQA/anim_poses.json  출력: GitRigQA/git_vs_unreal.json
 """
-import json, re, torch
+import json, re, sys, torch
 from pathlib import Path
 root = Path.home() / 'SeaQA20261128_Resume'
 ue = json.loads((root / 'RigQA/anim_poses.json').read_text())
 def D(x):  # frames x B x 3 → frames x B x B
     return torch.cdist(x, x)
 out = {}
-for f in sorted((root / 'GitRigQA').glob('bones_SK_*.json')):
+src = Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'GitRigQA'  # 원본 뼈 덤프 폴더
+for f in sorted(src.glob('bones_SK_*.json')):
     g = json.loads(f.read_text()); sp = f.stem[9:]
     for name, rows in g['actions'].items():
         hits = [(p, c) for p, c in ue.items() if re.search(r'_' + re.escape(name) + r'$', p.split('.')[-1])]
@@ -32,4 +33,4 @@ for f in sorted((root / 'GitRigQA').glob('bones_SK_*.json')):
 for k, v in out.items():
     flag = '' if abs(v['scale_ue_over_git'] - 1) < .02 and v['mean_err_pct'] < 1 and v['git_frames'] == v['ue_frames'] else '  <<< 불일치'
     print(f"{k[-40:]:40} 프레임 git {v['git_frames']:3} ue {v['ue_frames']:3}  크기비 {v['scale_ue_over_git']:8}  기준자세비 {v['ref_scale']:8}  평균오차 {v['mean_err_pct']:7}%  최대 {v['max_err_cm']}cm{flag}")
-(root / 'GitRigQA/git_vs_unreal.json').write_text(json.dumps(out, indent=1))
+(src / 'git_vs_unreal.json').write_text(json.dumps(out, indent=1))

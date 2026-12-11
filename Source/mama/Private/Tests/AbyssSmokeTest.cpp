@@ -151,8 +151,11 @@ void AAbyssGameMode::RunSmokeTest()
         const bool bHarborStart=GetWorld()->GetMapName().Contains(TEXT("Streetscape_Integrated"));
         if (bHarborStart)
         {
-            if (!Check(FVector::Dist(P->GetActorLocation(),FVector(-560,19100,GetWorld()->GetMapName().EndsWith(TEXT("_Harbor_Mk2")) ? 74 : 274))<100,
-                       TEXT("Diver starts at the service area beside the submarine"))) return;
+            // 시작점은 사용자가 맵에서 배치한 AbyssPlayerSpawn 표식(2026-12-02 배치 X=-2360)을 기준으로 본다.
+            TArray<AActor*> SpawnMarkers;UGameplayStatics::GetAllActorsWithTag(this,TEXT("AbyssPlayerSpawn"),SpawnMarkers);
+            const FVector ExpectedStart=SpawnMarkers.IsEmpty()?FVector(-560,19100,GetWorld()->GetMapName().EndsWith(TEXT("_Harbor_Mk2")) ? 74 : 274):SpawnMarkers[0]->GetActorLocation();
+            if (!Check(FVector::Dist(P->GetActorLocation(),ExpectedStart)<100 && FVector::Dist2D(ExpectedStart,FVector(-1460,19100,0))<2500,
+                       *(TEXT("Diver starts at the service area beside the submarine ")+P->GetActorLocation().ToString()))) return;
             if (GetWorld()->GetMapName().Contains(TEXT("Mk2")))
             {
                 TArray<AActor*> Hulls, Wrecks;
@@ -225,11 +228,13 @@ void AAbyssGameMode::RunSmokeTest()
         FHitResult IdleFloor;FCollisionQueryParams IdleQuery;IdleQuery.AddIgnoredActor(Diver);
         const bool Grounded=GetWorld()->LineTraceSingleByChannel(IdleFloor,Diver->GetActorLocation()+FVector(0,0,20),
             Diver->GetActorLocation()-FVector(0,0,130),ECC_WorldStatic,IdleQuery) && IdleFloor.ImpactNormal.Z>.65f;
-        const UAnimSequence* ExpectedIdle=Grounded && Diver->StandingClip ? Diver->StandingClip.Get() : Diver->IdleClip.Get();
+        // AbyssDiver::Tick은 바닥 줍기 중에만 선 자세를 쓰고 평소 대기는 수영 대기다(시작점이 바닥 위여도 동일).
+        const UAnimSequence* ExpectedIdle=Diver->IdleClip.Get();
         if (!Check(ExpectedIdle && Diver->CurrentClip==ExpectedIdle && Diver->IsAnimating(),
-            TEXT("Grounded standing or unsupported swimming idle animation playing"))) return;
+            *FString::Printf(TEXT("Grounded standing or unsupported swimming idle animation playing grounded=%d expected=%s current=%s at=%s"),Grounded,
+                *GetNameSafe(ExpectedIdle),*GetNameSafe(Diver->CurrentClip.Get()),*Diver->GetActorLocation().ToString()))) return;
 // [AI] 끝
-        if (!Check(Diver->bAngledView && Diver->DiverMesh->GetSkeletalMeshAsset()->GetName()==TEXT("SK_Diver"),TEXT("Default quarter view possesses diver mesh"))) return;
+        if (!Check(Diver->CameraBoom->TargetArmLength==0 && Diver->DiverMesh->GetSkeletalMeshAsset()->GetName()==TEXT("SK_Diver"),TEXT("First-person view possesses diver mesh"))) return;
         if (!Check(FVector::Dist(Diver->DiverMesh->GetSocketLocation(TEXT("hand_r")),Diver->DiverMesh->GetComponentLocation())>45.f,TEXT("Animated diver retains full body scale"))) return;
 // [AI: ChatGPT] 시작 - 종합 검수 입구·기존 검사 호환 수정
         // Standing lowers the upper arm; swimming bends the elbow. A standing idle need not swing its arms.
@@ -247,12 +252,13 @@ void AAbyssGameMode::RunSmokeTest()
         UE_LOG(LogTemp,Display,TEXT("DIVER_SCREEN mesh extent %s scale %s"),*Diver->DiverMesh->Bounds.BoxExtent.ToString(),*Diver->DiverMesh->GetComponentScale().ToString());
         if (!Check(Diver->HandLamp->GetComponentScale().Equals(Diver->DiverMesh->GetComponentScale(),.01f) && Diver->HandLamp->Bounds.BoxExtent.GetMax()<25.f,TEXT("Hand lamp retains handheld size during animation"))) return;
         Diver->Orbit(0,10);
-        if (!Check(FMath::IsNearlyEqual(Diver->CameraBoom->GetComponentRotation().Pitch,-43.5,.1),TEXT("Vertical orbit changes quarter-view pitch"))) return;
+        if (!Check(FMath::IsNearlyEqual(Diver->CameraBoom->GetComponentRotation().Pitch,6.5,.1),TEXT("Vertical mouse changes first-person eye pitch"))) return;
         Diver->Orbit(40,1000);
-        if (!Check(FMath::IsNearlyEqual(Diver->CameraBoom->GetComponentRotation().Pitch,-10.,.1),TEXT("Quarter view upper pitch limit"))) return;
+        if (!Check(FMath::IsNearlyEqual(Diver->CameraBoom->GetComponentRotation().Pitch,80.,.1),TEXT("First-person upper pitch limit"))) return;
         Diver->Orbit(0,-1000);
-        if (!Check(FMath::IsNearlyEqual(Diver->CameraBoom->GetComponentRotation().Pitch,-85.,.1),TEXT("Quarter view lower pitch limit"))) return;
+        if (!Check(FMath::IsNearlyEqual(Diver->CameraBoom->GetComponentRotation().Pitch,-80.,.1),TEXT("First-person lower pitch limit"))) return;
         if (!Check(FMath::IsNearlyEqual(Diver->ViewYaw,-154.f,.1f),TEXT("Mouse orbit changes camera azimuth"))) return;
+        Diver->EyePitch=0.f;Diver->Orbit(0);
         if (FParse::Param(FCommandLine::Get(), TEXT("AbyssLobbyCheck")))
         {
             int32 Checked = 0;
@@ -287,7 +293,7 @@ void AAbyssGameMode::RunSmokeTest()
                 if (!bReachable) UE_LOG(LogTemp, Error, TEXT("Lobby supply unreachable: %s at %s"), *Site.InteriorRoof->GetName(), *Site.Position.ToString());
                 if (!Check(bReachable, TEXT("Diver reaches the supply and can select it"))) return;
                 UpdateBuilding();
-                if (!Check(Site.InteriorRoof->IsHidden(), TEXT("Lobby cutaway reveals the supply"))) return;
+                if (!Check(bInsideBuilding, TEXT("Lobby supply is inside the building"))) return;
                 const int32 Reward = Site.CacheReward;
                 const int32 Before = Inventory[Reward];
                 Interact();
@@ -298,7 +304,7 @@ void AAbyssGameMode::RunSmokeTest()
                         TEXT("Opening lobby supply yields one repair part"))) return;
                 P->SetActorLocation(Outside);
                 UpdateBuilding();
-                if (!Check(!Site.InteriorRoof->IsHidden(), TEXT("Lobby exterior restores on exit"))) return;
+                if (!Check(!bInsideBuilding, TEXT("Lobby exit registers the diver outside"))) return;
                 ++Checked;
             }
             if (!Check(Checked == 16, TEXT("All 16 lobby supplies verified"))) return;
@@ -307,7 +313,6 @@ void AAbyssGameMode::RunSmokeTest()
             return;
         }
         Diver->ViewYaw=0; Diver->Orbit(0);
-        PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::V,IE_Pressed,1.f));
 // [AI: ChatGPT] 시작 - 정비소 보행자 출입구 회귀 검사
         const bool RepairBay=GetWorld()->GetMapName().EndsWith(TEXT("_Harbor_Mk2"));
         if(RepairBay){Diver->ViewYaw=90;Diver->Orbit(0);}
@@ -321,13 +326,8 @@ void AAbyssGameMode::RunSmokeTest()
     {
         PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::D,IE_Released,0.f));
         auto* Diver=CastChecked<AAbyssDiver>(P);
-        if (!Check(!Diver->bAngledView && FMath::IsNearlyEqual(Diver->CameraBoom->GetComponentRotation().Pitch,-90.,.1) &&
-            Diver->SwimClip && Diver->CurrentClip==Diver->SwimClip && Diver->IsAnimating(),TEXT("V switches camera and normal swimming clip plays"))) return;
-        PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::V,IE_Released,0.f));
-        Diver->Orbit(0,100);
-        Diver->ToggleView();
-        if (!Check(FMath::IsNearlyEqual(Diver->CameraBoom->GetComponentRotation().Pitch,-85.,.1),TEXT("Quarter view restores selected pitch after overhead view"))) return;
-        Diver->ViewPitch=-50.f; Diver->Orbit(0);
+        if (!Check(Diver->CameraBoom->TargetArmLength==0 &&
+            Diver->SwimClip && Diver->CurrentClip==Diver->SwimClip && Diver->IsAnimating(),TEXT("First person swimming clip plays"))) return;
         UE_LOG(LogTemp,Display,TEXT("ABYSS_CITY_PIER: %s"),*P->GetActorLocation().ToString());
 // [AI: ChatGPT] 시작 - 출입구 충돌 원인 기록
         FHitResult DoorHit;FCollisionQueryParams DoorQuery;DoorQuery.AddIgnoredActor(P);
@@ -398,14 +398,16 @@ void AAbyssGameMode::RunSmokeTest()
                         const auto* Room=CityInteriors.FindByPredicate([&](const FAbyssCityInterior& R){return R.Roof==Site.InteriorRoof;});
                         if(!Check(Room!=nullptr,TEXT("Cache interior has a shared doorway definition")))return;
                         const FVector Forward=(Room->Center-Room->Entrance).GetSafeNormal2D();
-                        FVector Outside=Room->Entrance-Forward*60,Inside=Room->Entrance+Forward*180;
+                        // 문틀 통과만 본다. Market_2 등 실내 매대가 문 안쪽 약 2m에 있어 180cm 스윕은 소품에 닿았다(2026-12-07).
+                        FVector Outside=Room->Entrance-Forward*60,Inside=Room->Entrance+Forward*100;
                         Outside.Z=Inside.Z=TravelZ;
 // [AI] 끝
                         FCollisionQueryParams Query; Query.AddIgnoredActor(P);
                         FHitResult Barrier;
                         const auto Probe=FCollisionShape::MakeSphere(36);
                         if (!Check(!GetWorld()->SweepSingleByChannel(Barrier,Outside,Inside,FQuat::Identity,ECC_Pawn,Probe,Query),
-                                   bWarehouse ? TEXT("Warehouse entry is passable from the harbor approach") : TEXT("Diver fits through the street entrance"))) return;
+                                   *FString::Printf(TEXT("%s blocker=%s"),bWarehouse ? TEXT("Warehouse entry is passable from the harbor approach") : TEXT("Diver fits through the street entrance"),
+                                       Barrier.GetActor()?*Barrier.GetActor()->GetActorNameOrLabel():TEXT("-")))) return;
                         const FVector Back=bWarehouse ? FVector(Center.X,Center.Y+Extent.Y+100,TravelZ) :
                                                        FVector(Center.X+Extent.X+100,Center.Y,TravelZ);
                         if (!Check(GetWorld()->SweepSingleByChannel(Barrier,Inside,Back,FQuat::Identity,ECC_Pawn,Probe,Query),
@@ -418,15 +420,7 @@ void AAbyssGameMode::RunSmokeTest()
                     P->SetActorLocation(FVector(Site.Position.X-70,Site.Position.Y,TravelZ)); UpdateBuilding();
                     if (Site.InteriorRoof)
                     {
-                        if (!Check(Site.InteriorRoof->IsHidden() && bInsideBuilding,TEXT("Top-down cutaway reveals the explored interior"))) return;
-                        const FAbyssCityInterior* Room=CityInteriors.FindByPredicate([&](const FAbyssCityInterior& R){return R.Roof==Site.InteriorRoof;});
-                        bool bClearWall=false;
-                        if (Room && CityWallGlass && CityWallGlass->GetBlendMode()==BLEND_Translucent)
-                            for (const FAbyssCityWall& Wall : Room->Walls)
-                                for (int32 I=0;I<Wall.OriginalMaterials.Num();++I)
-                                    bClearWall |= Wall.OriginalMaterials[I] && Wall.Component->GetMaterial(I)==CityWallGlass &&
-                                        Wall.Component->GetCollisionEnabled()!=ECollisionEnabled::NoCollision;
-                        if (!Check(bClearWall,TEXT("Interior walls are translucent with collision intact"))) return;
+                        if (!Check(bInsideBuilding,TEXT("Explored interior registers the diver inside"))) return;
                     }
                     int32 Before[4];
                     for (int32 I=0; I<4; ++I) Before[I]=Inventory[I];
@@ -441,17 +435,6 @@ void AAbyssGameMode::RunSmokeTest()
                     for (int32 I=0; I<4; ++I) { Granted+=Inventory[I]-Before[I]; Inventory[I]=Before[I]; }
                     if (!Check(Granted==1 && Site.bUsed && Site.Visual->IsHidden() && !Site.OpenedVisual->IsHidden(),
                                TEXT("Cache grants one item, opens, and cannot grant loot twice"))) return;
-                    if (Site.InteriorRoof)
-                    {
-                        P->SetActorLocation(Return); UpdateBuilding();
-                        const FAbyssCityInterior* Room=CityInteriors.FindByPredicate([&](const FAbyssCityInterior& R){return R.Roof==Site.InteriorRoof;});
-                        bool bRestored=Room && !Room->Roof->IsHidden();
-                        if (Room)
-                            for (const FAbyssCityWall& Wall : Room->Walls)
-                                for (int32 I=0;I<Wall.OriginalMaterials.Num();++I)
-                                    if (Wall.OriginalMaterials[I]) bRestored &= Wall.Component->GetMaterial(I)==Wall.OriginalMaterials[I];
-                        if (!Check(bRestored,TEXT("Leaving restores the original roof and wall materials"))) return;
-                    }
                     ++CheckedCaches;
                 }
                 P->SetActorLocation(Return); UpdateBuilding();
@@ -470,15 +453,15 @@ void AAbyssGameMode::RunSmokeTest()
         {
         FVector Outside=P->GetActorLocation();
         P->SetActorLocation(BuildingCenter+FVector(0,0,70)); UpdateBuilding();
-        if (!Check(bInsideBuilding && BuildingGlass && BuildingWalls[0]->GetMaterial(0)==BuildingGlass && BuildingWalls[0]->GetCollisionEnabled()!=ECollisionEnabled::NoCollision,TEXT("Entering building makes walls transparent while preserving collision"))) return;
+        if (!Check(bInsideBuilding,TEXT("Entering building registers the diver inside"))) return;
         P->SetActorLocation(Outside); UpdateBuilding();
-        if (!Check(!bInsideBuilding && BuildingWalls[0]->GetMaterial(0)==BuildingMaterials[0],TEXT("Leaving building restores opaque exterior"))) return;
+        if (!Check(!bInsideBuilding,TEXT("Leaving building registers the diver outside"))) return;
         }
         AAbyssDiver* Diver=Cast<AAbyssDiver>(P);
-        if (!Check(Diver && PC->GetViewTarget()==P && Diver->Camera->GetAttachParent()==Diver->CameraBoom && Diver->CameraBoom->GetAttachParent()==P->GetRootComponent(),TEXT("Third-person top-down camera is attached to the possessed player through a fixed-heading boom"))) return;
+        if (!Check(Diver && PC->GetViewTarget()==P && Diver->Camera->GetAttachParent()==Diver->CameraBoom && Diver->CameraBoom->GetAttachParent()==P->GetRootComponent(),TEXT("First-person eye camera is attached to the possessed player"))) return;
+        // 1인칭 전용: 카메라는 눈높이(팔 길이 0, 70cm 위)에 있다.
         const FVector CameraOffset=Diver->Camera->GetComponentLocation()-P->GetActorLocation();
-        const FVector ExpectedOffset=-FRotator(-50,0,0).Vector()*1800 + FVector(0,0,55);
-        if (!Check(CameraOffset.Equals(ExpectedOffset,0.1f) && Diver->Camera->ProjectionMode==ECameraProjectionMode::Perspective,TEXT("Camera follows player movement while preserving the third-person top-down perspective"))) return;
+        if (!Check(CameraOffset.Equals(FVector(0,0,70),1.f) && Diver->Camera->ProjectionMode==ECameraProjectionMode::Perspective,TEXT("Camera stays at the diver's eyes"))) return;
         if (RoamingKraken)
         {
             const FVector Return=P->GetActorLocation();
@@ -496,9 +479,9 @@ void AAbyssGameMode::RunSmokeTest()
                     UE_LOG(LogTemp,Error,TEXT("LOBBY_BLOCKED %s by %s"),*Room.Roof->GetName(),*GetNameSafe(Hit.GetActor()));
                 if (!Check(!Hit.bBlockingHit,TEXT("Street entrance passes diver collision"))) return;
                 P->SetActorLocation(Middle); UpdateBuilding();
-                if (!Check(Room.bInside && Room.UpperStorey->IsHidden() && Room.Roof->IsHidden(),TEXT("Upper facade and ceiling clear inside lobby"))) return;
+                if (!Check(Room.bInside,TEXT("Lobby registers the diver inside"))) return;
                 P->SetActorLocation(Outside); UpdateBuilding();
-                if (!Check(!Room.bInside && !Room.UpperStorey->IsHidden(),TEXT("Lobby exterior restored after exit"))) return;
+                if (!Check(!Room.bInside,TEXT("Lobby registers the diver outside after exit"))) return;
                 ++Tested;
             }
             if (!Check(Tested==16 && CityInteriors.Num()>=21,TEXT("Sixteen converted lobbies and five original interiors"))) return;
@@ -525,6 +508,8 @@ void AAbyssGameMode::RunSmokeTest()
             int32 AirDrops = 0, Batteries = 0, SupplySlots = 0;
             for (const auto& Site : Sites)
             {
+                // 길가 보급(bRoadSupply, 12-01)은 고정 종류라 SetResourceDropLayout 무작위 배분 대상이 아니다.
+                if (Site.Kind != 3 || Site.bRoadSupply || !Site.Visual) continue;
                 SupplySlots += Site.Kind == 3;
                 AirDrops += Site.ResourceDrop == EAbyssResourceDrop::Oxygen;
                 Batteries += Site.ResourceDrop == EAbyssResourceDrop::Battery;
@@ -624,14 +609,18 @@ void AAbyssGameMode::RunSmokeTest()
                 Interact();
                 if (!Check(Sites[Id].bUsed && Sites[Id].Visual->IsHidden(),TEXT("Tool collected through interact"))) return;
             }
-            if (!Check(bHasWelder && FinsRemaining==60 && SwimSpeed(false)==567.f && SwimSpeed(true)==918.f,TEXT("Welder acquired and fins boost both speeds for 60 seconds"))) return;
+            if (!Check(bHasWelder && FinsRemaining==60 && FMath::IsNearlyEqual(SwimSpeed(false),680.4f,.1f) && FMath::IsNearlyEqual(SwimSpeed(true),1101.6f,.1f)/* 12-02 기본 속도 ×1.2 반영 */,TEXT("Welder acquired and fins boost both speeds for 60 seconds"))) return;
             FinsRemaining=.01f;
             P->SetActorLocation(Sites[0].Position+FVector(0,0,70));
         }
         Inventory[0]=2;
         P->SetActorLocation(Sites[1].Position+FVector(0,0,70));
+        const int32 OutOfOrderTarget=InteractionTarget();
         Interact();
-        if (!Check(RepairSite==INDEX_NONE && Inventory[0]==2,TEXT("Hull terminal rejects out-of-order repair without consuming power cells"))) return;
+        // 12-01 수리 인식 변경 후 가까운 '유효한' 0단계 단말을 우선 잡을 수 있다. 1단계 단말이 순서를 건너뛰어 시작되지 않는지만 본다.
+        if (!Check(OutOfOrderTarget!=1 && RepairSite!=1 && Inventory[0]==2,*FString::Printf(TEXT("Hull terminal rejects out-of-order repair without consuming power cells target=%d repair=%d cells=%d"),
+                   OutOfOrderTarget,RepairSite,Inventory[0]))) return;
+        RepairSite=INDEX_NONE;RepairProgress=0;
         P->SetActorLocation(Sites[0].Position+FVector(0,0,70));
         Inventory[0]=1; Interact();
         UE_LOG(LogTemp,Display,TEXT("REVIEW_REPAIR target=%d nearest=%d terminal=%s player=%s inventory=%d missing=%d repair=%d"),InteractionTarget(),NearestSite(),*Sites[0].Position.ToString(),*P->GetActorLocation().ToString(),bInventory,MissingPart,RepairSite);
@@ -645,7 +634,7 @@ void AAbyssGameMode::RunSmokeTest()
     }
     else if (SmokeStage==2 && Elapsed>SmokeDeadline)
     {
-        if (!Check(FinsRemaining==0 && SwimSpeed(false)==378 && SwimSpeed(true)==612,TEXT("Expired fins restore normal speed"))) return;
+        if (!Check(FinsRemaining==0 && FMath::IsNearlyEqual(SwimSpeed(false),453.6f,.1f) && FMath::IsNearlyEqual(SwimSpeed(true),734.4f,.1f),TEXT("Expired fins restore normal speed"))) return;
         if (!Check(NextRepairStage()==0 && !Repaired[0],TEXT("Repair stages begin locked in sequence"))) return;
         Interact();
         SmokeStage=3;

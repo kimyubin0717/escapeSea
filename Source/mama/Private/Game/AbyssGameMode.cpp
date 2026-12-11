@@ -28,6 +28,7 @@
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "GameFramework/RotatingMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "InputCoreTypes.h"
 #include "TimerManager.h"
@@ -39,6 +40,7 @@
 #include "Engine/Texture.h"
 
 #include "Common/AbyssShared.h"
+#include "World/AbyssExplorationComponent.h"
 // [AI: ChatGPT] 시작 - 검수 전용 프레임·메모리 계측
 void AbyssRecordReviewFrame(AAbyssGameMode* Game);
 // [AI] 끝
@@ -57,6 +59,7 @@ float RandomApart(float Previous,float Min,float Max,float Gap)
 AAbyssGameMode::AAbyssGameMode()
 {
     PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.bTickEvenWhenPaused = true;  // the ESC menu pauses the world; this tick keeps the pause in sync
     DefaultPawnClass = AAbyssDiver::StaticClass();
     PlayerControllerClass = AAbyssController::StaticClass();
     HUDClass = AAbyssHUD::StaticClass();
@@ -68,6 +71,7 @@ AAbyssGameMode::AAbyssGameMode()
     Conditions = CreateDefaultSubobject<UAbyssConditionsComponent>(TEXT("Conditions"));
     DroneSupport = CreateDefaultSubobject<UAbyssDroneComponent>(TEXT("DroneSupport"));
 // [AI] 끝
+    Exploration = CreateDefaultSubobject<UAbyssExplorationComponent>(TEXT("Exploration"));
 }
 
 // [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
@@ -182,7 +186,7 @@ const FAbyssSite* AAbyssGameMode::SurvivalTarget() const
 }
 float AAbyssGameMode::SwimSpeed(bool Sprint) const
 {
-    return (Sprint ? 612.f : 378.f)*1.2f*(FinsRemaining>0 ? 1.5f : 1.f)*Conditions->MovementMultiplier();
+    return BaseSwimSpeed*(Sprint ? 612.f/378.f : 1.f)*(FinsRemaining>0 ? 1.5f : 1.f)*Conditions->MovementMultiplier();
 }
 float AAbyssGameMode::OxygenRate(bool bSprint) const
 {
@@ -245,15 +249,82 @@ void AAbyssGameMode::UpdateSubmarineModel()
                         Lamp->SetIntensity(System==0?500.f:900.f);Lamp->SetAttenuationRadius(350);Lamp->SetCastShadows(false);
                         Lamp->SetVisibility(System==0?Repaired[0]:Repaired[2]);
                     }
+                    if(Hull)UpdateSubmarineStageLook(Vessel,Part);
                 }
     }
 }
+// ST-048: each repair stage must read from across the bay, not only from the HUD.
+// 0 broken: fouled dark paint on the damaged hull (torn plates/cables are modelled in SM_Sub2).
+// 1 power: four headlight beams and lens glints. 2 hull: clean repaired hull. 3 drive: spinning propeller.
+template<class T> static T* FindOrAddStageComponent(AActor* Owner,USceneComponent* Parent,const FName Name,const FName Socket=NAME_None)
+{
+    TInlineComponentArray<T*> Existing(Owner);
+    for(T* C:Existing)if(C->GetFName()==Name)return C;
+    T* C=NewObject<T>(Owner,Name);C->SetupAttachment(Parent,Socket);C->SetMobility(EComponentMobility::Movable);C->RegisterComponent();
+    return C;
+}
+void AAbyssGameMode::UpdateSubmarineStageLook(AActor* Vessel,UStaticMeshComponent* Part)
+{
+    int32 FouledSlots=0;
+    if(!Repaired[1])
+        for(const TCHAR* Slot:{TEXT("M_Sub2_PaintWhite"),TEXT("M_Sub2_PaintOrange"),TEXT("M_Sub2_Antifoul"),TEXT("M_Sub2_Metal")})
+        {
+            // Slot names may differ from material names after FBX import; match by the material asset name too.
+            int32 Index=Part->GetMaterialIndex(Slot);
+            for(int32 I=0;Index==INDEX_NONE&&I<Part->GetNumMaterials();++I)
+            {
+                UMaterialInterface* M=Part->GetMaterial(I);if(auto* D=Cast<UMaterialInstanceDynamic>(M))M=D->Parent;
+                if(M&&M->GetName()==Slot)Index=I;
+            }
+            if(Index==INDEX_NONE)continue;
+            UMaterialInterface* Source=Part->GetMaterial(Index);
+            if(auto* Existing=Cast<UMaterialInstanceDynamic>(Source))Source=Existing->Parent;
+            FLinearColor Paint;if(!Source||!Source->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("Param")),Paint))continue;
+            ++FouledSlots;
+            auto* Fouled=UMaterialInstanceDynamic::Create(Source,Part);
+            const bool Coat=FCString::Strstr(Slot,TEXT("Paint"))!=nullptr;  // painted panels get the heaviest grime
+            Fouled->SetVectorParameterValue(TEXT("Param"),Paint*(Coat?FLinearColor(.28f,.32f,.24f):FLinearColor(.5f,.52f,.42f)));Part->SetMaterial(Index,Fouled);
+        }
+    auto* Glow=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/IntegratedCity/Effects/M_FXGlint"));
+    auto* GlintMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/IntegratedCity/Effects/SM_FX_Glint"));
+    for(int32 I=1;I<=4;++I)
+    {
+        const FName Socket(*FString::Printf(TEXT("Headlight_%d"),I));if(!Part->DoesSocketExist(Socket))continue;
+        auto* Beam=FindOrAddStageComponent<USpotLightComponent>(Vessel,Part,*FString::Printf(TEXT("RepairHeadlight%d"),I),Socket);
+        Beam->SetUsingAbsoluteScale(true);Beam->SetRelativeRotation(FRotator(-6,0,0));
+        Beam->SetLightColor(FLinearColor(1.f,.93f,.78f));Beam->SetIntensity(2600.f);Beam->SetAttenuationRadius(2600.f);
+        Beam->SetInnerConeAngle(10.f);Beam->SetOuterConeAngle(24.f);Beam->SetCastShadows(false);Beam->SetVisibility(Repaired[0]);
+        auto* Lens=FindOrAddStageComponent<UStaticMeshComponent>(Vessel,Part,*FString::Printf(TEXT("RepairHeadlightLens%d"),I),Socket);
+        if(GlintMesh&&Lens->GetStaticMesh()!=GlintMesh){Lens->SetStaticMesh(GlintMesh);Lens->SetCollisionEnabled(ECollisionEnabled::NoCollision);Lens->SetCastShadow(false);}
+        Lens->SetUsingAbsoluteScale(true);Lens->SetWorldScale3D(FVector(.16f));
+        if(Glow){auto* Mat=UMaterialInstanceDynamic::Create(Glow,Lens);Mat->SetVectorParameterValue(TEXT("Tint"),FLinearColor(1.f,.9f,.7f));Mat->SetScalarParameterValue(TEXT("Strength"),4.f);Lens->SetMaterial(0,Mat);}
+        Lens->SetVisibility(Repaired[0]);
+    }
+    // The propeller is a separate mesh so the drive stage can visibly turn it; only the repaired hull has the PropAxis socket.
+    const bool Drive=Repaired[2]&&Part->DoesSocketExist(TEXT("PropAxis"));
+    auto* Prop=FindOrAddStageComponent<UStaticMeshComponent>(Vessel,Part,TEXT("RepairPropeller"),TEXT("PropAxis"));
+    if(Prop->GetAttachSocketName()!=TEXT("PropAxis"))Prop->AttachToComponent(Part,FAttachmentTransformRules::SnapToTargetNotIncludingScale,TEXT("PropAxis"));
+    if(auto* Mesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/IntegratedCity/NautilusMk2/Meshes/SM_Sub2_Propeller"));Mesh&&Prop->GetStaticMesh()!=Mesh)
+    {Prop->SetStaticMesh(Mesh);Prop->SetCollisionEnabled(ECollisionEnabled::NoCollision);}
+    Prop->SetUsingAbsoluteScale(true);Prop->SetWorldScale3D(Part->GetComponentScale());Prop->SetVisibility(Drive);
+    auto* Spin=Vessel->FindComponentByClass<URotatingMovementComponent>();
+    if(!Spin){Spin=NewObject<URotatingMovementComponent>(Vessel,TEXT("RepairPropellerSpin"));Spin->RegisterComponent();}
+    Spin->SetUpdatedComponent(Prop);Spin->RotationRate=FRotator(0,0,420);Spin->bRotationInLocalSpace=true;Spin->SetComponentTickEnabled(Drive);
+    Part->UpdateChildTransforms(EUpdateTransformFlags::PropagateFromParent);  // sockets move when the hull mesh is swapped
+    UE_LOG(LogTemp,Display,TEXT("SUB_STAGE_LOOK stage=%d%d%d mesh=%s fouled=%d headlights=%d prop=%d"),Repaired[0],Repaired[1],Repaired[2],*GetNameSafe(Part->GetStaticMesh()),FouledSlots,Part->DoesSocketExist(TEXT("Headlight_1"))?4:0,Drive);
+}
 // [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
+namespace
+{
+    constexpr float InteractionReach=160.f;
+    constexpr float WorkReach=195.f;
+}
+
 int32 AAbyssGameMode::NearestSite() const
 {
     APawn* P = UGameplayStatics::GetPlayerPawn(this,0);
     if (!P) return INDEX_NONE;
-    float Best = 125.f*125.f;
+    float Best = FMath::Square(InteractionReach);
     int32 Result = INDEX_NONE;
     for (int32 I=0; I<Sites.Num(); ++I)
     {
@@ -288,12 +359,12 @@ int32 AAbyssGameMode::InteractionTarget() const
 {
     const auto* P=UGameplayStatics::GetPlayerPawn(this,0);if(!P || bMenu || bEnded)return INDEX_NONE;
     int32 Target=NearestSite();float Best=Sites.IsValidIndex(Target) ? FVector::DistSquared2D(P->GetActorLocation(),Sites[Target].Position) : MAX_flt;
-    if(NextRepairStage()<3&&NearSubmarine(125.f)&&(!Sites.IsValidIndex(Target)||(Sites[Target].Kind>=5&&Sites[Target].Kind<=8)))
+    if(NextRepairStage()<3&&NearSubmarine(InteractionReach)&&(!Sites.IsValidIndex(Target)||(Sites[Target].Kind>=5&&Sites[Target].Kind<=8)))
     {
         const int32 Repair=Sites.IndexOfByPredicate([&](const FAbyssSite& Site){return Site.Kind==5+NextRepairStage();});
         if(Repair!=INDEX_NONE)return Repair;
     }
-    if(NextRepairStage()==3&&NearSubmarine(160.f)&&Sites.IsValidIndex(HarborHatchIndex)&&(!Sites.IsValidIndex(Target)||(Sites[Target].Kind>=5&&Sites[Target].Kind<=8)))return HarborHatchIndex;
+    if(NextRepairStage()==3&&NearSubmarine(190.f)&&Sites.IsValidIndex(HarborHatchIndex)&&(!Sites.IsValidIndex(Target)||(Sites[Target].Kind>=5&&Sites[Target].Kind<=8)))return HarborHatchIndex;
     if(AtCheckpoint())
     {
         const float D=FVector::DistSquared2D(P->GetActorLocation(),CheckpointPosition);
@@ -302,13 +373,16 @@ int32 AAbyssGameMode::InteractionTarget() const
     if(DroneSupport->NearWreck())
     {
         const float D=FVector::DistSquared2D(P->GetActorLocation(),DroneSupport->WreckPosition);
-        if(D<Best)Target=-3;
+        if(D<Best){Best=D;Target=-3;}
     }
+    // ST-063 정비소 문: 다른 대상이 문보다 가까우면 그쪽이 먼저다. -4 정문, -5 옆문.
+    if(const int32 Door=NearestBayDoor();Door!=INDEX_NONE&&(!Sites.IsValidIndex(Target)&&Target>-2||Best>FMath::Square(160.f)))Target=-4-Door;
     return Target;
 }
 FString AAbyssGameMode::InteractionPrompt() const
 {
     const int32 Target=InteractionTarget();
+    if(Target<=-4&&BayDoors.IsValidIndex(-4-Target)){const auto& D=BayDoors[-4-Target];return FString::Printf(TEXT("[E] 정비소 %s %s"),*D.Name,D.bClosed?TEXT("열기"):TEXT("닫기"));}
     return Target==-2 ? TEXT("[E] 잠수함 중간 저장 · 자동 저장과 별도 보관") : Target==-3 ? TEXT("[E] 탐사 드론 잔해 회수") : SitePrompt(Target);
 }
 // [AI] 끝
@@ -367,6 +441,7 @@ void AAbyssGameMode::Interact()
     if(Target==-2){SaveAtCheckpoint();return;}
 // [AI] 끝
     if(Target==-3){DroneSupport->TryRecover();return;}
+    if(Target<=-4){ToggleBayDoor(-4-Target);if(auto* Diver=Cast<AAbyssDiver>(UGameplayStatics::GetPlayerPawn(this,0)))Diver->PlayFirstPerson(TEXT("FP_Pickup"));return;}
 // [AI] 끝
     int32 I = Target;
     if (I==INDEX_NONE) return;
@@ -388,8 +463,8 @@ void AAbyssGameMode::Interact()
     {
         S.bUsed=true;
         PlayCue(TEXT("pickup"));
-        if (auto* Diver=Cast<AAbyssDiver>(UGameplayStatics::GetPlayerPawn(this,0))) Diver->PlayAction(TEXT("Pickup"));
-        if (S.Visual) S.Visual->SetActorHiddenInGame(true);
+        if (auto* Diver=Cast<AAbyssDiver>(UGameplayStatics::GetPlayerPawn(this,0))) Diver->PlayGearPickup(S.Visual);
+        else if (S.Visual) S.Visual->SetActorHiddenInGame(true);
         if (S.LabelVisual) S.LabelVisual->SetActorHiddenInGame(true);
         if (S.Kind==FAbyssSite::Fins) { FinsRemaining=60; Notify(TEXT("Fins equipped / swim speed +50% for 60 seconds")); }
         else { bHasWelder=true; Notify(TEXT("Welder secured / ready for submarine repairs")); }
@@ -424,6 +499,7 @@ void AAbyssGameMode::Interact()
     else if (S.Kind==4)
     {
         bHidden=!bHidden;
+        HideAnchor=S.Position; // 숨으면 다이버가 해초 무더기 가운데로 미끄러져 들어간다(AbyssDiver Tick).
         PlayCue(TEXT("hide"));
         if (auto* Diver=Cast<AAbyssDiver>(UGameplayStatics::GetPlayerPawn(this,0))) Diver->PlayAction(bHidden ? TEXT("Hide_Enter") : TEXT("Hide_Exit"));
         Notify(bHidden ? TEXT("Hidden. Stay still. A hunter that already saw you may still find you.") : TEXT("Left cover."));
@@ -462,7 +538,7 @@ void AAbyssGameMode::AdvanceSalvage(float Dt)
     APawn* P=UGameplayStatics::GetPlayerPawn(this,0);
     SalvageTime+=Dt*SalvageSpeed;
     if (!P || !Sites.IsValidIndex(SalvageSite) ||
-        FVector::Dist2D(P->GetActorLocation(),Sites[SalvageSite].Position)>150 || SalvageTime>=SalvageDuration)
+        FVector::DistSquared2D(P->GetActorLocation(),Sites[SalvageSite].Position)>FMath::Square(WorkReach) || SalvageTime>=SalvageDuration)
         FinishSalvage(false);
 }
 void AAbyssGameMode::SubmitSalvage()
@@ -471,7 +547,7 @@ void AAbyssGameMode::SubmitSalvage()
     Experience->Mark(UAbyssExperienceComponent::Timing);
     APawn* P=UGameplayStatics::GetPlayerPawn(this,0);
     float Phase=SalvageTime/SalvageDuration;
-    bool bInRange=P && Sites.IsValidIndex(SalvageSite) && FVector::Dist2D(P->GetActorLocation(),Sites[SalvageSite].Position)<=150;
+    bool bInRange=P && Sites.IsValidIndex(SalvageSite) && FVector::DistSquared2D(P->GetActorLocation(),Sites[SalvageSite].Position)<=FMath::Square(WorkReach);
     FinishSalvage(bInRange && Phase>=SalvageTarget && Phase<=SalvageTarget+SalvageWindow && Phase<1);
 }
 // [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
@@ -496,7 +572,13 @@ void AAbyssGameMode::FinishSalvage(bool bSuccess)
     if (bSuccess && !S.bUsed)
     {
         PlayCue(TEXT("pickup"));
-        if (auto* Diver=Cast<AAbyssDiver>(UGameplayStatics::GetPlayerPawn(this,0))) Diver->PlayAction(TEXT("Pickup"));
+        if (auto* Diver=Cast<AAbyssDiver>(UGameplayStatics::GetPlayerPawn(this,0)))
+        {
+            Diver->PlayAction(TEXT("Pickup"));
+            // ST-063 1인칭: 금고는 다이얼 돌려 손잡이 당기기, 상자는 두 손으로 뚜껑 젖히기.
+            if (S.Kind==FAbyssSite::LootCache)
+                Diver->PlayFirstPerson(S.Visual && S.Visual->ActorHasTag(TEXT("AbyssCacheSafe")) ? TEXT("FP_OpenSafe") : TEXT("FP_OpenChest"));
+        }
     }
     if (bSuccess && !S.bUsed && S.Kind==FAbyssSite::LootCache)
     {
@@ -558,6 +640,7 @@ void AAbyssGameMode::ToggleFlashlight()
     if (BatteryRemaining<=0) { bLight=false; Notify(TEXT("FLASHLIGHT BATTERY EMPTY. Find a spare battery.")); return; }
     bLight=!bLight;
     Experience->Mark(UAbyssExperienceComponent::Light);
+    if (auto* Diver=Cast<AAbyssDiver>(UGameplayStatics::GetPlayerPawn(this,0))) Diver->PlayFirstPerson(TEXT("FP_LightToggle"));
     PlayCue(TEXT("flashlight"));
 }
 // [AI] 끝
@@ -606,6 +689,9 @@ void AAbyssGameMode::EndRun(bool bEscape, const FString& Reason)
 void AAbyssGameMode::Tick(float Dt)
 {
     Super::Tick(Dt);
+    // ESC 메뉴는 진짜 일시정지: 월드 전체(몬스터·애니메이션·효과·물리·타이머)를 멈춘다. 메뉴가 어떤 경로로 닫혀도 여기서 풀린다.
+    if(const bool bWantPause=bMenu&&bPauseMenu&&!bEnded;UGameplayStatics::IsGamePaused(this)!=bWantPause)UGameplayStatics::SetGamePaused(this,bWantPause);
+    UpdateInteriorBeacons();
     ReviewFloatingUpdates=ReviewRoofSweeps=0;
 // [AI: ChatGPT] 시작 - 검수 전용 프레임·메모리 계측
     AbyssRecordReviewFrame(this);
@@ -626,15 +712,13 @@ void AAbyssGameMode::Tick(float Dt)
     // [AI] 끝
     static const bool bRouteReview=FParse::Param(FCommandLine::Get(),TEXT("AbyssRouteReview"));
     if(bRouteReview)RunRouteReview(Dt);
-    static const bool bDemoReel=FParse::Param(FCommandLine::Get(),TEXT("AbyssDemoReel"));
-    if(bDemoReel)RunDemoReel(Dt);
 // [AI] 끝
 
 // [AI] 끝
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     if (bMenu || bAdminOpen || bEnded || EscapePhase>0)DroneSupport->Suspend();
     const float Darkness=FMath::Clamp(Elapsed/180.f,0.f,1.f);
-    if(OceanLight)OceanLight->GetLightComponent()->SetIntensity((bImportedCity?FMath::Lerp(1.4f,.8f,Darkness):FMath::Lerp(1.6f,.12f,Darkness))*Conditions->LightMultiplier()*(Experience->bDarkLighting?.3f:1.f));
+    if(OceanLight)OceanLight->GetLightComponent()->SetIntensity((bImportedCity?FMath::Lerp(1.4f,.8f,Darkness)*AmbientDarken:FMath::Lerp(1.6f,.12f,Darkness))*Conditions->LightMultiplier()*(Experience->bDarkLighting?.3f:1.f));
     if (bMenu || bAdminOpen || DroneSupport->bChoiceOpen) return;
 // [AI: ChatGPT] 시작 - 실제 피격과 무적 시간 표시 분리
     HurtFeedbackRemaining=FMath::Max(0.f,HurtFeedbackRemaining-Dt);
@@ -647,6 +731,7 @@ void AAbyssGameMode::Tick(float Dt)
     if (!P || !PC || bEnded) return;
     Elapsed+=Dt; NoticeTime=FMath::Max(0.f,NoticeTime-Dt);
     AdvanceRoadSupplies(Dt);
+    TickBayDoors(Dt);
     UpdateInteractionEffects();
     if (!bSmokeTest) Conditions->Advance(Dt, Elapsed);
     FinsRemaining=FMath::Max(0.f,FinsRemaining-Dt);
@@ -655,11 +740,24 @@ void AAbyssGameMode::Tick(float Dt)
         Oxygen=FMath::Min(OxygenCapacity,Oxygen+8.f*Dt);
         Health=FMath::Min(100.f,Health+4.f*Dt);
         BatteryRemaining=FMath::Min(FlashlightDuration,BatteryRemaining+6.f*Dt);
+        // 메인 산소가 가득 차면 예비 산소통을 시작 때처럼 2개까지 하나씩(2.5초마다) 채운다.
+        if(Oxygen>=OxygenCapacity&&Inventory[3]<StartingReserveTanks)
+        {
+            TankRefillClock+=Dt;
+            if(TankRefillClock>=2.5f)
+            {
+                TankRefillClock=0;Cargo->Sync(Inventory);
+                if(Cargo->Add(3)){++Inventory[3];PlayCue(TEXT("oxygen_use"));Notify(FString::Printf(TEXT("예비 산소통 충전 · %d / %d"),Inventory[3],StartingReserveTanks));}
+                else if(!bTankRefillBlocked){bTankRefillBlocked=true;Notify(TEXT("화물칸이 가득 차 예비 산소통을 충전할 수 없습니다."),TEXT("warning"),70);}
+            }
+        }
+        else TankRefillClock=0;
     }
-    else AdvanceBattery(Dt);
+    else {bTankRefillBlocked=false;AdvanceBattery(Dt);}
     AdvanceSalvage(Dt);
     UpdateBuilding();
     Experience->Advance(Dt);
+    Exploration->Advance(Dt);
     const float OxygenUseRate=OxygenRate(P->bSprinting);
     const float SuffocationTime=OxygenUseRate>0?FMath::Clamp(Dt-Oxygen/OxygenUseRate,0.f,Dt):0.f;
     Oxygen=FMath::Max(0.f,Oxygen-Dt*OxygenUseRate);
@@ -672,7 +770,7 @@ void AAbyssGameMode::Tick(float Dt)
     if (Fog) Fog->GetComponent()->SetFogDensity(bImportedCity ? FMath::Lerp(0.012f,0.022f,Darkness) : FMath::Lerp(0.032f,0.075f,Darkness));
     int32 I=RepairSite;
     bool bRepairing=false;
-    if (Sites.IsValidIndex(I) && (FVector::Dist2D(P->GetActorLocation(),Sites[I].Position)<=150||NearSubmarine(150.f)))
+    if (Sites.IsValidIndex(I) && (FVector::DistSquared2D(P->GetActorLocation(),Sites[I].Position)<=FMath::Square(WorkReach)||NearSubmarine(WorkReach)))
     {
         int32 K=NextRepairStage();
         if (K<3 && Sites[I].Kind==5+K && (!bWelderRequired || bHasWelder) && Inventory[K]>=2)
@@ -820,40 +918,17 @@ void AAbyssGameMode::UpdateBuilding()
         for (FAbyssCityInterior& Interior : CityInteriors)
         {
             const FVector Offset=Pos-Interior.Center;
-            const bool bInside=FMath::Abs(Offset.X)<Interior.Extent.X-20 &&
+            // ST-063 1인칭 전용이라 벽·지붕 투명 처리는 없다. 실내에 있는지만 기록한다(조명·추적 판정용).
+            const bool bInside=EscapePhase==0 && FMath::Abs(Offset.X)<Interior.Extent.X-20 &&
                 FMath::Abs(Offset.Y)<Interior.Extent.Y-20 && Offset.Z<0 && Offset.Z>-1200;
             bInsideBuilding |= bInside;
             if (bInside==Interior.bInside) continue;
             Interior.bInside=bInside;
-            Interior.Roof->SetActorHiddenInGame(bInside && !Interior.Roof->ActorHasTag(TEXT("AbyssInterior_SeaCave")));
-            if(auto* RoofMesh=Interior.Roof->FindComponentByClass<UStaticMeshComponent>())
-                RoofMesh->SetCollisionResponseToChannel(ECC_Camera,Interior.Roof->IsHidden()?ECR_Ignore:ECR_Block);
-            if (Interior.UpperStorey) Interior.UpperStorey->SetActorHiddenInGame(bInside);
-            if(Interior.UpperStorey)
-                if(auto* UpperMesh=Interior.UpperStorey->FindComponentByClass<UStaticMeshComponent>())
-                    UpperMesh->SetCollisionResponseToChannel(ECC_Camera,bInside?ECR_Ignore:ECR_Block);
-            if (!CityWallGlass) continue;
-            for (const FAbyssCityWall& Wall : Interior.Walls)
-            {
-                Wall.Component->SetCollisionResponseToChannel(ECC_Camera,bInside?ECR_Ignore:ECR_Block);
-                for (int32 I=0;I<Wall.OriginalMaterials.Num();++I)
-                    if (Wall.OriginalMaterials[I]) Wall.Component->SetMaterial(I,bInside ? CityWallGlass.Get() : Wall.OriginalMaterials[I].Get());
-                Wall.Component->SetCastShadow(!bInside && Wall.bCastShadow);
-            }
+            UE_LOG(LogTemp,Display,TEXT("INTERIOR_ENTER %s inside=%d phase=%d"),*Interior.Roof->GetName(),bInside?1:0,EscapePhase);
         }
         return;
     }
-    if (BuildingWalls.IsEmpty()) return;
-    FVector D=P->GetActorLocation()-BuildingCenter;
-    bool bInside=FMath::Abs(D.X)<BuildingExtent.X && FMath::Abs(D.Y)<BuildingExtent.Y;
-    if (bInside==bInsideBuilding) return;
-    bInsideBuilding=bInside;
-    for (int32 I=0;I<BuildingWalls.Num();++I)
-    {
-        BuildingWalls[I]->SetMaterial(0,bInside && BuildingGlass ? BuildingGlass.Get() : BuildingMaterials[I].Get());
-        BuildingWalls[I]->SetCastShadow(!bInside);
-        // If the engine material is unavailable, use a cutaway without changing collision.
-        BuildingWalls[I]->SetVisibility(!bInside || BuildingGlass!=nullptr);
-    }
+    const FVector D=P->GetActorLocation()-BuildingCenter;
+    bInsideBuilding=FMath::Abs(D.X)<BuildingExtent.X && FMath::Abs(D.Y)<BuildingExtent.Y;
 }
 

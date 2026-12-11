@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 (() => {
   if(new URLSearchParams(location.search).get('runtime')!=='1')return;
   let open=false;
@@ -8,7 +8,7 @@
     ['잠수함 미션',[['stage0','수리 전'],['stage1','1단계 · 전력'],['stage2','2단계 · 선체'],['stage3','3단계 · 출항 준비']]],
     ['아이템 · 회복',[['item0','전력 부품 +1'],['item1','선체 부품 +1'],['item2','추진 부품 +1'],['item3','예비 산소통 +1'],['gear','용접기 · 오리발 60초'],['refill','산소·체력·배터리 회복'],['drops','도로 보급 재배치'],['bay','저장 단말기로 이동']]],
     ['회수 QTE',[['qte','미회수 아이템 QTE 시작'],['qtewin','현재 QTE 성공'],['qtefail','현재 QTE 실패']]],
-    ['드론 기능 체험',[['drone0','보급'],['drone1','부품 탐색'],['drone2','위험 경보'],['drone3','소음 유인'],['drone4','보조광']]],
+    ['드론 기능 체험',[['drone0','보급'],['drone1','부품 탐색'],['drone2','위험 경보'],['drone3','소음 유인'],['drone4','보조광'],['drone5','레이더']]],
     ['상태이상',[['effect0','해제'],['effect1','암전'],['effect2','방향 감각 상실'],['effect3','과호흡'],['effect4','추위']]],
     ['최종 탈출 체험',[['escape','수리 완료 · 운전석 탑승'],['launch','잠수함 출항 · F'],['shot','현재 연출 건너뛰기'],['left','왼쪽 조타'],['right','오른쪽 조타'],['win','승리 화면'],['drown','산소 고갈 화면'],['hit','피격 사망 화면']]]
   ];
@@ -28,7 +28,7 @@
   },true);
   window.abyssAdminUpdate=s=>{
     open=!!s.adminOpen;panel.hidden=!open;
-    banner.hidden=!s.safeBay||s.menu||s.ended||s.inventory||s.escapePhase>0||open;
+    banner.hidden=!s.safeBay||s.menu||s.ended||s.inventory||s.mapOpen||s.escapePhase>0||open;
     document.getElementById('admin-status').textContent=`${s.gameDay||1}일차 · 잠수 ${Math.floor(s.elapsed||0)}초 · ${s.adminTimeScale||1}배속 · 수리 ${(s.repaired||[]).filter(Boolean).length}/3 · 산소 ${Math.ceil(s.oxygen||0)}%`;
     for(const b of panel.querySelectorAll('[data-admin="qtewin"],[data-admin="qtefail"]'))b.disabled=!s.salvage;
   };

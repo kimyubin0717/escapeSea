@@ -70,7 +70,8 @@ void AAbyssGameMode::RunBalanceCheck()
         Check(SenseLight!=nullptr,TEXT("Detection fixture has its normal hunter light"));
         if(SenseLight)
         {
-            const FVector Origin(-12000,-4500,8000);
+            // 8000cm에서는 늦게 보이는 건물 윗층(AbyssUpperStorey)이 손전등 시야를 간헐적으로 가렸다. 모든 건물 위 빈 물속에서 감지 거리만 잰다.
+            const FVector Origin(-12000,-4500,20000);
             auto Sense=[&](float Distance,bool Lit,bool Sprint,bool Repair)
             {
                 LightHunter->SetActorLocation(Origin);P->SetActorLocation(Origin+FVector(Distance,0,0));
@@ -79,10 +80,10 @@ void AAbyssGameMode::RunBalanceCheck()
                 TickHunter(LightHunter,SenseLight,Recall,Known,Route,.016f,Repair);
                 return Recall>0 && Known.Equals(P->GetActorLocation(),1.f);
             };
-            Check(Sense(1600,false,false,false),TEXT("Unlit player is detected at sixteen actual metres"));
+            Check(!Sense(1600,false,false,false),TEXT("ST-062 unlit still player is not seen at sixteen metres"));Check(!Sense(300,false,false,false),TEXT("ST-062 unlit still player is not seen even up close"));
             Check(!Sense(2000,false,false,false),TEXT("Dark sight still has a finite boundary"));
             Check(Sense(2700,true,false,false),TEXT("Lit player is detected at twenty-seven actual metres"));
-            Check(!Sense(3300,true,false,false),TEXT("Lit sight still has a finite boundary"));
+            Check(!Sense(5000,true,false,false),TEXT("Lit sight still has a finite boundary"));// GAME_DESIGN: 손전등 관심 최대 48m
             Check(Sense(3200,false,true,false),TEXT("Sprint noise reaches thirty-two actual metres"));
             Check(Sense(4200,false,false,true),TEXT("Repair noise reaches forty-two actual metres"));
             Check(!Sense(4700,false,false,true),TEXT("Repair hearing still has a finite boundary"));
@@ -94,7 +95,7 @@ void AAbyssGameMode::RunBalanceCheck()
             bHidden=true;P->bSprinting=false;PursuitMemory=.01f;
             const FVector BeforeReturn=LightHunter->GetActorLocation();
             TickHunter(LightHunter,SenseLight,PursuitMemory,PursuitTarget,PursuitRoute,.1f,false);
-            Check(FVector::Dist2D(BeforeReturn,LightHunter->GetActorLocation())<=14.1f,TEXT("Losing pursuit outside home returns at patrol speed without teleporting"));
+            Check(FVector::Dist2D(BeforeReturn,LightHunter->GetActorLocation())<=HunterPatrolSpeed*.1f+.1f,TEXT("Losing pursuit outside home returns at patrol speed without teleporting"));
             bHidden=false;
             ExplorationHomes.Remove(LightHunter);
             auto* SightBlock=Shape(FVector::ZeroVector,FVector(2,4,4),FLinearColor::Gray,true);
@@ -161,7 +162,7 @@ void AAbyssGameMode::RunBalanceCheck()
         Hunter->SetActorLocation(EnemyStart);
     }
     P->SetActorLocation(Start);
-    const float OriginalYaw=P->ViewYaw,OriginalPitch=P->ViewPitch;
+    const float OriginalYaw=P->ViewYaw,OriginalPitch=P->EyePitch;
     for (int32 I=0;I<5;++I)
     {
         bMenu=true;P->Tick(.016f);bMenu=false;
@@ -170,7 +171,7 @@ void AAbyssGameMode::RunBalanceCheck()
         P->Tick(.016f);
         PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::W,IE_Released,0.f));
     }
-    Check(P->ViewYaw==OriginalYaw && P->ViewPitch==OriginalPitch && P->GetActorLocation().Equals(Start),TEXT("Five focus/menu returns reject stale mouse and movement input"));
+    Check(P->ViewYaw==OriginalYaw && P->EyePitch==OriginalPitch && P->GetActorLocation().Equals(Start),TEXT("Five focus/menu returns reject stale mouse and movement input"));
     for (uint8 Kind=1;Kind<=4;++Kind)
     {
         FAbyssConditionState S;S.Pending=static_cast<EAbyssCondition>(Kind);S.Remaining=3.f;

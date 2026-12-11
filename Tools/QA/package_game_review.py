@@ -24,6 +24,8 @@ def source_fingerprints():
     files += [root/'mama.uproject',root/'Content/IntegratedCity/Player/Meshes/SK_Diver_Anim_Armature_DV_Pickup.uasset',
         root/'Content/IntegratedCity/Maps/Access/LV_AbyssalCity_Dense_Streetscape_IntegratedCity_Harbor_Mk2.umap']
     files += list((root/'Content/IntegratedCity/ServiceHubFinal').glob('*.uasset'))
+    files += list((root/'Content/IntegratedCity/Player/FirstPerson').glob('FP_*.uasset'))
+    files += list((root/'Content/IntegratedCity/Player/FirstPerson/Articulated').glob('*.uasset'))
     files += [root/'Content/IntegratedCity/RepairBay/Materials/M_KrakenGripSkin_001.uasset']
     return {p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 if '--prepare' in sys.argv:

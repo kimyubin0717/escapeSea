@@ -1,3 +1,75 @@
+## ST-067 · 물건 위 막대 제거·손전등 헤드 방향
+
+`World/AbyssWorld.cpp`(HiddenSiteLabel, AddSite·장비 이름표), `World/AbyssRoadSupplies.cpp`(보급 이름표), `World/AbyssInteractionEffects.cpp`(GroundFX 원판·반짝임 숨김), `Public/Game/AbyssGameMode.h`, `Characters/AbyssDiver.cpp`(FPLamp 회전), `Tests/AbyssCensusTest.cpp`(fpfilm 문 열기·헤드 방향·막대 검사), `Tools/run_review.py`(fpfilm 7클립 판정).
+
+## ST-066 · 상호작용 거리, 1인칭 장갑, 수리 카메라
+
+`Game/AbyssGameMode.cpp`, `Game/AbyssCheckpoint.cpp`, `Drone/AbyssDroneComponent.cpp`, `World/AbyssBayDoors.cpp`, `Characters/AbyssDiver.cpp` 및 헤더. 손 원본은 `Tools/Presentation/diver_fp_gloves.py`, `build_diver_fp_actions.py`, `Source/SourceArt/IntegratedCity/Player/Actions/FirstPerson`이며 런타임 에셋은 `Content/IntegratedCity/Player/FirstPerson/Articulated`에 있다.
+
+## ST-065 · 소품 정리 및 1인칭 손목 · 20261211_030443_436932
+
+원본 Harbor_Mk2, `World/AbyssInteriorDressing.cpp`, `Characters/AbyssDiver.cpp`, `Tools/Presentation/build_diver_fp_actions.py`, 기존 `FirstPerson/FP_*` 에셋. 전용 실행 검수는 `Tests/AbyssCensusTest.cpp` 및 `Tools/run_review.py fpfilm`을 사용한다.
+
+## ST-064 · 1인칭 팔 리그 재작성 · 20261210_234959_638816 (활성 EXE/ZIP 동기화 완료)
+
+Tools/Presentation/build_diver_fp_actions.py(2뼈 해석 IK·손 방향 2축·팔뚝 비틀림 60%·화면 좌표 포즈·손목 오차 검사), make_fp_reference.py(목표 구도 시트), import_diver_fp_actions.py(fpimport), Source/SourceArt/IntegratedCity/Player/Actions/FirstPerson/*, Content/IntegratedCity/Player/FirstPerson/FP_*, Characters/AbyssDiver.cpp·h(FPLamp 손 고정 bFPLampGripped, 조명 채널 1), Tests/AbyssCensusTest.cpp(fp_* 10컷·gripped 검사). 백업 C:/Users/pkt10/EscapeSeaFPArms20261210/Before.
+
+## ST-063 · 1인칭 전용·팔 동작 · 20261210_st063
+
+Characters/AbyssDiver, Game/AbyssGameMode, World/AbyssWorld, AbyssCityTypes.h, Player/AbyssController, UI/AbyssHUD, Content/UI/scripts(experience·menu), Tests(Smoke·Exploration·Experience·Balance·Finale·Census), Tools/Presentation(build/import_diver_fp_actions), Tools/run_review.py.
+
+## ST-062 · 어그로 해제·잠수함 부속품 · 20261210_st062
+
+AI/AbyssHunters.cpp, Game/AbyssEscape.cpp, Public/Game/AbyssGameMode.h, World/AbyssWorld.cpp, Tests/AbyssBalanceTest.cpp·AbyssConsistencyCheck.cpp·AbyssRepairSenseReview.cpp·AbyssCensusTest.cpp.
+
+## ST-061 · 어두운 바다·손전등 확장 · 20261210_st061
+
+World/AbyssWorld.cpp, Game/AbyssGameMode.cpp·Public/Game/AbyssGameMode.h, Characters/AbyssDiver.cpp, World/AbyssInteractionEffects.cpp, Tests/AbyssDiverComfortReview.cpp·AbyssCensusTest.cpp·AbyssPresentationTest.cpp, Tools/QA/inspect_map_sites.py.
+
+## ST-060 · 컷어웨이 무채색·플레이어 점·ESC/TAB · 20261210_st060
+
+World/AbyssWorld.cpp, UI/AbyssHUD.cpp, UI/AbyssUIComponent.cpp·Public/UI/AbyssUIComponent.h, Content/UI/scripts/app.js·admin.js, Tests/AbyssCensusTest.cpp, Tools/IntegratedCity/apply_cutaway_grey.py, Tools/run_review.py, Tools/QA/inspect_map_sites.py, Content/IntegratedCity/Props/M_CutawayNeutral.
+
+## ST-059 · 탐험 지도·배경 건물 배치 · 20261210_st059
+
+Public/World/AbyssExplorationComponent.h, Private/World/AbyssExplorationComponent.cpp, UI/AbyssHUD.cpp, Player/AbyssController.cpp, Characters/AbyssDiver.cpp, UI/AbyssUIActions.cpp·AbyssUIState.cpp, Save/AbyssSaveService.cpp, Drone/AbyssDroneRules.cpp, Game/AbyssServiceHub.cpp, World/AbyssWorld.cpp, Game/AbyssGameMode.cpp·.h, Content/UI/scripts/app.js·drone.js·admin.js, Tests/AbyssCensusTest.cpp·AbyssExperienceTest.cpp, Tools/QA/inspect_map_sites.py.
+
+## ST-058 · 바닥 발광만 · 20261210_st058
+
+World/AbyssInteractionEffects.cpp, World/AbyssInteriorDressing.cpp, Public/Game/AbyssGameMode.h.
+
+## ST-057 · 드론 탐색 빛기둥·바닥 밝힘·은신처·손전등 기절 · 20261209_st057
+
+World/AbyssInteractionEffects.cpp, World/AbyssRoadSupplies.cpp, AI/AbyssHunters.cpp, UI/AbyssHUD.cpp, Save/AbyssSaveService.cpp, Public/Game/AbyssGameMode.h, Public/World/AbyssSite.h, Tools/IntegratedCity/apply_props.py(M_FloorGlow), Tests/AbyssCensusTest.cpp, Config/DefaultGame.ini.
+
+## ST-056 · 드랍 빛기둥·해초·책상·정비소 단차 · 20261209_st056
+
+World/AbyssInteractionEffects.cpp(드랍 빛기둥), World/AbyssWorld.cpp(해초 무더기·장비 책상·10% 어둡게), Characters/AbyssDiver.cpp(은신 중심 이동), Game/AbyssGameMode.cpp(예비 산소통·UpdateBuilding 탈출 예외), Game/AbyssEscape.cpp(셔터 말림), Public/Game/AbyssGameMode.h(1.1배·상수), Public/World/AbyssSite.h(BeaconFX). 에셋 Source/SourceArt/IntegratedCity/Props20261209, Tools/IntegratedCity/apply_props.py, Tools/QA/apply_bay_fix.py·inspect_map_sites.py·probe_departure_path.py. 검수 Tests/AbyssCensusTest.cpp(propsvisual), Tests/AbyssRepairSenseReview.cpp.
+
+## ST-052~055 · 속도·시점·버프·정비소·실내·텍스처 · 20261209_st052_055
+
+정비소: Tools/QA/apply_bay_expand.py. 버프: Content/UI/scripts/buffs.js·app.js·styles/theme.css. 실내: Source/SourceArt/IntegratedCity/Interior20261209(int_kit.py·make_textures.py), Tools/IntegratedCity/apply_interior_kit.py, World/AbyssInteriorDressing.cpp, AbyssGameMode.h(BeaconMaterials·BeaconLights). 텍스처: Source/SourceArt/IntegratedCity/Texture20261209/make_detail.py, Tools/IntegratedCity/apply_weathering.py, /Game/IntegratedCity/Weathering. 검수: Tests/AbyssCensusTest.cpp(bay_*, inside_*), AbyssFinaleReview.cpp(입구 번쩍임 촬영), Tools/QA/film_check.py.
+
+## ST-050~051 · 한국어 패치·출항 경로·콘티 · 20261209_013251_962542
+
+번역: Content/UI/scripts/ko.js(KO_TEXT·KO_NAMES·동적 정규식), UI/AbyssHUD.cpp, World/AbyssWorld.cpp KoreanLabel·SetLabelText, 글꼴 /Game/IntegratedCity/Presentation/F_WorldLabelKR(labelfont 모드), 로고 Content/UI/images/logo.png. 출항 경로: Game/AbyssEscape.cpp phase 1, 측정 Tools/QA/probe_departure_path.py(departprobe). 콘티: Tools/QA/make_storyboard.py, Saved/Automation/Review/Storyboard20261209. 활성 EXE/ZIP 동기화 완료.
+## ST-047b~049 · 출항 연출·수리 외형·톤 · 20261208_234225_921610
+
+출항/촉수/짓눌림 사망: Game/AbyssEscape.cpp(시간 상수는 AbyssGameMode.h Escape*Time), 사망 화면 Content/UI/scripts/app.js·ending.js·styles/theme.css(.crush), 안내 UI/AbyssUIState.cpp failureTip, 확인 영상 Tools/QA/film_check.py. 수리 외형: Game/AbyssGameMode.cpp UpdateSubmarineStageLook, Tools/IntegratedCity/blender_sub_stage_models.py·apply_sub_stage_models.py(substageapply), 원본 Source/SourceArt/IntegratedCity/NautilusMk2. 톤: Tools/IntegratedCity/apply_tone.py(toneapply), Tools/QA/grade_tone_cuda.py, Source/SourceArt/Tone20261208(manifest/Original/Graded), 조사 inspect_tone.py(toneinspect). 백업 C:/Users/pkt10/EscapeSeaRepairLook20261208/Before, C:/Users/pkt10/EscapeSeaTone20261208/Before. 활성 EXE/ZIP 동기화 완료.
+## ST-046~047 · 후반·오프닝 영상 · 20261208_222015_155266
+
+후반: Game/AbyssEscape.cpp·Public/Game/AbyssGameMode.h의 원본 KR_Grab 반복·공격1회·수영 복귀·카메라/엔딩 암전, Content/UI/videos/ending-win.webm의 자유 상승2초 편집. 시작: GitHub2595e95의 Content/UI/scripts/opening.js·index.html·styles/theme.css·videos/opening.webm(46초 원본). 재생 인스턴스 이벤트 격리 보완. 기존1인칭·에셋·배치 유지.
+
+검수: Tests/AbyssFinaleReview.cpp(25), Tools/run_review.py --film·manual --background, Tools/test_opening_ui.cjs 및 ending/runtime/experience/drone, 탈출26/저장34. 도구 README 최신 절과 PROGRESS 근거 참조. 모든 활성 EXE/ZIP 동기화 완료.
+
+## ST-045 · 1인칭 전환 · 20261208_211047_388172
+
+기능: Characters/AbyssDiver.cpp·Public/Characters/AbyssDiver.h, Player/AbyssController.cpp, Content/UI/scripts/experience.js·menu.js. GitHub d0e851b 반영 및1인칭 손전등 절대회전 보완. 검수: Tests/AbyssFirstPersonReview.cpp·GameMode 전용 진입점, Tools/run_review.py repairsense --first-person(각33); 저장34/Shipping finale20. Tools/README.md 참조. 원본/Shipping/활성 EXE·ZIP 동기화, ST-044 로컬 에셋/소스 유지. 최초 실패와 후속 PASS 근거는 PROGRESS 최신 ST-045.
+
+## ST-043 · 새 실물 UI · 20261205_212214_018998
+
+GitHub ui-deep-sea-horror a096bd3의 Content/UI/scripts/drone.js·menu.js·styles/theme.css와 images/button.png·clock.png·lamps-off.png·lamps-on.png·remote.png·slate-s.png만 적용. 현재 F 출항/포획 안내와 ST-042 QTE는 보존. 회귀: Tools/test_drone_ui.cjs(33), test_runtime.cjs, 원본/Shipping/활성 repairsense --finale --shots-only(각20), Development 저장34/최종입력8. 배포 메타 Tools/QA/publish_local_release.py. 검수·첫 입력 실패의 비교 결과·백업은 PROGRESS 최신 ST-043. 원본·활성 EXE/ZIP 동기화 완료.
+
 ## ST-042 QTE 변화·탐색 UI 최적화
 
 QTE: Game/AbyssGameMode.cpp(연속 위치/속도 차이), UI/AbyssUIState.cpp(속도 전달), UI/AbyssUIComponent.cpp(QTE30Hz), Content/UI/scripts/app.js·styles/theme.css(녹색 구간/속도 표시·미리보기 판정). 최적화: Game/AbyssExperienceComponent.cpp의 Journal/NearbyLandmarks. 회귀: Tests/AbyssThreatReview.cpp·AbyssOptimizationReview.cpp, Tools/test_runtime.cjs. 실행/결과는 Tools/README.md·PROGRESS 최신 절. 사용자 후속 설정 목록 EDITOR_SETUP_TODO.txt는 아직 구조 변경하지 않았으며 완료 통보 후 해당 파트만 연결한다.

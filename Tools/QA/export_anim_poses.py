@@ -9,7 +9,8 @@ out = Path.home() / 'SeaQA20261128_Resume' / 'RigQA'; out.mkdir(parents=True, ex
 lib, P = u.EditorAssetLibrary, u.AnimPoseExtensions
 FOLDERS = {'Diver': '/Game/IntegratedCity/Player', 'DeepSeaEel': '/Game/IntegratedCity/Monsters/DeepSeaEel',
            'Gigantura': '/Game/IntegratedCity/Monsters/Gigantura', 'GiantIsopod': '/Game/IntegratedCity/Monsters/GiantIsopod',
-           'Kraken': '/Game/IntegratedCity/Monsters/Kraken', 'BobbitWorm': '/Game/IntegratedCity/Monsters/BobbitWorm'}
+           'Kraken': '/Game/IntegratedCity/Monsters/Kraken', 'BobbitWorm': '/Game/IntegratedCity/Monsters/BobbitWorm',
+           'GiantStarfish': '/Game/IntegratedCity/Monsters/GiantStarfish', 'SeaSpider': '/Game/IntegratedCity/Monsters/SeaSpider'}
 opts = u.AnimPoseEvaluationOptions()
 data = {}
 for kind, folder in FOLDERS.items():

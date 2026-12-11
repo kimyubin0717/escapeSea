@@ -1,3 +1,21 @@
+## 시작 영상 검수 · ST-047 · 2026-12-08
+
+GitHub2595e95의 Content/UI/scripts/opening.js는 runtime.js 다음에 로드한다. 새 잠수 버튼만46초 원본 영상 재생 후new를 보내고, SPACE/Enter/ESC·클릭 건너뛰기와 오류/초기 재생 정체 시에도new를1회 보낸다. 이전 영상의 뒤늦은 이벤트는 현재 영상에 영향을 주지 않게 보완했다. `node Tools/test_opening_ui.cjs`로 해당 경계를 확인한다.
+
+`manual <label> --background --cef-debug`는 검수용 RenderOffscreen·unattended 실행이다. C:/Users/pkt10/EscapeSeaFinale20261208/Opening/native_review.cjs는 실제 CEF 새 잠수 버튼·SPACE 건너뛰기·46초 자연 완료·월드 정지·new1회를 확인하고 정상 quit으로 끝낸다. 진단 포트는 테스트 실행에만 사용한다. 일반 실행/Shipping 후반 검수는 진단 포트 없이 별도 확인한다.
+
+## 후반 영상 연결 검수 · ST-046 · 2026-12-08
+
+`python Tools/run_review.py repairsense <label> --finale --shots-only`는 기존 출항/포획/조타/재시도/탈출 검사에 공격1회·원본 KR_Grab 반복·수영 복귀·엔딩 직전 암전·재시작 페이드 해제를 포함한다(25항목). `--package --shipping`과 활성 EXE용 `--release`를 지원한다.
+
+`--film`을 추가하면 실제 화면을 약8Hz로 기록하고 FinaleReview/runtime.json의 film_frames에 게임 시간·카메라·페이드·클립/반복 여부를 남긴다. 재생과 결과 화면을 확인하기 위해 검수의 승리 대기만8.4초로 늘린다. 일반 실행에는 이 기록을 하지 않는다. FFmpeg 전후 영상과 원본 백업은 C:/Users/pkt10/EscapeSeaFinale20261208. 전체 수동 완주/모든 프레임 품질 보증과 구분한다.
+
+## 1인칭 시점 국소 검수 · ST-045 · 2026-12-08
+
+`python Tools/run_review.py repairsense <label> --first-person`은 실제 컨트롤러 C/V 입력과 렌더링 중인 잠수부 Tick을 통해 1인칭 카메라·상하80도·FOV85·몸/손전등 메시 숨김·손전등 방향을 확인한다. 줍기/설치/은신/수리/회수/사망 상태에서 임시3인칭과0.35초 복귀 대기를 검사하며 피격은1인칭을 유지한다. 상태는 격리된 검수에서 준비하며 전체 수동 플레이와 구분한다. 메뉴/인벤토리 중 C 차단과 V/C 복귀도 검사한다.
+
+Shipping은 `--package --shipping`, 활성 EXE는 `--release`를 추가한다. fresh `FirstPersonReview/runtime.json`과3개의 실제 게임 화면 PNG를 기록한다. CPU 제한·저장 격리·RenderOffscreen을 유지한다. 기존 저장/탈출 회귀는 `checkpoint`, `repairsense --finale --shots-only`로 한정한다.
+
 ## QTE 변화·탐색 UI 최적화 검수 · ST-042 · 2026-12-04
 
 `node Tools/test_runtime.cjs`는 1,024회 QTE 위치/속도 변화, 임의 성공 구간의 보상 판정, 게이지 30Hz 갱신 중 카드 DOM 유지 여부를 검사한다. `python Tools/run_review.py repairsense <label> --threat`는 실제 게임 Interact의 연속32시도에서 위치 최소18%p·속도 최소0.3배 변화와 실패 소음/보상 보존을 검사한다. 속도는 시도 안에서 일정하다. 성공 구간은20~72%, 기본 폭17%이며, 구간 폭 설정이 달라져도 오른쪽 경계를 넘지 않는다.
@@ -48,6 +66,8 @@
 최신 상태는 `PARTS.md`, 실제 검수 범위와 미완료 항목은 `FINAL_REVIEW_TODO.md`를 따른다. 검수 결과는 `Saved/Automation/Review`에 저장한다. 검사 때문에 사용자의 `Saved/SaveGames` 파일을 덮어쓰지 않는다.
 
 ## 최신 배포 반영
+
+`python Tools/run_review.py fpfilm <label>`은 오리발과 용접기의 획득 거리와 손에 든 상태를 확인하고 1인칭 손동작을 촬영한다. `repairsense <label> --film`은 수리 3단계에서 정비소 안쪽의 쿼터뷰와 선체 프레임, 1인칭 복귀를 확인하고 촬영한다. 패키지에서는 `--package --shipping`을 붙이며 프레임과 `runtime.json`은 격리된 사용자 폴더에 저장된다. `Tools/QA/film_check.py`에 촬영 폴더를 넘기면 실제 시간 영상과 타일 시트가 생성된다.
 
 `LIVE_PROJECT_RULES.md`에 따라 원본 코드 변경은 `BuildMama.py`로 에디터에 반영한 후 다음 절차로 활성 배포를 갱신한다.
 

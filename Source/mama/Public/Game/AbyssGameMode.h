@@ -39,6 +39,7 @@ public:
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     UPROPERTY() TObjectPtr<UAbyssConditionsComponent> Conditions;
     UPROPERTY() TObjectPtr<class UAbyssDroneComponent> DroneSupport;
+    UPROPERTY() TObjectPtr<class UAbyssExplorationComponent> Exploration; // ST-059 레이더 안개·발견·웨이포인트·배경 건물 배치
     void RunDroneCheck();
 // [AI] 끝
     virtual void BeginPlay() override;
@@ -74,14 +75,21 @@ public:
     FString SitePrompt(int32 Index) const;
     UStaticMeshComponent* Shape(const FVector& Position, const FVector& Scale, const FLinearColor& Color, bool bSolid = true, const FString& Mesh = TEXT("Cube"));
     AActor* Label(const FVector& Position, const FString& Text, const FColor& Color, float Size = 55);
+    static AActor* HiddenSiteLabel(AActor* Caption);
+    void SetLabelText(class UTextRenderComponent* T, const FString& Text);
     void AddSite(const FVector& Position, int32 Kind, const FString& Name);
     void BuildSeafloor();
     void BuildImportedCity();
+    // ST-054 실내 바닥·소품·입구 표지(AbyssInteriorDressing.cpp).
+    void DressCityInteriors();
+    void UpdateInteriorBeacons();
     int32 HarborHatchIndex=INDEX_NONE;
     float FinsRemaining=0;
     bool bWelderRequired=false;
     bool bHasWelder=false;
     float SwimSpeed(bool Sprint) const;
+    // Normal (non-sprint) diver swim speed before fins/cold, and city hunters tuned against it (user, 2026-12-09: pursuit = 0.85x player).
+    const float BaseSwimSpeed=378.f*1.2f, HunterPursuitSpeed=BaseSwimSpeed*1.1f, HunterPatrolSpeed=HunterPursuitSpeed*140.f/270.f;
     void SpawnCityHunters();
 // [AI: ChatGPT] 시작 - 탐험 순찰 밀도 보강
     int32 AdditionalPatrols=0;
@@ -91,6 +99,7 @@ public:
     bool StreetLightTarget(AActor* Enemy,FVector& Target);
 // [AI] 끝
     void UpdateSubmarineModel();
+    void UpdateSubmarineStageLook(AActor* Vessel,class UStaticMeshComponent* Part);
     UPROPERTY() TObjectPtr<UStaticMeshComponent> SubmarineHull;
     bool NearSubmarine(float Range) const;
     bool IsInRepairBay() const;
@@ -107,7 +116,6 @@ public:
     void AdminAction(const FString& Action);
     void RunServiceHubReview(float Dt);
     void RunRepairSenseReview(float Dt);
-    void RunComfortReview(float Dt);
     void RunFinaleReview(float Dt);
     void RunThreatReview(float Dt);
     void RunDiverComfortReview(float Dt);
@@ -116,6 +124,7 @@ public:
     float CityScale = 1.f;
     float MapHalfExtent = 3450.f * 0.55f;
     void EndRun(bool bEscape, const FString& Reason);
+    void SealSubmarineFittings(); // ST-062 잠수함 문·덮개·레버를 선체 소켓에 닫아 붙임
     bool BeginEscapeEncounter();
     void StartSubmarineDeparture();
     void TickEscapeEncounter(float Dt);
@@ -123,6 +132,9 @@ public:
     void SkipEscapeShot();
     void ResetEscapeEncounter();
     int32 EscapePhase=0;
+    // Finale beats (ST-051b, user-confirmed): leave the bay at once, slow diagonal climb, kraken grabs from behind,
+    // first-person steering; a failed steer crushes the hull (phase 5) and ends the run.
+    const float EscapeCabinCut=2.5f, EscapeGrabStart=5.6f, EscapeDepartTime=8.6f, EscapeReleaseTime=6.5f, EscapeCrushTime=3.4f;
     float EscapeClock=0, EscapeProgress=0, EscapeTimeLeft=18, EscapeWheelAngle=0, EscapeAlarmClock=0, EscapeInputClock=0;
     int32 EscapeLastSide=0;
     bool bEscapeEncounterComplete=false;
@@ -131,10 +143,26 @@ public:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> EscapeWheel;
     UPROPERTY() TArray<TObjectPtr<class USkeletalMeshComponent>> EscapeGrips;
     UPROPERTY() TObjectPtr<class USkeletalMeshComponent> EscapeKraken;
+    UPROPERTY() TObjectPtr<UAnimSequence> EscapeGrabClip;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> EscapeLights;
+    UPROPERTY() TObjectPtr<class UInstancedStaticMeshComponent> EscapeBlood;
+    UPROPERTY() TObjectPtr<AActor> InteriorDressing;
+    UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> BeaconMaterials;
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> BeaconLights;
+    UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> EntryFloorGlows; // 입구 바닥 발광
+    float BeaconPulse=1.f;
+    const float BeaconLightIntensity=26000.f;
     UPROPERTY() TArray<TObjectPtr<class USplineMeshComponent>> EscapeGripRoots;
     UPROPERTY() TArray<TObjectPtr<AActor>> EscapeVessels;
     UPROPERTY() TArray<TObjectPtr<AActor>> EscapeDoors;
+    // ST-063 정비소 정문·옆문(말려 올라가는 셔터). Alpha 0 열림 ~ 1 닫힘.
+    struct FAbyssBayDoor { TWeakObjectPtr<AActor> Actor; FString Name; FTransform Open; FVector Base=FVector::ZeroVector; float Top=0, OpenZ=1, ClosedZ=1, Widen=1, Alpha=1; bool bClosed=true; };
+    TArray<FAbyssBayDoor> BayDoors;
+    void SetupBayDoors();
+    void PoseBayDoor(int32 Index);
+    void TickBayDoors(float Dt);
+    int32 NearestBayDoor() const;
+    void ToggleBayDoor(int32 Index);
     TArray<FName> EscapeVesselSockets;
     TArray<FTransform> EscapeVesselDepartureOrigins;
     TArray<FTransform> EscapeVesselOrigins,EscapeDoorOrigins;
@@ -192,7 +220,6 @@ public:
     void RunRigRecheck(float Dt);
     // [AI] 끝
     void RunRouteReview(float Dt);
-    void RunDemoReel(float Dt);
 // [AI] 끝
     void RunBalanceCheck();
     UPROPERTY(EditDefaultsOnly, Category="Exploration", meta=(ClampMin="0", ClampMax="1"))
@@ -209,7 +236,6 @@ public:
     float RoadSupplyRemaining=60.f;
     int32 RoadSupplySeed=0;
     UPROPERTY() TArray<FAbyssCityInterior> CityInteriors;
-    UPROPERTY() TObjectPtr<UMaterialInterface> CityWallGlass;
     UPROPERTY() TObjectPtr<AActor> Hunter;
     UPROPERTY() TObjectPtr<UPointLightComponent> HunterLight;
     UPROPERTY() TObjectPtr<ADirectionalLight> OceanLight;
@@ -218,15 +244,36 @@ public:
     UPROPERTY() TMap<TObjectPtr<AActor>, FAbyssCreatureAnimation> CreatureAnimations;
     void BindCreatureAnimation(AActor* Creature);
     void UpdateCreatureAnimation(AActor* Creature, bool bMoving, bool bSearching, bool bAttacking);
-    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BuildingWalls;
-    UPROPERTY() TArray<TObjectPtr<UMaterialInterface>> BuildingMaterials;
-    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> BuildingGlass;
     FVector BuildingCenter=FVector(-935,495,0);
     FVector BuildingExtent=FVector(385,330,0);
     bool bInsideBuilding=false;
     TArray<FVector> Patrol;
     int32 PatrolIndex = 0;
     int32 Inventory[4] = {0, 0, 0, 2};
+    UPROPERTY() TObjectPtr<class UStaticMesh> BeaconBeamMesh;
+    UPROPERTY() TObjectPtr<UMaterialInterface> BeaconBeamBase;
+    static constexpr float DropLightIntensity=9000.f;
+    UPROPERTY() TObjectPtr<class UStaticMesh> FloorGlowMesh;
+    UPROPERTY() TObjectPtr<UMaterialInterface> FloorGlowBase;
+    static constexpr float FloorGlowStrength=1.15f;
+    static constexpr int32 ExtraHideCount=8; // 도로에 추가로 심는 해초 은신처 수
+    // ST-057 손전등 기절: 원뿔 안에서 FlashStunTime초 비추면 FlashBlindTime초 눈 멂(인식 불가), 배터리 10% 소모.
+    struct FAbyssStun { float Lit=0, Blind=0; };
+    TMap<TWeakObjectPtr<AActor>,FAbyssStun> FlashStuns;
+    static constexpr float FlashStunTime=10.f;
+    static constexpr float FlashBlindTime=5.f;
+    static constexpr float FlashStunBatteryCost=.1f;
+    static constexpr float FlashStunRange=2600.f;
+    static constexpr float FlashStunCone=26.f;
+    bool FlashlightOnEnemy(AActor* Enemy,const FVector& Eye) const;
+    bool DropScanActive(const struct FAbyssSite& Site) const;
+    FLinearColor DropBeaconColor(const struct FAbyssSite& Site) const; // 드랍 아이템 점광원 밝기
+    UPROPERTY() TObjectPtr<AActor> GearTable; // 시작 장비(오리발·용접기) 책상
+    FVector HideAnchor=FVector::ZeroVector;   // 해초 은신 시 다이버가 들어가는 중심
+    static constexpr float SceneDarken=.9f; // 전체 장면 밝기 배율(후처리 색 배율)
+    static constexpr float AmbientDarken=.6f; // ST-061 환경광(하늘광·태양광) 배율, 대신 손전등을 키움
+    static constexpr int32 StartingReserveTanks=2; // 정비소에서 다시 채워지는 예비 산소통 수
+    float TankRefillClock=0; bool bTankRefillBlocked=false;
     bool Repaired[3] = {false, false, false};
     float Health = 100;
     float DamageCooldown = 0;

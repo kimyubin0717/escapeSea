@@ -1,3 +1,27 @@
+## ST-050~051 · 2026-12-09 · 한국어 패치·출항 경로 · 20261209_013251_962542
+
+에디터 consistency 61·editorverify·repairsense 28·visual 30·finale film 25 PASS, UI JS 8종 PASS, ko() 22문구 영어 잔존 0, LABEL_UNTRANSLATED 0. departprobe 651지점 충돌 0(수정 전 지붕 겹침 재현). Development 61, Shipping finale 25·수리 18, 활성 EXE finale 25 PASS. 88파일·저장 보존 PASS. 3경로 실제 바이너리 동일(56D467AD30B4). 3D 라벨 화면 확인과 콘티 컨펌은 미완료.
+## ST-047b~049 · 2026-12-08 · 출항·수리 외형·톤 · 20261208_234225_921610
+
+에디터 repairsense 28·finale film 25·consistency 61·editorverify PASS. Blender QA 손상 선체: 뒤집힌 면/중복 정점/UV 면적0 모두 0. 텍스처 재임포트 후 설정 변경 0건. Development 61, Shipping finale 25·수리 18, 배포 후 활성 EXE finale 25 PASS. 88파일 해시·저장 보존 PASS. 활성 3경로 Shipping EXE 해시 동일. 첫 releasepublish는 Development 검증 기록 누락으로 실패했고, 검증 후 재실행 PASS. 수동 플레이 체감은 미실시.
+## ST-046~047 · 2026-12-08 · 영상 연결·새 오프닝 · 20261208_222015_155266
+
+원본/Shipping/활성 후반25항목씩, 탈출 로직26·Development 저장34·에디터 연결 PASS. FFmpeg 성공 영상48프레임 디코딩·첫/끝 검은 프레임·VP9/1280×720/24fps/2초 PASS. 실제 CEF 오프닝46초 자연 종료·SPACE 건너뛰기·각new1회·게임 시간 정지 PASS. 관련 JS 검사 PASS.
+
+88파일 해시·ZIP CRC·저장/설정 보존·source_unchanged PASS. CPU보호 중지 없음. 전후 검수 영상은 약8Hz 샘플이며 전체 FPS 인증이 아니다. 상세 근거/제한: PROGRESS 최신 ST-046~047 및 C:/Users/pkt10/EscapeSeaFinale20261208/completion.json.
+
+## ST-045 · 2026-12-08 · 1인칭 시점 · 20261208_211047_388172
+
+에디터/Development/Shipping 빌드 PASS. 원본·Shipping·활성 EXE 각각1인칭33항목, Development 저장34, Shipping 출항/조타20, editorverify PASS. experience/runtime/drone JS PASS(QTE1,024회·드론33). 86파일해시·ZIP CRC·저장/설정 보존, 기존 로컬 수정55파일 크기/시각 보존 PASS. CPU보호 중지 없음.
+
+최초 렌더 검사의 손전등 방향 실패는 절대 회전 보완 후 재검사 PASS. 첫180초 시간초과 및 렌더 정체 기록을 보존하며 장시간 성능 해결로 처리하지 않는다. 정확한 근거와 검수 범위는 PROGRESS ST-045 및 C:/Users/pkt10/EscapeSeaUpdate20261208/completion.json. 전체 수동 완주는 미실시.
+
+## ST-043 · 2026-12-05 · 새 UI 국소 검사 · 20261205_212214_018998
+
+JS 드론/조타33·QTE1,024시도·메뉴/저장/일시정지/엔딩 PASS. 720p/FHD 브라우저6화면씩12화면 PASS. 원본/Shipping/활성 EXE 탈출20항목씩, Development 저장34·최종 입력8(CEF/로딩 완료), 읽기 전용 editorverify PASS. 86파일해시·ZIP CRC·UI9파일의 모든 활성 경로 대조·개인 저장/설정 보존 PASS. CPU보호 중지 없음.
+
+첫 입력 검사의 마우스 회전 실패 및 비정상 종료는 기록을 보존했다. 이전UI 비교8·새UI 재검사8은 PASS, 초기 로딩 시점 영향 가능성이 있으나 원인은 미확정. 상세 제한과 정확한 근거는 REVIEW_REPORT.md의 ST-043 및 C:/Users/pkt10/EscapeSeaUI20261205/completion.json. 전체 완주/장시간 안정성 인증은 아니다.
+
 ## ST-042 · 2026-12-04 · QTE·탐색 UI 국소 검사
 
 에디터 빌드 PASS; test_runtime.cjs(1,024 랜덤 시도·판정·30Hz DOM 유지) 및 test_experience_ui.cjs PASS. 원본 최적화19/19·QTE/위협18/18·실제 CEF QTE 잘림/회수3회 PASS. Development 저장34/34, Shipping 최적화19/19·QTE/위협18/18, 활성 교체 Shipping 회수3회 PASS. 읽기 전용 editorverify PASS. 모든 엔진 검수 CPU2논리/16.66% 제한·개인 저장 격리, CPU 보호 중지 없음.
@@ -158,4 +182,80 @@ Development+Shipping 패키징138.85초/종료0/원본97파일 해시 불변. `s
 처음부터 끝까지 수동 완주, 실제 청취, 전체 화면/모달·비율, 장시간 메모리/반복 재시작, 복잡한 동굴 수동 귀환과 반복 포커스 전환은 미완료다. CPU Job 제한과 짧은 fixture를 일반 무제한 성능/누수 없음으로 보고하지 않는다. 최신 조건과 수치는 REVIEW_REPORT.md를 따른다.
 
 ST-020 빈 저장 후속: test_savepoint_menu.js에서 빈 저장 목록·안내 문구·new 시작 버튼 확인, app.js 문법 검사 통과. 사망 화면에도 동일한 새 시작 버튼 표시. UI만 수정, 패키지는 아직 반영하지 않음.
+
+
+## ST-051b 탈출 연출 확정안 · 20261209_022219_918777
+- 에디터: escape 28, consistency 61, editorverify, repairsense 28, finale 25(짓눌림·피·사망 판정 포함), departprobe 충돌 0, JS 2개 + 문법 검사 통과.
+- 패키지: Development consistency 61, Shipping finale 25 · repair 14 bool 검사, 활성 배포 finale 25(--release). 실제 Shipping EXE 해시 6CEC85ADBD79가 PackageBuild와 활성 배포에서 일치, ZIP 02:22 갱신, 사용자 저장 보존.
+- FFmpeg 확인: Tools/QA/film_check.py로 출항 8.25초(61프레임) 영상·타일 확인.
+- census: 기존과 같은 Review timeout(탈출 전 단계, 무관·보류).
+
+## ST-052~055 · 20261209_st052_055
+- 에디터: escape 29, consistency 61, repairsense 28, balance 48, servicehub 41(node CDP), departprobe 충돌 0, finale --film 35, 실내 census layout PASS, JS 테스트 8개.
+- FFmpeg: 입구 번쩍임 2.89초(21프레임), 출항 8.24초(60프레임) — 탈출 중 빛기둥 숨김 확인.
+- 육안: 입구 entry_00~22, 실내 inside, 몬스터 근접(rigreview) 비늘 확인.
+- census: 기존과 같은 Review timeout(무관·보류).
+- 패키지: Development consistency 61, Shipping repairsense·finale shots 통과, releasepublish 후 활성 배포 --release 통과. Shipping EXE 해시 A020F7415356이 PackageBuild·Build/Windows·ZipTest·ZIP 내부에서 일치, ZIP 19:48 갱신(1303MB), 사용자 저장 보존.
+
+## ST-056 · 20261209_st056
+- 에디터: escape 29, consistency 61, repairsense 29(새 검사 bay_refills_reserve_tanks_after_full_oxygen), balance 48, servicehub 41, finale 35, departprobe 충돌 0(셔터 아랫변 923).
+- FFmpeg: 출항 phase 1 8.15초 61프레임 — 탑승 시 INTERIOR_CUTAWAY inside=0(phase=4), 외부 컷 벽 불투명·셔터 지붕 아래로 말림 확인.
+- 촬영: propsvisual 해초 은신 6·드랍 원경 3(45 m 거리 빛기둥 보임)·장비 책상 2.
+- 패키지: Development consistency 61, Shipping repairsense·finale shots, 활성 배포 --release 통과. Shipping EXE C5615424D300이 PackageBuild·Build/Windows·ZipTest·ZIP 내부 일치, ZIP 21:28 갱신, 사용자 저장 보존.
+
+## ST-057 · 20261209_st057
+- 에디터: escape 29, consistency 61, repairsense 29, balance 48, servicehub 41, finale 35, propsvisual PASS(PROPS_CHECK hides=14, STUN_CHECK PASS blind 4.71 · 배터리 120→108).
+- 촬영: 평소 드랍은 45m에서 작은 바닥 빛만, 드론 보급 탐색 시 빛기둥 확인. 근거리 바닥 발광 원판 확인. 기절 괴물 위 '눈 멂' 게이지 확인.
+- 패키지: Development consistency 61, Shipping repairsense·finale shots, 활성 --release 통과. M_FloorGlow·Plane 쿡 확인. Shipping EXE 23A2B36DA969이 PackageBuild·Build/Windows·ZipTest·ZIP 내부 일치, ZIP 22:14 갱신, 사용자 저장 보존.
+
+## ST-058 · 20261210_st058
+- 에디터 escape 29, consistency 61, repairsense 29, balance 48, servicehub 41, propsvisual·layoutvisual PASS(입구·아이템 빛기둥 없음 촬영 확인).
+- 패키지 Development 61, Shipping·finale shots, 활성 --release 통과. EXE EED6E448CB12 4곳 일치, ZIP 12-10 15:28, 저장 보존.
+
+## ST-059 · 20261210_st059
+- EXPLORE_CHECK PASS layout: lots 205, changed 71, vacant 30, sameSeed 1, diffSeed 1, roadHits 0, outside 0, 구역 최소 유지 73%. EXPLORE_CHECK PASS fog: grid 190, 저장 왕복 1, 모서리 숨김 1, 반경 5000/드론 10000.
+- 에디터 escape 29, consistency 61, repairsense 29, balance 48, servicehub 41, finale 35, drone 62, experience 13(피격 검사 위치 수정 후), checkpoint 34, unit 3, propsvisual PASS.
+- 촬영: map_world(안개·발견 32곳·웨이포인트), waypoint_hud(화면 밖 화살표), lots_overhead 2.
+- 패키지 Development 61(BUILDING_LAYOUT 실행 확인), Shipping·finale shots, 활성 --release 통과. EXE 81FDBDB7E1FC 4곳 일치, ZIP 12-10 16:13, 저장 보존.
+
+## ST-060 · 20261210_st060
+- UI_KEY_CHECK PASS: 인벤토리 TAB, 인벤토리 ESC, 일시정지 메뉴 ESC(게임 화면에 포커스를 둔 상태에서 Slate 키 1회 주입).
+- 에디터 props 13, layout, escape 29, consistency 61, repairsense 29, balance 48, finale 35, experience 13, drone 62, checkpoint 34, unit 3, servicehub 41 통과.
+- 패키지 Development 61, Shipping·finale shots, 활성 --release 통과. M_CutawayNeutral 쿠킹 확인. EXE 1CFB0C30EA0C 4곳 일치, ZIP 12-10 17:07, 저장 보존.
+
+## ST-061 · 20261210_st061
+- props 13(edge_dark 2컷: 바깥 검게), diver-comfort 42(flashlight-after 확인), presentation 263(장비 줍기 회귀 수정 후), layout, escape 29, consistency 61, repairsense 29, balance 48, finale 35, experience 13, drone 62, checkpoint 34, unit 3, servicehub 41 통과.
+- 패키지 Development 61, Shipping·finale shots, 활성 --release 통과. EXE C1A3AC3AE35D 4곳 일치, ZIP 12-10 18:11, 저장 보존.
+
+## ST-062 · 20261210_st062
+- 진단: SUB_BETWEEN으로 부속품 4개 확인 → SUB_FITTINGS_SEALED 4/4, 부속품 위치가 선체 안·표면으로 이동. FilmCheck/subwalk.mp4(전: 노란 사물함 문·파란 격납 문 공중) / subwalk2.mp4(후: 없음).
+- balance 49, consistency 63(hide/light_off_releases_pursuit_immediately 포함), repairsense 29, props 13, layout, escape 29, finale 35, experience 13, drone 62, checkpoint 34, presentation 263, unit 3, diver-comfort 42, servicehub 41 통과.
+- 패키지 Development 63(SUB_FITTINGS_SEALED 4/4), Shipping·finale shots, 활성 --release 통과. EXE A69AD59CCE8F 4곳 일치, ZIP 12-10 19:32, 저장 보존.
+
+## ST-063 · 20261210_st063
+- 1인칭 전용·컷어웨이 제거·이동/시선 분리·1인칭 팔 동작 7종(FP_*). 게임 화면 촬영 fp_* 9컷, FFmpeg Saved/Automation/Review/FilmCheck/fpfilm.mp4.
+- escape 29, consistency 63, repairsense 29, balance 49, finale 35, experience 10(정비소 벽 투명 검사 3개 삭제), drone 62, checkpoint 34, presentation 263, unit 3, layout, diver-comfort 42, servicehub 41 통과.
+- 배포 문제 원인: PackageBuild 스테이징에 원본에서 지운 테스트 소스 3개가 남아 패키지 컴파일 실패(이전 EXE 유지) → 스테이징에서 삭제. 1인칭 동작 폴더가 쿡에서 빠짐 → DefaultGame.ini DirectoriesToAlwaysCook에 /Game/IntegratedCity/Player/FirstPerson 추가.
+- 패키지 Development 63(FirstPerson 로드 실패 0), Shipping·finale shots, 활성 --release 통과. EXE 3EE7E0ACC7DE 4곳 일치, ZIP 12-10 21:26, 저장 보존.
+
+## ST-063b · 20261210_st063b
+- 1인칭 손: 동작 없을 때 visible=0, 동작 중 visible=1. 손전등 원뿔 fp_* 화면 확인.
+- 정비소 문 BAY_GAP: 닫힘 틈 0곳, 열림 남쪽 1840·동쪽 80(기존과 동일). servicehub 45(문 4검사 추가), finale 35, escape 29, consistency 63, repairsense 29, balance 49, experience 10, drone 62, checkpoint 34, presentation 263, unit 3, layout, diver-comfort 42.
+- 패키지 오류(SetActorLabel 에디터 전용) 수정 후 Development 63·Shipping·finale shots·활성 --release 통과. EXE DDA4D6A77D9B 4곳 일치, ZIP 12-10 22:38, 저장 보존.
+
+## ST-064 · 20261210_234959_638816
+- 1인칭 팔 리그 재작성(해석 IK·손 2축·팔뚝 비틀림), 손전등 손 고정·조명 채널 1. Blender 7클립 손목 오차 0cm, fpimport 7개, propsvisual fp_* 10컷 gripped=1(게임 손목·손전등 위치 = Blender 값 1cm 이내), FFmpeg FilmCheck/fpfilm064.mp4 13.2초.
+- diver-comfort 42, finale shots 25, 패키지 Development consistency 63(FirstPerson 로드 실패 0), Shipping diver-comfort·finale shots, 활성 --release 통과.
+- releasepublish 20261210_234959_638816: EXE 19398028C730 Build·ZipTest·PackageBuild 일치, ZIP 12-10 23:50(검증 89파일), 저장 보존. 백업 EscapeSeaRelease/ReleaseBackups/20261210_234959_638816.
+## ST-065 · 20261211_030443_436932
+
+- Blender와 Unreal에서 7개 클립의 손목 최대 굽힘 31.28° 이하를 확인했다. 기존 줍기 최대 꺾임은 71.8°였다. 맵 재로드에서 장식용 액터 86개 제거를 확인했다.
+- 에디터 `st065_editor_fp`, Development 정비소 `st065_hub_dev_click` 45검사, Shipping `st065_ship_fp`, 활성 배포 `st065_release_fp` 통과. 공개 배포 파일은 4경로에서 일치하고 사용자 저장은 보존됐다.
+- `FilmCheck/FirstPersonFilm.mp4`는 활성 Shipping에서 촬영한 9.23초 41프레임이다. 오리발과 용접기 획득, 손전등·상자·금고·수리 자세가 담겼다.
+
+## ST-066 · 20261211_034714_376188
+
+- 새 1인칭 장갑 2개와 동작 7종 임포트. 에디터 및 Shipping에서 두 장비를 145cm에서 획득하고 171cm에서 상호작용이 비활성화되며, 습득 순간 장비가 손에 들리는 것을 확인했다.
+- Development 일관성 63검사 통과. 195cm 회수 경계 직전·정확한 경계·직후를 검사했다. Shipping 및 활성 EXE에서 수리 세 단계의 선체 프레이밍, 정비소 내부 카메라, 1인칭 복귀 통과.
+- 활성 EXE·Paks가 패키지 및 ZIP 두 경로와 일치한다. 사용자 저장 보존. 영상은 `FilmCheck/ST066_Gloves.mp4`, `FilmCheck/ST066_Repair.mp4`에 있다.
 

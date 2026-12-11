@@ -1,5 +1,6 @@
 #include "Characters/AbyssDiver.h"
 #include "Characters/AbyssBlendAnimInstance.h"
+#include "World/AbyssExplorationComponent.h"
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
 #include "Drone/AbyssDroneComponent.h"
 // [AI] 끝
@@ -8,10 +9,12 @@
 #include "Player/AbyssController.h"
 #include "Game/AbyssGameLookup.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/CameraTypes.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/SkinnedAssetCommon.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/FloatingPawnMovement.h"
@@ -73,30 +76,75 @@ AAbyssDiver::AAbyssDiver()
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("TopDownCameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
     CameraBoom->SetUsingAbsoluteRotation(true);
-    CameraBoom->SetWorldRotation(FRotator(ViewPitch,ViewYaw,0));
-    CameraBoom->TargetArmLength = 1800;
-    CameraBoom->TargetOffset=FVector(0,0,55);
+    CameraBoom->SetWorldRotation(FRotator(EyePitch,ViewYaw,0));
+    // 1인칭 전용: 팔 길이 0, 눈높이 70cm. 몸과 손전등 모델은 본인 화면에서 숨긴다.
+    CameraBoom->TargetArmLength = 0;
+    CameraBoom->TargetOffset=FVector(0,0,70);
     CameraBoom->bUsePawnControlRotation = false;
     CameraBoom->bInheritPitch = false;
     CameraBoom->bInheritYaw = false;
     CameraBoom->bInheritRoll = false;
-    CameraBoom->bDoCollisionTest = true;
-    CameraBoom->ProbeChannel = ECC_Camera;
-    CameraBoom->ProbeSize = 24.f;
+    CameraBoom->bDoCollisionTest = false;
     Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("TopDownCamera"));
     Camera->SetupAttachment(CameraBoom,USpringArmComponent::SocketName);
     Camera->bUsePawnControlRotation = false;
-    Camera->FieldOfView = 72;
+    Camera->FieldOfView = 85;
+    DiverMesh->SetOwnerNoSee(true);
+    DiverMesh->SetCastShadow(false);
+    HandLamp->SetOwnerNoSee(true);
+    HandLamp->SetCastShadow(false);
+    // 1인칭 팔: 눈(메시 기준 앞 10cm·높이 162cm)이 카메라에 오도록 두고, 손이 화면 아래쪽에 보이게 25° 들어 올린다.
+    FPArms=CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("FirstPersonArms"));
+    FPArms->SetupAttachment(Camera);
+    USkeletalMesh* ViewMesh=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/IntegratedCity/Player/FirstPerson/Articulated/SK_Diver_FP.SK_Diver_FP"));
+    FPArms->SetSkeletalMesh(ViewMesh?ViewMesh:DiverMesh->GetSkeletalMeshAsset());
+    FPArms->SetRelativeTransform(FTransform(FRotator(0,-90,0),FVector(-10,0,-162))*FTransform(FRotator(25,0,0)));
+    FPArms->SetOnlyOwnerSee(true);
+    FPArms->SetCastShadow(false);
+    FPArms->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FPArms->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+    FPArms->SetBoundsScale(2.f);   // 화면 가장자리에서 팔이 잘려 사라지지 않게
+    FPLamp=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FirstPersonLamp"));
+    FPLamp->SetupAttachment(FPArms,TEXT("hand_r"));
+    FPLamp->SetUsingAbsoluteScale(true);
+    FPLamp->SetRelativeScale3D(FVector(1.f));
+    FPLamp->SetStaticMesh(HandLamp->GetStaticMesh());
+    FPLamp->SetOnlyOwnerSee(true);
+    FPLamp->SetCastShadow(false);
+    FPLamp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FPPickup=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FirstPersonPickup"));
+    FPPickup->SetupAttachment(FPArms,TEXT("pickup_grip_l"));
+    FPPickup->SetUsingAbsoluteScale(true);
+    FPPickup->SetOnlyOwnerSee(true);
+    FPPickup->SetCastShadow(false);
+    FPPickup->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FPPickup->SetVisibility(false);
+    FPPickup->LightingChannels.bChannel0=false;
+    FPPickup->LightingChannels.bChannel1=true;
+    // 어두운 물속에서도 내 팔이 보이게 눈앞에 약한 보조광(반경 110cm라 주변 밝기에는 거의 영향 없음).
+    FPFill=CreateDefaultSubobject<UPointLightComponent>(TEXT("FirstPersonFill"));
+    FPFill->SetupAttachment(Camera);
+    FPFill->SetRelativeLocation(FVector(15,0,5));
+    FPFill->SetIntensity(150.f);
+    FPFill->SetAttenuationRadius(110.f);
+    FPFill->SetLightColor(FLinearColor(.75f,.9f,1.f));
+    FPFill->SetCastShadows(false);
+    // ST-064 손이 손전등 원뿔 바로 앞에 있어 하얗게 타므로, 1인칭 팔·손전등 모델은 조명 채널 1(보조광)만 받는다.
+    FPArms->LightingChannels.bChannel0=false; FPArms->LightingChannels.bChannel1=true;
+    FPLamp->LightingChannels.bChannel0=false; FPLamp->LightingChannels.bChannel1=true;
+    FPFill->LightingChannels.bChannel0=false; FPFill->LightingChannels.bChannel1=true;
     Flashlight = CreateDefaultSubobject<USpotLightComponent>(TEXT("MouseFlashlight"));
-    Flashlight->SetupAttachment(HandLamp,HandLamp->DoesSocketExist(TEXT("Beam")) ? TEXT("Beam") : TEXT("SOCKET_Beam"));
-    if (!HandLamp->DoesSocketExist(Flashlight->GetAttachSocketName()))
-        Flashlight->SetRelativeLocation(FVector(22,0,0));
-    Flashlight->SetIntensity(60000);
-    Flashlight->SetAttenuationRadius(6000);
-    Flashlight->SetInnerConeAngle(38);
-    Flashlight->SetOuterConeAngle(65);
+    // ST-063 1인칭: 눈 바로 아래 오른쪽에서 시선 방향으로 나가는 큰 원뿔. 정면에 둥근 빛이 맺히고
+    // 물속 부유물(볼류메트릭 안개)에 빛줄기가 보이도록 산란을 키운다.
+    Flashlight->SetupAttachment(Camera);
+    Flashlight->SetRelativeLocation(FVector(10,14,-14));
+    Flashlight->SetIntensity(90000);
+    Flashlight->SetAttenuationRadius(7500);
+    Flashlight->SetInnerConeAngle(24);
+    Flashlight->SetOuterConeAngle(38);
     Flashlight->SetLightColor(FLinearColor(0.65, 0.88, 1));
     Flashlight->SetCastShadows(true);
+    Flashlight->SetVolumetricScatteringIntensity(1.5f);
     DiveGlow = CreateDefaultSubobject<UPointLightComponent>(TEXT("DiveLamp"));
     UPointLightComponent* Glow = DiveGlow;
     Glow->SetupAttachment(RootComponent);
@@ -132,12 +180,18 @@ void AAbyssDiver::BeginPlay()
         ActionClips.Add(FName(Name),LoadObject<UAnimSequence>(nullptr,*(ClipPath+Name)));
     CurrentClip=IdleClip;
     if (CurrentClip) if (auto* Blend=UAbyssBlendAnimInstance::Ensure(DiverMesh)) Blend->Play(CurrentClip,true,0);
+    const TCHAR* FPFolder=FPArms->GetBoneIndex(TEXT("pickup_grip_l"))!=INDEX_NONE ? TEXT("FirstPerson/Articulated") : TEXT("FirstPerson");
+    for (const TCHAR* Name : {TEXT("FP_Idle"),TEXT("FP_Swim"),TEXT("FP_LightToggle"),TEXT("FP_OpenChest"),TEXT("FP_OpenSafe"),TEXT("FP_Pickup"),TEXT("FP_Repair")})
+        FPClips.Add(FName(Name),LoadObject<UAnimSequence>(nullptr,*FString::Printf(TEXT("/Game/IntegratedCity/Player/%s/%s.%s"),FPFolder,Name,Name)));
+    // 1인칭 팔은 머리(목 아래)·다리를 숨기고 팔과 상체만 남긴다.
+    for (const TCHAR* Bone : {TEXT("neck_01"),TEXT("thigh_l"),TEXT("thigh_r")}) FPArms->HideBoneByName(Bone,PBO_None);
+    if (UAnimSequence* Idle=FPClips.FindRef(TEXT("FP_Idle"))) if (auto* Blend=UAbyssBlendAnimInstance::Ensure(FPArms)) Blend->Play(Idle,true,0);
     // [AI: ChatGPT] 시작 - 계산 완료된 줍기 포즈의 발끝 접지
     DiverMesh->RegisterOnBoneTransformsFinalizedDelegate(FOnBoneTransformsFinalizedMultiCast::FDelegate::CreateUObject(this,&AAbyssDiver::KeepPickupAboveFloor));
     // [AI] 끝
     UE_LOG(LogTemp,Display,TEXT("DIVE_KIT diver=%s hand=%d lamp=%s beam=%s idle=%s swim=%s fast=%s"),
         *GetNameSafe(DiverMesh->GetSkeletalMeshAsset()),DiverMesh->GetBoneIndex(TEXT("hand_r")),
-        *GetNameSafe(HandLamp->GetStaticMesh()),*Flashlight->GetAttachSocketName().ToString(),
+        *GetNameSafe(HandLamp->GetStaticMesh()),*GetNameSafe(Flashlight->GetAttachParent()),
         *GetNameSafe(IdleClip),*GetNameSafe(SwimClip),*GetNameSafe(SprintClip));
 }
 
@@ -171,6 +225,190 @@ void AAbyssDiver::PlayAction(FName Action)
         CurrentClip=Clip;
         if (auto* Blend=UAbyssBlendAnimInstance::Ensure(DiverMesh)) Blend->Play(Clip,false,.15f);
     }
+    // 몸 동작에 맞는 1인칭 팔 동작(상자·금고는 호출한 쪽에서 따로 고른다).
+    if (Action==TEXT("Pickup") || Action==TEXT("Install")) PlayFirstPerson(TEXT("FP_Pickup"));
+}
+void AAbyssDiver::PlayFirstPerson(FName Clip)
+{
+    FinishGearPickup();
+    UAnimSequence* Anim=FPClips.FindRef(Clip);
+    auto* Blend=Anim ? UAbyssBlendAnimInstance::Ensure(FPArms) : nullptr;
+    if (!Blend) return;
+    FPAction=Clip; FPActionRemaining=Anim->GetPlayLength();
+    Blend->Play(Anim,false,.12f); Blend->SetTime(0.f);
+    UE_LOG(LogTemp,Display,TEXT("FP_ACTION %s %.2fs"),*Clip.ToString(),FPActionRemaining);
+}
+
+void AAbyssDiver::FinishGearPickup()
+{
+    if(AActor* Source=GearBeforeGrip.Get())Source->SetActorHiddenInGame(true);
+    GearBeforeGrip.Reset();
+    FPPickup->SetVisibility(false);
+    FPPickup->SetStaticMesh(nullptr);
+}
+
+void AAbyssDiver::PlayGearPickup(AActor* Source)
+{
+    PlayAction(TEXT("Pickup"));
+    if(!Source)return;
+    auto* Mesh=Source->FindComponentByClass<UStaticMeshComponent>();
+    if(!Mesh || !Mesh->GetStaticMesh() || FPAction!=TEXT("FP_Pickup") || FPArms->GetBoneIndex(TEXT("pickup_grip_l"))==INDEX_NONE)
+    {
+        Source->SetActorHiddenInGame(true);
+        return;
+    }
+    FPPickup->SetStaticMesh(Mesh->GetStaticMesh());
+    GearBeforeGrip=Source;
+}
+namespace
+{
+    constexpr float RepairViewFov=85.f;
+}
+
+FTransform AAbyssDiver::FrameRepairView(const UStaticMeshComponent& Hull,float Aspect) const
+{
+    const FBox HullBox=Hull.Bounds.GetBox();
+    FBox Frame=HullBox;
+    Frame+=GetActorLocation()+FVector(0,0,74);
+    Frame+=GetActorLocation()-FVector(0,0,58);
+    const FVector Look=Frame.GetCenter();
+    const FVector Extent=Frame.GetExtent();
+    const float Horizontal=FMath::Tan(FMath::DegreesToRadians(RepairViewFov*.5f));
+    const float Vertical=Horizontal/Aspect;
+    const float Facing=(Look-GetActorLocation()).Rotation().Yaw;
+    const FVector LongAxis=HullBox.GetExtent().Y>HullBox.GetExtent().X ? FVector::RightVector : FVector::ForwardVector;
+    const auto* G=Abyss::Game(this);
+    const bool bInsideBay=G && G->IsRepairBayPoint(HullBox.GetCenter());
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(RepairView),false,this);
+    Query.AddIgnoredActor(Hull.GetOwner());
+    TArray<AActor*> Cabins;
+    UGameplayStatics::GetAllActorsWithTag(this,TEXT("AbyssMk2Cabin"),Cabins);
+    Query.AddIgnoredActors(Cabins);
+
+    FTransform Best(Camera->GetComponentTransform());
+    float BestScore=MAX_flt;
+    for(float Pitch:{-26.f,-33.f,-19.f,-14.f})
+    {
+        for(int32 Step=0;Step<24;++Step)
+        {
+            const FRotator Rotation(Pitch,Facing+Step*15.f,0.f);
+            const FRotationMatrix Axes(Rotation);
+            const FVector Forward=Axes.GetUnitAxis(EAxis::X);
+            const FVector Right=Axes.GetUnitAxis(EAxis::Y);
+            const FVector Up=Axes.GetUnitAxis(EAxis::Z);
+            float Distance=1.f;
+            for(float X:{-1.f,1.f})for(float Y:{-1.f,1.f})for(float Z:{-1.f,1.f})
+            {
+                const FVector Offset=Extent*FVector(X,Y,Z);
+                const float HorizontalFit=FMath::Abs(FVector::DotProduct(Offset,Right))/(Horizontal*.86f);
+                const float VerticalFit=FMath::Abs(FVector::DotProduct(Offset,Up))/(Vertical*.82f);
+                Distance=FMath::Max(Distance,FMath::Max(HorizontalFit,VerticalFit)-float(FVector::DotProduct(Offset,Forward)));
+            }
+            Distance+=25.f;
+            const FVector Eye=Look-Forward*Distance;
+            const float SidePreference=FMath::Abs(FRotator::NormalizeAxis(Rotation.Yaw-Facing))*.8f;
+            const float AlongHull=FMath::Abs(FVector::DotProduct(Forward.GetSafeNormal2D(),LongAxis));
+            float Score=Distance+SidePreference+750.f*FMath::Abs(AlongHull-.45f);
+            if(bInsideBay && !G->IsRepairBayPoint(Eye,-24.f))Score+=100000.f;
+            if(GetWorld()->OverlapBlockingTestByChannel(Eye,FQuat::Identity,ECC_Visibility,FCollisionShape::MakeSphere(18.f),Query))
+                Score+=50000.f;
+            const FVector HullCenter=HullBox.GetCenter(),HullExtent=HullBox.GetExtent();
+            for(const FVector Sample:{HullCenter,HullCenter+FVector(0,HullExtent.Y*.76f,0),
+                HullCenter-FVector(0,HullExtent.Y*.76f,0),HullCenter+FVector(0,0,HullExtent.Z*.65f),GetActorLocation()})
+            {
+                if(GetWorld()->LineTraceTestByChannel(Eye,Sample,ECC_Visibility,Query))Score+=5000.f;
+            }
+            if(Score<BestScore){BestScore=Score;Best=FTransform(Rotation,Eye);}
+        }
+    }
+    return Best;
+}
+
+void AAbyssDiver::CalcCamera(float DeltaTime,FMinimalViewInfo& OutResult)
+{
+    Camera->GetCameraView(DeltaTime,OutResult);
+    const AAbyssGameMode* G=Abyss::Game(this);
+    const bool bShowRepair=G && G->SubmarineHull && G->RepairSite!=INDEX_NONE && G->EscapePhase==0 && !G->bEnded;
+    if(!bShowRepair)
+    {
+        if(bRepairView)
+        {
+            bRepairView=false;
+            DiverMesh->SetOwnerNoSee(true);
+            HandLamp->SetOwnerNoSee(true);
+        }
+        return;
+    }
+    int32 Width=0,Height=0;
+    if(const auto* PC=Cast<APlayerController>(GetController()))PC->GetViewportSize(Width,Height);
+    const float Aspect=Width>0 && Height>0 ? float(Width)/float(Height) : 16.f/9.f;
+    if(!bRepairView || !FMath::IsNearlyEqual(RepairViewAspect,Aspect))
+    {
+        RepairView=FrameRepairView(*G->SubmarineHull,Aspect);
+        RepairViewAspect=Aspect;
+        bRepairView=true;
+        DiverMesh->SetOwnerNoSee(false);
+        HandLamp->SetOwnerNoSee(false);
+        UE_LOG(LogTemp,Display,TEXT("REPAIR_VIEW stage=%d eye=%s view=%s"),G->NextRepairStage()+1,*RepairView.GetLocation().ToString(),*RepairView.Rotator().ToString());
+    }
+    FPArms->SetVisibility(false,true);
+    OutResult.Location=RepairView.GetLocation();
+    OutResult.Rotation=RepairView.Rotator();
+    OutResult.FOV=RepairViewFov;
+}
+
+void AAbyssDiver::UpdateFirstPerson(float Dt, bool bMoving)
+{
+    FPActionRemaining=FMath::Max(0.f,FPActionRemaining-Dt);
+    const AAbyssGameMode* G=Abyss::Game(this);
+    // 평소에는 손을 숨기고, 동작(손전등·상자·금고·줍기·수리) 중에만 보인다.
+    // 은신·사망·탈출 연출 중에는 동작이 있어도 숨긴다.
+    const bool bShow=FPActionRemaining>0.f && G && G->RepairSite==INDEX_NONE && !G->bHidden && !G->bEnded && G->EscapePhase==0;
+    FPArms->SetVisibility(bShow,true);
+    if(UStaticMesh* Held=FPPickup->GetStaticMesh())
+    {
+        if(!bShow)
+            FinishGearPickup();
+        else if(AActor* Source=GearBeforeGrip.Get())
+        {
+            FPPickup->SetVisibility(false);
+            const auto* Pickup=FPClips.FindRef(TEXT("FP_Pickup")).Get();
+            if(Pickup && Pickup->GetPlayLength()-FPActionRemaining>=.46f)
+            {
+                const FBox Box=Held->GetBoundingBox();
+                const bool bWelder=Held->GetFName()==TEXT("SM_Welder");
+                const FVector Anchor=bWelder ? FVector(Box.GetCenter().X,Box.GetCenter().Y,Box.Max.Z-3.f)
+                    : FVector(Box.GetCenter().X,Box.GetCenter().Y+Box.GetExtent().Y*.65f,Box.GetCenter().Z);
+                const FTransform Grip=FPArms->GetSocketTransform(TEXT("pickup_grip_l"));
+                const FVector Scale(.63f);
+                const FTransform HeldWorld(Grip.GetRotation(),Grip.GetLocation()-Grip.GetRotation().RotateVector(Anchor*Scale),Scale);
+                FPPickup->SetWorldTransform(HeldWorld);
+                Source->SetActorHiddenInGame(true);
+                GearBeforeGrip.Reset();
+                FPPickup->SetVisibility(true);
+            }
+        }
+    }
+    // FP_Idle의 손바닥 아래 몸통 위치를 손 뼈 기준으로 기록한다.
+    // Tools/Presentation/build_diver_fp_actions.py의 FP_LAMP_CAM_UE 값이다.
+    if (!bFPLampGripped && FPAction.IsNone())
+    {
+        const FTransform Eye=Camera->GetComponentTransform();
+        const FTransform Hand=FPArms->GetSocketTransform(TEXT("hand_r"));
+        if (FVector::Dist(Eye.InverseTransformPosition(Hand.GetLocation()),FVector(40.f,15.39f,-12.5f))<2.f)
+        {
+            // SM_DiveLight 헤드(렌즈)는 +X, 원점은 꼬리. Blender 검수와 같이 시선보다 6° 위를 향한다.
+            FPLamp->SetRelativeTransform((FTransform(FRotator(6,0,0),FVector(41.32f,9.78f,-15.71f))*Eye).GetRelativeTransform(Hand));
+            FPLamp->SetRelativeScale3D(FVector(1.f));
+            bFPLampGripped=true;
+            UE_LOG(LogTemp,Display,TEXT("FP_LAMP_GRIP rel=%s"),*FPLamp->GetRelativeTransform().ToString());
+        }
+    }
+    if (FPActionRemaining>0.f) return;
+    FPAction=NAME_None;
+    const FName Loop=G && G->RepairSite!=INDEX_NONE ? FName(TEXT("FP_Repair")) : bMoving ? FName(TEXT("FP_Swim")) : FName(TEXT("FP_Idle"));
+    if (UAnimSequence* Anim=FPClips.FindRef(Loop))
+        if (auto* Blend=UAbyssBlendAnimInstance::Ensure(FPArms); Blend && Blend->Current()!=Anim) Blend->Play(Anim,true,.25f);
 }
 
 void AAbyssDiver::UpdateBubbles(float Dt, bool bBreathing)
@@ -186,7 +424,9 @@ void AAbyssDiver::UpdateBubbles(float Dt, bool bBreathing)
         {
             int32 K=NextBubble++ % Bubbles.Num();
             BubbleAges[K]=0;
-            BubbleOrigins[K]=GetActorLocation()+GetActorForwardVector()*28+FVector(FMath::FRandRange(-16.f,16.f),FMath::FRandRange(-16.f,16.f),35+I*6);
+            // 호흡기 위치(눈 바로 아래 앞)에서 나와 시야 앞을 지나 올라가야 보인다.
+            const FVector Eye=Camera->GetComponentLocation();const FRotator Flat(0,Camera->GetComponentRotation().Yaw,0);
+            BubbleOrigins[K]=Eye+Flat.Vector()*FMath::FRandRange(42.f,60.f)+FRotationMatrix(Flat).GetUnitAxis(EAxis::Y)*FMath::FRandRange(-12.f,12.f)+FVector(0,0,-34+I*5);
             Bubbles[K]->SetWorldScale3D(FVector(FMath::FRandRange(0.035f,0.075f)));
             Bubbles[K]->SetVisibility(true);
         }
@@ -211,17 +451,8 @@ void AAbyssDiver::Orbit(float DeltaX, float DeltaY)
         if(!FMath::IsNearlyZero(DeltaX)||!FMath::IsNearlyZero(DeltaY))G->Experience->Mark(UAbyssExperienceComponent::Look);
     }
     ViewYaw=FRotator::NormalizeAxis(ViewYaw+DeltaX*.65f);
-    if (bAngledView) ViewPitch=FMath::Clamp(ViewPitch+DeltaY*.65f,-85.f,-10.f);
-    CameraBoom->SetWorldRotation(FRotator(bAngledView ? ViewPitch : -90.f,ViewYaw,0));
-}
-// [AI] 끝
-// [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
-void AAbyssDiver::ToggleView()
-{
-    if(auto* G=Abyss::Game(this))G->Experience->Mark(UAbyssExperienceComponent::Look);
-    bAngledView=!bAngledView;
-    Orbit(0);
-    CameraBoom->TargetArmLength=bAngledView ? 1800 : 2000;
+    EyePitch=FMath::Clamp(EyePitch+DeltaY*.65f,-80.f,80.f);
+    CameraBoom->SetWorldRotation(FRotator(EyePitch,ViewYaw,0));
 }
 // [AI] 끝
 // [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
@@ -234,16 +465,13 @@ void AAbyssDiver::Tick(float Dt)
     {
         Camera->PostProcessSettings.bOverride_AutoExposureBias=G->Experience->bDarkLighting;
         Camera->PostProcessSettings.AutoExposureBias=-1.f;
-        // At a wall the retracted camera must not be filled by the diver's back.
-        const bool Close=FVector::DistSquared(Camera->GetComponentLocation(),GetActorLocation()+CameraBoom->TargetOffset)<FMath::Square(300.f);
-        DiverMesh->SetOwnerNoSee(Close);
-        HandLamp->SetOwnerNoSee(Close);
     }
     if (!PC || !G) return;
 // [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
     if(!G->bStartupUIReady && !G->bSmokeTest){bSprinting=false;return;}
 // [AI] 끝
-    if (G->EscapePhase>0) { bSprinting=false; UpdateBubbles(Dt,false); return; }
+    if (G->EscapePhase>0) { FinishGearPickup(); bSprinting=false; UpdateBubbles(Dt,false); return; }
+    if (G->bEnded && FPPickup->GetStaticMesh()) FinishGearPickup();
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     DiverMesh->bPauseAnims=(G->bMenu || G->bInventory || G->DroneSupport->bChoiceOpen) && !G->bEnded;
 // [AI] 끝
@@ -277,6 +505,7 @@ void AAbyssDiver::Tick(float Dt)
     };
     FVector Move(Held(EKeys::W, EKeys::Up) - Held(EKeys::S, EKeys::Down),
                  Held(EKeys::D, EKeys::Right) - Held(EKeys::A, EKeys::Left), 0);
+    if (G->Exploration && G->Exploration->bMapOpen) Move = FVector::ZeroVector; // 지도 보는 동안 정지(ST-059)
     Move = FRotator(0, ViewYaw, 0).RotateVector(Move);
     Move *= G->Conditions->InputDirection();
     const bool bDemo=Move.IsNearlyZero() && !DemoMove.IsNearlyZero();
@@ -288,23 +517,21 @@ void AAbyssDiver::Tick(float Dt)
     const bool bGrounded=GetWorld()->LineTraceSingleByChannel(StandingFloor,GetActorLocation()+FVector(0,0,20),GetActorLocation()-FVector(0,0,130),ECC_WorldStatic,StandingQuery) && StandingFloor.ImpactNormal.Z>.65f;
     const bool bStanding=bGrounded && !G->bHidden && G->RepairSite==INDEX_NONE && ActionRemaining>0 && CurrentClip==GroundPickupClip;
     if (bStanding && StandingClip) Clip=StandingClip;
-    const float DesiredYaw=Move.IsNearlyZero()?ViewYaw:float(Move.Rotation().Yaw);
-    const float TurnYaw=FMath::FindDeltaAngleDegrees(float(GetActorRotation().Yaw),DesiredYaw);
-    const bool bTurnInPlace=Move.IsNearlyZero()&&!bGrounded&&FMath::Abs(TurnYaw)>12.f;
-    if(!Move.IsNearlyZero()||bTurnInPlace)
-        SetActorRotation(FMath::RInterpTo(GetActorRotation(),FRotator(0,DesiredYaw,0),Dt,6.f));
-    if((!Move.IsNearlyZero()||bTurnInPlace)&&FMath::Abs(TurnYaw)>12.f)
-    {
-        const FString Key=(bTurnInPlace?FString(TEXT("Turn")):bSprinting?FString(TEXT("SwimFastTurn")):FString(TEXT("SwimTurn")))+(TurnYaw<0?TEXT("L"):TEXT("R"));
-        if(UAnimSequence* Turn=ActionClips.FindRef(FName(*Key)))Clip=Turn;
-    }
+    // ST-063 시선(마우스)과 이동(WASD)을 분리: 몸은 항상 보는 방향을 향하고, WASD는 앞뒤·옆으로 미끄러진다.
+    SetActorRotation(FRotator(0,ViewYaw,0));
     const float MeshZ=bStanding ? StandingFloor.ImpactPoint.Z-GetActorLocation().Z+1.f : -60.f;
     // [AI: ChatGPT] 시작 - 접지 보정을 기본 높이 보간이 프레임마다 취소하지 않게 유지
     const auto* GroundBlend=Cast<UAbyssBlendAnimInstance>(DiverMesh->GetAnimInstance());
     const bool bPickupContact=CurrentClip==GroundPickupClip || (GroundBlend&&GroundBlend->From==GroundPickupClip&&GroundBlend->Alpha<1);
     if(!bPickupContact)DiverMesh->SetRelativeLocation(FVector(0,0,FMath::FInterpTo(DiverMesh->GetRelativeLocation().Z,MeshZ,Dt,8.f)));
     // [AI] 끝
-    if (G->bHidden) Clip=ActionClips.FindRef(TEXT("Hide_Idle"));
+    if (G->bHidden)
+    {
+        Clip=ActionClips.FindRef(TEXT("Hide_Idle"));
+        // 해초 무더기 가운데(빈자리)로 부드럽게 들어간다. 벽은 쓸고 지나가지 않게 sweep.
+        const FVector Anchor(G->HideAnchor.X,G->HideAnchor.Y,GetActorLocation().Z);
+        if(!G->HideAnchor.IsZero()&&FVector::DistSquared2D(Anchor,GetActorLocation())>4.f)SetActorLocation(FMath::VInterpTo(GetActorLocation(),Anchor,Dt,5.f),true);
+    }
     if (G->RepairSite!=INDEX_NONE)
     {
         const TCHAR* Loops[]={TEXT("Repair_LoopA"),TEXT("Repair_LoopB"),TEXT("Repair_LoopC")};
@@ -325,10 +552,11 @@ void AAbyssDiver::Tick(float Dt)
             CurrentClip->GetName().Contains(TEXT("_DV_Swim"))&&Clip->GetName().Contains(TEXT("_DV_Swim"))&&
             CurrentClip->GetName().Contains(TEXT("Fast"))==Clip->GetName().Contains(TEXT("Fast"));
         CurrentClip=Clip;
-        Blend->Play(Clip,!bTurnInPlace,bPosture ? .45f : .25f);
+        Blend->Play(Clip,true,bPosture ? .45f : .25f);
         if(SameKick&&PreviousLength>0)Blend->ToTime=FMath::Fmod(PreviousTime/PreviousLength,1.f)*Clip->GetPlayLength();
     }
     HandLamp->SetWorldRotation(GetActorRotation()+FRotator(-9,0,0));
+    UpdateFirstPerson(Dt,!Move.IsNearlyZero());
     if (!Move.IsNearlyZero())
     {
         G->bHidden = false;
@@ -341,9 +569,22 @@ void AAbyssDiver::Tick(float Dt)
     // [AI: ChatGPT] 시작 - 이동으로 바닥 높이가 달라져도 현재 포즈의 발 접지 유지
     KeepPickupAboveFloor();
     // [AI] 끝
-    // Light the camera-facing side of the suit against the dark harbor hull.
-    DiveGlow->SetWorldLocation(GetActorLocation()-CameraBoom->GetForwardVector()*115.f+FVector(0,0,35));
-    DiveGlow->SetIntensity(G->bLight && !G->bHidden ? (G->Experience->bDarkLighting ? 75.f : 180.f) : 12.f);
+    if(G->SubmarineHull && G->RepairSite!=INDEX_NONE)
+    {
+        const FVector Center=G->SubmarineHull->Bounds.Origin;
+        const FVector Viewer=bRepairView ? RepairView.GetLocation() : GetActorLocation();
+        DiveGlow->SetWorldLocation(Center+(Viewer-Center).GetSafeNormal2D()*430.f+FVector(0,0,330));
+        DiveGlow->SetAttenuationRadius(1750.f);
+        DiveGlow->SetLightColor(FLinearColor(.72f,.88f,1.f));
+        DiveGlow->SetIntensity(12500.f);
+    }
+    else
+    {
+        DiveGlow->SetWorldLocation(GetActorLocation()-CameraBoom->GetForwardVector()*115.f+FVector(0,0,35));
+        DiveGlow->SetAttenuationRadius(520.f);
+        DiveGlow->SetLightColor(Abyss::Teal);
+        DiveGlow->SetIntensity(G->bLight && !G->bHidden ? (G->Experience->bDarkLighting ? 75.f : 180.f) : 12.f);
+    }
 }
 // [AI] 끝
 

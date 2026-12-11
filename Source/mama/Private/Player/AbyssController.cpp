@@ -1,4 +1,5 @@
 #include "Player/AbyssController.h"
+#include "World/AbyssExplorationComponent.h"
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
 #include "Drone/AbyssDroneComponent.h"
 // [AI] 끝
@@ -107,6 +108,7 @@ void AAbyssController::PlayerTick(float Dt)
     if(WasInputKeyJustPressed(EKeys::Escape) && G->bMenu && G->bPauseMenu){G->ResumeFromPause();return;}
     if (WasInputKeyJustPressed(EKeys::Escape) && (G->DroneSupport->bChoiceOpen || G->DroneSupport->bAiming)){G->DroneSupport->CloseChoice();return;}
     if(WasInputKeyJustPressed(EKeys::Escape) && G->bInventory){G->bInventory=false;return;}
+    if(WasInputKeyJustPressed(EKeys::Escape) && G->Exploration->bMapOpen){G->Exploration->ToggleMap();return;}
     if (WasInputKeyJustPressed(EKeys::Escape) && !G->bMenu)
 // [AI] 끝
     {
@@ -150,9 +152,16 @@ void AAbyssController::PlayerTick(float Dt)
     }
 // [AI] 끝
     if (G->bEnded || G->bMenu) return;
+    // ST-059 탐사 지도: [M] 열기/닫기, 열린 동안 [↑][↓](W/S) 건물 선택, [Enter]/[E] 웨이포인트 지정·해제. 다이버는 멈춘다.
+    if(!G->bInventory && WasInputKeyJustPressed(EKeys::M)){G->Exploration->ToggleMap();return;}
+    if(G->Exploration->bMapOpen)
+    {
+        if(WasInputKeyJustPressed(EKeys::Up)||WasInputKeyJustPressed(EKeys::W))G->Exploration->MoveSelection(-1);
+        if(WasInputKeyJustPressed(EKeys::Down)||WasInputKeyJustPressed(EKeys::S))G->Exploration->MoveSelection(1);
+        if(WasInputKeyJustPressed(EKeys::Enter)||WasInputKeyJustPressed(EKeys::E))G->Exploration->ToggleWaypointOnSelection();
+        return;
+    }
     if(WasInputKeyJustPressed(EKeys::H)){G->Experience->SetTutorial(false);if(GameUI)GameUI->SaveRun();}
-    if (!G->bMenu && !G->bInventory && WasInputKeyJustPressed(EKeys::V))
-        if (auto* Diver=Cast<AAbyssDiver>(GetPawn())) Diver->ToggleView();
     if (WasInputKeyJustPressed(EKeys::E)) G->Interact();
     if (WasInputKeyJustPressed(EKeys::SpaceBar)) G->SubmitSalvage();
     if (WasInputKeyJustPressed(EKeys::Q)) G->UseOxygen();

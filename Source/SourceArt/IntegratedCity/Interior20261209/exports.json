@@ -1,0 +1,111 @@
+{
+  "SM_Int_FloorPlate": {
+    "dimensions": [
+      2.0,
+      2.0,
+      0.03
+    ],
+    "materials": [
+      "MI_Int_Floor"
+    ],
+    "fbx": 17228
+  },
+  "SM_Int_EntryPad": {
+    "dimensions": [
+      1.6136,
+      2.6,
+      0.074
+    ],
+    "materials": [
+      "MI_Int_Steel",
+      "MI_Int_Glow"
+    ],
+    "fbx": 35676
+  },
+  "SM_Int_EntryPylon": {
+    "dimensions": [
+      0.36,
+      0.36,
+      3.4
+    ],
+    "materials": [
+      "MI_Int_Steel",
+      "MI_Int_Painted",
+      "MI_Int_Glow"
+    ],
+    "fbx": 30428
+  },
+  "SM_Int_EntryBeam": {
+    "dimensions": [
+      1.8,
+      1.8,
+      12.0
+    ],
+    "materials": [
+      "MI_Int_Beam"
+    ],
+    "fbx": 16380
+  },
+  "SM_Int_LockerBank": {
+    "dimensions": [
+      0.55,
+      2.44,
+      2.04
+    ],
+    "materials": [
+      "MI_Int_Painted",
+      "MI_Int_Steel"
+    ],
+    "fbx": 66332
+  },
+  "SM_Int_Workbench": {
+    "dimensions": [
+      0.8464,
+      1.8,
+      1.3924
+    ],
+    "materials": [
+      "MI_Int_Steel",
+      "MI_Int_Painted",
+      "MI_Int_Glow",
+      "MI_Int_Crate"
+    ],
+    "fbx": 42716
+  },
+  "SM_Int_Shelf": {
+    "dimensions": [
+      0.5,
+      2.0,
+      2.0
+    ],
+    "materials": [
+      "MI_Int_Steel",
+      "MI_Int_Crate"
+    ],
+    "fbx": 45180
+  },
+  "SM_Int_WallLamp": {
+    "dimensions": [
+      0.23,
+      0.22,
+      0.3
+    ],
+    "materials": [
+      "MI_Int_Steel",
+      "MI_Int_Glow"
+    ],
+    "fbx": 29484
+  },
+  "SM_Int_PipeRun": {
+    "dimensions": [
+      0.37,
+      3.0,
+      0.455
+    ],
+    "materials": [
+      "MI_Int_Steel",
+      "MI_Int_Painted"
+    ],
+    "fbx": 41068
+  }
+}

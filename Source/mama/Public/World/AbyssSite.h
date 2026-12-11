@@ -29,6 +29,10 @@ struct FAbyssSite
     UPROPERTY() TObjectPtr<AActor> InteriorRoof;
     UPROPERTY() TObjectPtr<AActor> OpenedVisual;
     UPROPERTY() TObjectPtr<AActor> GroundFX;
+    UPROPERTY() TObjectPtr<AActor> BeaconFX; // 드랍 아이템 빛기둥(멀리서도 보이게)
+    UPROPERTY() TObjectPtr<class UPointLightComponent> BeaconLight;
+    UPROPERTY() TObjectPtr<class UStaticMeshComponent> BeaconBeam; // 드론 아이템 탐색 중에만 보이는 빛기둥
+    UPROPERTY() TObjectPtr<class UStaticMeshComponent> FloorGlow;  // 평소 바닥 밝힘(가산 발광 원판)
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Glints;
     UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> GroundMaterial;
     bool bGoalHighlighted=false;

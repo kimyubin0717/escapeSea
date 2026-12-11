@@ -4,6 +4,7 @@
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "AbyssRoadSupplySpans.h"
+#include "Common/AbyssShared.h"
 
 void AAbyssGameMode::InitializeRoadSupplies()
 {
@@ -24,6 +25,22 @@ void AAbyssGameMode::InitializeRoadSupplies()
         if(RoadSupplyCandidates.ContainsByPredicate([&](const FVector& P){return FVector::DistSquared2D(P,At)<FMath::Square(400.f);}))continue;
         RoadSupplyCandidates.Add(At);
     }
+    // ST-057 해초 은신처 추가: 검증된 도로 후보 중 기존 은신처·정비소에서 먼 곳을 골라 해초를 심는다.
+    // 그 자리는 보급 후보에서 빼서 보급품이 해초 속에 묻히지 않게 한다. 저장 순서 호환을 위해 사이트는 맨 뒤에 붙인다.
+    TArray<FVector> ExtraHides;
+    {
+        TArray<FVector> Taken;
+        for(const auto& S:Sites)if(S.Kind==4||S.Kind==5)Taken.Add(S.Position);
+        FRandomStream Pick(57013);TArray<FVector> Pool=RoadSupplyCandidates;
+        for(int32 I=Pool.Num()-1;I>0;--I)Pool.Swap(I,Pick.RandRange(0,I));
+        for(const FVector& At:Pool)
+        {
+            if(ExtraHides.Num()>=ExtraHideCount)break;
+            if(Taken.ContainsByPredicate([&](const FVector& P){return FVector::DistSquared2D(P,At)<FMath::Square(3200.f);}))continue;
+            ExtraHides.Add(At);Taken.Add(At);
+            RoadSupplyCandidates.RemoveAll([&](const FVector& P){return FVector::DistSquared2D(P,At)<FMath::Square(500.f);});
+        }
+    }
     int32 Counts[2]={0,0};
     for(const auto& S:Sites)if(S.Kind==3)
     {
@@ -41,8 +58,10 @@ void AAbyssGameMode::InitializeRoadSupplies()
         auto& S=Sites.AddDefaulted_GetRef();S.Kind=3;S.bRoadSupply=true;S.Visual=Actor;
         S.ResourceDrop=Type==0?EAbyssResourceDrop::Oxygen:EAbyssResourceDrop::Battery;
         S.Name=Type==0?TEXT("ROAD OXYGEN REFILL"):TEXT("ROAD FLASHLIGHT BATTERY");
-        S.LabelVisual=Label(FVector::ZeroVector,S.Name,FColor(90,230,180),24);
+        S.LabelVisual=HiddenSiteLabel(Label(FVector::ZeroVector,S.Name,FColor(90,230,180),24));
     }
+    for(const FVector& At:ExtraHides)AddSite(FVector(At.X/Abyss::MapScale,At.Y/Abyss::MapScale,At.Z),4,TEXT("KELP / HIDE"));
+    UE_LOG(LogTemp,Display,TEXT("KELP_HIDES extra=%d"),ExtraHides.Num());
     RefreshRoadSupplies(FMath::Rand());
 }
 

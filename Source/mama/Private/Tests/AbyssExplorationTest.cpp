@@ -99,8 +99,8 @@ void AAbyssGameMode::RunExplorationCheck()
         }
         if (!Check(NewCaches==3 && Crawlers==2 && Swimmers==1 && CaveSite!=INDEX_NONE && Planned<=3,
             TEXT("Habitat population and ambush cap are bounded"))) return;
-        if (!Check(Player->CameraBoom->TargetArmLength>=1800 && Player->Camera->FieldOfView>=72,
-            TEXT("Gameplay camera shows a wider building view"))) return;
+        if (!Check(Player->CameraBoom->TargetArmLength==0 && Player->Camera->FieldOfView==85,
+            TEXT("Gameplay camera is the first-person eye view"))) return;
         auto& Site=Sites[CaveSite];
         const bool PlannedBefore=Site.bAmbushPlanned;
         int32 AmbushSeed=0;
@@ -113,8 +113,8 @@ void AAbyssGameMode::RunExplorationCheck()
         Player->SetActorLocation(Site.CacheAnchor+FVector(100,0,70));
         UpdateBuilding();
         const auto* CaveMesh=Site.InteriorRoof ? Site.InteriorRoof->FindComponentByClass<UStaticMeshComponent>() : nullptr;
-        if (!Check(CaveMesh && !Site.InteriorRoof->IsHidden() && CaveMesh->GetMaterial(0)==CityWallGlass &&
-            CaveMesh->GetCollisionEnabled()!=ECollisionEnabled::NoCollision,TEXT("Cave becomes translucent while retaining its silhouette and collision"))) return;
+        if (!Check(CaveMesh && !Site.InteriorRoof->IsHidden() &&
+            CaveMesh->GetCollisionEnabled()!=ECollisionEnabled::NoCollision,TEXT("Cave keeps its silhouette and collision inside"))) return;
         int32 RewardBefore=Inventory[Site.CacheReward];
         SalvageSite=CaveSite;
         FinishSalvage(true);
@@ -186,9 +186,7 @@ void AAbyssGameMode::RunExplorationCheck()
         }
         Player->SetActorLocation(SmokeStart);
         UpdateBuilding();
-        if (!Check(CaveMesh->GetMaterial(0)!=CityWallGlass,TEXT("Leaving cave restores its original rock material"))) return;
-        Player->bAngledView=true;
-        Player->ViewPitch=-65.f;
+        Player->EyePitch=-65.f;
         Player->ViewYaw=0;
         Player->Orbit(0);
         if (APlayerController* PC=UGameplayStatics::GetPlayerController(this,0)) PC->ConsoleCommand(TEXT("DisableAllScreenMessages"));
@@ -212,14 +210,14 @@ void AAbyssGameMode::RunExplorationCheck()
             if (SmokeStage==9)
             {
                 Player->SetActorLocation(FVector(23400,0,74));
-                Player->ViewPitch=-90;Player->Orbit(0);
+                Player->EyePitch=-80;Player->Orbit(0);
                 // Inspect the playable boundary in normal game lighting, including its real perimeter shadows.
                 if (auto* PC=UGameplayStatics::GetPlayerController(this,0)) PC->ConsoleCommand(TEXT("viewmode lit"));
             }
             if (SmokeStage>=11)
             {
                 Player->SetActorLocation(FVector(3400,2900,74));
-                Player->ViewPitch=-65;Player->Orbit(0);
+                Player->EyePitch=-65;Player->Orbit(0);
                 if (auto* PC=UGameplayStatics::GetPlayerController(this,0)) PC->ConsoleCommand(TEXT("viewmode lit"));
                 FAbyssConditionState Effect;
                 Effect.Active=SmokeStage<19 ? static_cast<EAbyssCondition>((SmokeStage-11)/2+1) : EAbyssCondition::None;

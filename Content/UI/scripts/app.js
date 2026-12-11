@@ -23,6 +23,8 @@ const scenarios = {
   batteryEmpty:['배터리 소진',{battery:0,light:false},'배터리 소진 및 손전등 비활성화.'],
   shelter:['건물 내부',{inside:true},'침수 대피소 내부 표시.'],
   sprint:['빠른 이동',{sprint:true,oxygen:68},'산소 소비 3배 안내.'],
+  buffs:['상태이상 아이콘',{condition:3,conditionRemaining:9.4,conditionDuration:15,fins:41,oxygen:26},'과호흡 디버프와 오리발 버프 아이콘.'],
+  buffWarn:['상태이상 예고',{condition:4,conditionWarning:true,conditionRemaining:2.2,conditionDuration:3},'저수온 발생 예고 아이콘.'],
   proximity:['접근 경고',{alert:true},'주변 접근 상태 예시 · 경고 및 지도는 표시하지 않습니다.'],
   chase:['추적 경고',{alert:true,chasing:true,health:65},'시야에서 벗어나라는 추적 경고.'],
   repair:['수리 진행',{parts:[2,2,2],repair:2,prompt:'REPAIRING / stay near the submarine'},'선체 근처에서 E로 수리를 시작하고, 4초 동안 머무르면 단계가 완료됩니다.'],
@@ -112,16 +114,15 @@ function render(){
   if(state.escapePhase>0){screen.className='';screen.innerHTML=keycaps(escapeShotHTML(state));fitScreen();return;}
 // [AI] 끝
   syncBag();
+  // ST-059 탐사 지도([M])는 C++ 캔버스가 화면 가운데에 그린다. 지도 제목을 가리지 않게 HTML HUD·알림을 모두 숨긴다.
+  if(state.mapOpen&&!state.ended){screen.className='';screen.innerHTML='';fitScreen();return;}
   const s=state, next=s.repaired.findIndex(v=>!v);
   screen.className=$('background').checked?'scenery':'';
   fitScreen();
   let html=`<div class="world" ${$('background').checked?'':'hidden'}></div>`;
   if(s.condition===1&&!s.conditionWarning&&!s.ended)html+='<div class="condition-dim" aria-hidden="true"></div>';
-  if(s.condition&&!s.ended){
-    const labels=['','암전 · 손전등으로 주변 확인','심해 공포증 · 이동 방향 반전','과호흡 · 산소 소모 증가','저수온 · 이동속도 감소'];
-    const tips=['','손전등을 켜고 가까운 벽과 출입구를 확인하세요.','이동 키가 반대입니다. 잠깐 멈춰 방향을 확인하세요.','달리기를 멈추고 산소 잔량을 확인하세요.','느려진 이동에 맞춰 추적자와 거리를 두세요.'];
-    html+=frame('condition',`<div role="status" aria-live="polite">${s.conditionWarning?'곧 발생 · ':''}${labels[s.condition]||''}</div><small>${Math.ceil(s.conditionRemaining||0)}초 ${s.conditionWarning?'후 시작 · 지금은 정상 조작 가능':'후 회복'}</small><p>${tips[s.condition]||''}</p>`);
-  }
+  const buffs=!s.ended?buffTray(s):'';
+  html+=buffs;
   html+=frame('restore',`<div class="title">노틸러스 복구</div><div class="goal-summary">${next<0?'모든 장치 수리 완료':`${next+1}단계 · ${systems[next]} 복구`}</div><div class="system active"><div class="goal-row"><strong>${next<0?'잠수함 탑승':items[next]}</strong><span>${next<0?'탈출 준비':`${s.parts[next]} / 2개`}</span></div><small>${next<0?'잠수함 선체 가까이에서 탑승하세요':`${locations[next]} · ${systems[next]}`}</small></div><p>${s.guide?esc(s.guide):next<0?'잠수함에서 [E]로 탑승한 뒤 운전석에서 [F]로 출항하세요.':s.parts[next]<2?`${items[next]} 2개를 모으세요.`:`선체 가까이에서 [E]를 눌러 ${systems[next]} 수리`}</p>${repairReadout(s)}`);
   const gameDay=s.gameDay||1,gameMinute=s.gameMinute||0;
   const gameClock=`${String(Math.floor(gameMinute/60)).padStart(2,'0')}:${String(gameMinute%60).padStart(2,'0')}`;
@@ -132,7 +133,7 @@ function render(){
     const warnings=[];
     if(s.oxygen<=30)warnings.push(`산소 ${Math.ceil(s.oxygen)}% · ${s.tanks>0?`[Q] 예비 산소통 사용 (${s.tanks}개)`:'가까운 산소 보급품을 찾아주세요'}`);
     if(s.battery<=20)warnings.push(`손전등 ${Math.ceil(s.battery)}초 · ${s.battery>0?'[F] 꺼서 아끼기':'배터리 보급품 필요'}`);
-    html+=`<div class="resource-alert ${s.oxygen<=15?'urgent':''}">${warnings.join('<br>')}</div>`;
+    html+=`<div class="resource-alert ${s.oxygen<=15?'urgent':''} ${buffs?'with-buffs':''}">${warnings.join('<br>')}</div>`;
   }
   if(s.inventory&&!s.ended){
     html+='<div class="shade"></div>'+frame('equipment',inventoryHTML());
@@ -143,7 +144,7 @@ function render(){
     html+=frame('salvage',`<div class="title">회수 타이밍 <span class="qte-speed">${speed<.95?'느림':speed>1.25?'빠름':'보통'} · ×${speed.toFixed(2)}</span></div><div class="muted">흰 선이 녹색 구간에 들어오면 [SPACE]를 누르세요</div><div class="track"><div class="zone" style="left:${target*100}%;width:${width*100}%"></div><div id="marker" class="marker" style="left:${Math.max(0,Math.min(1,phase))*100}%"></div></div><div class="warning">매번 위치·속도가 바뀝니다 · 실패하면 소리를 듣고 몰려옵니다</div>`);
   }
   // [AI] 끝
-  if(s.ended)html+='<div class="shade ending-shade"></div>'+frame('ending',`<div class="title ${s.won?'teal':'danger'}${!s.won&&/OXYGEN/.test(s.reason)?' drown':''}">${s.won?'탈출 성공':/OXYGEN/.test(s.reason)?'산소 고갈':'사망'}</div><p>${esc(s.reason)}</p>${s.failureTip?`<p class="failure-advice">${esc(s.failureTip)}</p>`:''}<footer>잠수 시간 ${time(s.elapsed)} · [R] 다시 시작</footer>${!s.won?(savedPointRows(s.saves).length?'<button data-menu="saves">저장 시점 선택</button>':'<p>저장된 기록이 없습니다. 처음부터 다시 시작해 주세요.</p><button data-menu="new">처음부터 다시 시작</button>'):''}`);
+  if(s.ended)html+='<div class="shade ending-shade"></div>'+frame('ending',`<div class="title ${s.won?'teal':'danger'}${!s.won&&/OXYGEN/.test(s.reason)?' drown':''}${!s.won&&/짓눌/.test(s.reason)?' crush':''}">${s.won?'탈출 성공':/OXYGEN/.test(s.reason)?'산소 고갈':'사망'}</div><p>${esc(s.reason)}</p>${s.failureTip?`<p class="failure-advice">${esc(s.failureTip)}</p>`:''}<footer>잠수 시간 ${time(s.elapsed)} · [R] 다시 시작</footer>${!s.won?(savedPointRows(s.saves).length?'<button data-menu="saves">저장 시점 선택</button>':'<p>저장된 기록이 없습니다. 처음부터 다시 시작해 주세요.</p><button data-menu="new">처음부터 다시 시작</button>'):''}`);
   if(s.ended&&menuPanel==='saves')html+=menuPanelHTML();
   if(!s.ended)html+=toastHTML();
   html+=experienceHUD(s);
@@ -319,6 +320,8 @@ function animate(now){
   requestAnimationFrame(animate);
 }
 window.addEventListener('pagehide',saveRun);
-choose('menu');requestAnimationFrame(now=>animate(now));
+// 미리보기 전용: index.html?scenario=<키>로 특정 장면을 바로 연다(게임 CEF에는 쿼리가 없다).
+const startScenario=new URLSearchParams(location.search).get('scenario');
+choose(startScenario&&scenarios[startScenario]?startScenario:'menu');requestAnimationFrame(now=>animate(now));
 
 

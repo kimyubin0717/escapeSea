@@ -1,4 +1,5 @@
 #include "Game/AbyssGameMode.h"
+#include "World/AbyssExplorationComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -7,9 +8,12 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Engine/Font.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/PostProcessVolume.h"
+#include "Engine/SkyLight.h"
+#include "Components/SkyLightComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -110,12 +114,47 @@ UStaticMeshComponent* AAbyssGameMode::Shape(const FVector& Position, const FVect
     return C;
 }
 
+// ST-050: world labels show Korean; site names stay English inside the game and saves.
+static FString KoreanLabel(const FString& Text)
+{
+    static const TMap<FString,FString> Names={
+        {TEXT("POWER CELL"),TEXT("전력 전지")},{TEXT("HULL ALLOY"),TEXT("선체 합금")},{TEXT("DRIVE PART"),TEXT("추진 부품")},
+        {TEXT("OXYGEN TANK"),TEXT("산소통")},{TEXT("SAVE [E]"),TEXT("저장 [E]")},{TEXT("SAVE"),TEXT("저장")},
+        {TEXT("SUBMARINE BOARDING"),TEXT("잠수함 탑승")},{TEXT("KELP / HIDE"),TEXT("해초 · 은신")},
+        {TEXT("01 / FLOODED LAB"),TEXT("01 · 침수된 연구소")},{TEXT("02 / SHIP GRAVEYARD"),TEXT("02 · 난파선 무덤")},
+        {TEXT("03 / PUMP STATION"),TEXT("03 · 펌프장")},{TEXT("FLOODED SHELTER / ENTRANCE"),TEXT("침수된 대피소 · 입구")},
+        {TEXT("SHELTER / HULL ALLOY"),TEXT("대피소 · 선체 합금")},{TEXT("SHELTER / OXYGEN"),TEXT("대피소 · 산소")},
+        {TEXT("SUPPLY CRATE"),TEXT("보급 상자")},{TEXT("SAFE"),TEXT("금고")},{TEXT("TREASURE CHEST"),TEXT("보물 상자")},
+        {TEXT("SWIM FINS"),TEXT("오리발")},{TEXT("UNDERWATER WELDER"),TEXT("수중 용접기")},
+        {TEXT("FLASHLIGHT BATTERY"),TEXT("손전등 배터리")},{TEXT("OXYGEN REFILL"),TEXT("산소 보급")},
+        {TEXT("RESERVE OXYGEN TANK"),TEXT("예비 산소통")},{TEXT("ROAD OXYGEN REFILL"),TEXT("길가 산소 보급")},
+        {TEXT("ROAD FLASHLIGHT BATTERY"),TEXT("길가 손전등 배터리")},{TEXT("N A U T I L U S  /  0 7"),TEXT("노 틸 러 스  ·  0 7")}};
+    if(const FString* Found=Names.Find(Text))return *Found;
+    if(Text.StartsWith(TEXT("SERVICE ")))return FString::Printf(TEXT("정비 지점 %d"),FCString::Atoi(*Text.Mid(8)));
+    for(const TCHAR C:Text)if(FChar::IsAlpha(C)&&C<128){UE_LOG(LogTemp,Warning,TEXT("LABEL_UNTRANSLATED %s"),*Text);break;}
+    return Text;
+}
+
+static UFont* KoreanLabelFont()
+{
+    static TWeakObjectPtr<UFont> Cached;
+    if(!Cached.IsValid())Cached=LoadObject<UFont>(nullptr,TEXT("/Game/IntegratedCity/Presentation/F_WorldLabelKR.F_WorldLabelKR"));
+    return Cached.Get();
+}
+
+void AAbyssGameMode::SetLabelText(UTextRenderComponent* T,const FString& Text)
+{
+    if(!T)return;
+    if(UFont* Font=KoreanLabelFont())T->SetFont(Font);
+    T->SetText(FText::FromString(KoreanLabel(Text)));
+}
+
 AActor* AAbyssGameMode::Label(const FVector& Position, const FString& Text, const FColor& Color, float Size)
 {
     AActor* A = GetWorld()->SpawnActor<AActor>(Position, FRotator::ZeroRotator);
     UTextRenderComponent* T = NewObject<UTextRenderComponent>(A);
     A->SetRootComponent(T);
-    T->SetText(FText::FromString(Text));
+    SetLabelText(T,Text);
     T->SetTextRenderColor(Color);
     T->SetWorldSize(Size*0.8f);
     T->SetHorizontalAlignment(EHTA_Center);
@@ -124,6 +163,14 @@ AActor* AAbyssGameMode::Label(const FVector& Position, const FString& Text, cons
     A->SetActorRotation(FRotator(68, 180, 0));
     T->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     return A;
+}
+
+// 쿼터뷰용으로 68° 눕힌 이름표는 1인칭 눈높이에서 옆면만 보여 물건 위에 뜬 막대처럼 보인다.
+// 이름 변경·숨김 처리는 그대로 두고 글자만 그리지 않는다(컴포넌트 숨김은 액터 표시 전환과 무관).
+AActor* AAbyssGameMode::HiddenSiteLabel(AActor* Caption)
+{
+    if(Caption && Caption->GetRootComponent())Caption->GetRootComponent()->SetHiddenInGame(true);
+    return Caption;
 }
 
 void AAbyssGameMode::AddSite(const FVector& Position, int32 Kind, const FString& Name)
@@ -139,6 +186,21 @@ void AAbyssGameMode::AddSite(const FVector& Position, int32 Kind, const FString&
     UStaticMeshComponent* C = Shape(Position + FVector(0,0,25), Kind == 4 ? FVector(1.8,1.8,0.2) : FVector(0.45,0.45,0.45), Color, false, Kind == 3 ? TEXT("Cylinder") : TEXT("Cube"));
     S.Visual = C->GetOwner();
     if (bImportedCity && Kind>=5 && Kind<=8) C->SetVisibility(false);
+    // ST-056 해초 은신처: 초록 판 대신 블렌더 해초 무더기(가운데가 비어 다이버가 들어가 숨는다).
+    if (bImportedCity && Kind==4)
+        if (auto* KelpMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/IntegratedCity/Props/SM_KelpClump.SM_KelpClump")))
+        {
+            C->SetVisibility(false);
+            FVector At=S.Position;
+            if(FHitResult Ground;GetWorld()->LineTraceSingleByChannel(Ground,At+FVector(0,0,300),At-FVector(0,0,400),ECC_WorldStatic))At.Z=Ground.ImpactPoint.Z;
+            auto* Clump=NewObject<UStaticMeshComponent>(S.Visual);
+            Clump->SetupAttachment(S.Visual->GetRootComponent());Clump->SetMobility(EComponentMobility::Movable);
+            Clump->SetStaticMesh(KelpMesh);Clump->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Clump->SetUsingAbsoluteScale(true);Clump->SetWorldScale3D(FVector(.85f));
+            Clump->RegisterComponent();
+            Clump->SetWorldLocationAndRotation(At-FVector(0,0,4),FRotator(0,float(Sites.Num()*67%360),0));
+            S.Position=FVector(At.X,At.Y,S.Position.Z);
+        }
     UPointLightComponent* L = NewObject<UPointLightComponent>(S.Visual);
     L->SetupAttachment(C);
     L->SetRelativeLocation(FVector(0,0,150));
@@ -147,7 +209,7 @@ void AAbyssGameMode::AddSite(const FVector& Position, int32 Kind, const FString&
     L->SetLightColor(Color);
     L->SetAttenuationRadius(400);
     L->RegisterComponent();
-    if (Kind != 4) S.LabelVisual = Label(Position + FVector(0,0,140), Name, Color.ToFColor(true), Kind >= 5 ? 38 : 29);
+    if (Kind != 4) S.LabelVisual = HiddenSiteLabel(Label(Position + FVector(0,0,140), Name, Color.ToFColor(true), Kind >= 5 ? 38 : 29));
     Sites.Add(S);
 }
 
@@ -233,26 +295,15 @@ void AAbyssGameMode::BuildSeafloor()
         Enemy.Light->SetLightColor(FLinearColor(1,0.005,0.008)); Enemy.Light->RegisterComponent();
         Enemy.PatrolIndex=I+1; ExtraHunters.Add(Enemy);
     }
-    auto Wall=[&](FVector Pos,FVector Scale)
-    {
-        UStaticMeshComponent* C=Shape(Pos,Scale,FLinearColor(0.08,0.19,0.26));
-        BuildingWalls.Add(C); BuildingMaterials.Add(C->GetMaterial(0));
-    };
+    auto Wall=[&](FVector Pos,FVector Scale){Shape(Pos,Scale,FLinearColor(0.08,0.19,0.26));};
     Shape(FVector(-1700,900,-6),FVector(14,12,0.2),FLinearColor(0.05,0.25,0.3),false);
     Wall(FVector(-2400,900,180),FVector(0.35,12,3.6));
     Wall(FVector(-1700,300,180),FVector(14,0.35,3.6));
     Wall(FVector(-1700,1500,180),FVector(14,0.35,3.6));
-    // A 220cm entrance is left in the north wall; collision stays active when transparent.
+    // A 220cm entrance is left in the north wall.
     Wall(FVector(-1000,500,180),FVector(0.35,4,3.6));
     Wall(FVector(-1000,1300,180),FVector(0.35,4,3.6));
     Wall(FVector(-1700,900,370),FVector(14,12,0.2));
-    if (UMaterialInterface* GlassBase=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/EngineMaterials/Widget3DPassThrough_Translucent.Widget3DPassThrough_Translucent")))
-    {
-        BuildingGlass=UMaterialInstanceDynamic::Create(GlassBase,this);
-        BuildingGlass->SetVectorParameterValue(TEXT("TintColorAndOpacity"),FLinearColor(0.08,0.3,0.45,0.12));
-        BuildingGlass->SetScalarParameterValue(TEXT("OpacityFromTexture"),0);
-        BuildingGlass->SetTextureParameterValue(TEXT("SlateUI"),LoadObject<UTexture>(nullptr,TEXT("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture")));
-    }
     Label(FVector(-950,900,65),TEXT("FLOODED SHELTER / ENTRANCE"),FColor(90,210,240),32);
     AddSite(FVector(-1900,700,0),1,TEXT("SHELTER / HULL ALLOY"));
     AddSite(FVector(-2000,1200,0),3,TEXT("SHELTER / OXYGEN"));
@@ -324,7 +375,7 @@ void AAbyssGameMode::BuildImportedCity()
         int32 SavedOrder;
     };
     TArray<FAuthoredSite> AuthoredSites;
-    TArray<AActor*> Caches, Roofs, Opened, Walls, Uppers;
+    TArray<AActor*> Caches, Roofs, Opened, Uppers;
     for (TActorIterator<AActor> It(GetWorld()); It; ++It)
     {
 // [AI: ChatGPT] 시작 - 정비소 출입구 방향 복구
@@ -353,14 +404,7 @@ void AAbyssGameMode::BuildImportedCity()
         if ((It->ActorHasTag(TEXT("AbyssCacheSafe")) || It->ActorHasTag(TEXT("AbyssCacheCrate"))) &&
             !It->ActorHasTag(TEXT("AbyssExplorationCache"))) Caches.Add(*It);
         if (It->ActorHasTag(TEXT("AbyssUpperStorey"))) Uppers.Add(*It);
-        if(const auto* Part=It->FindComponentByClass<UStaticMeshComponent>();Part&&Part->GetStaticMesh()&&Part->GetStaticMesh()->GetName()==TEXT("SM_RepairBay_Gantry"))
-        {
-            It->Tags.AddUnique(TEXT("AbyssInteriorWall"));It->Tags.AddUnique(TEXT("AbyssInterior_RepairBay"));
-        }
         if (It->ActorHasTag(TEXT("AbyssInteriorRoof"))) Roofs.Add(*It);
-        if (It->ActorHasTag(TEXT("AbyssInteriorWall"))) Walls.Add(*It);
-        if (It->ActorHasTag(TEXT("AbyssCutawayMaterial")))
-            if (const UStaticMeshComponent* Mesh=It->FindComponentByClass<UStaticMeshComponent>()) CityWallGlass=Mesh->GetMaterial(0);
         if (It->ActorHasTag(TEXT("AbyssCacheOpened"))) Opened.Add(*It);
         for (int32 Kind=0; Kind<=8; ++Kind)
         {
@@ -394,14 +438,13 @@ void AAbyssGameMode::BuildImportedCity()
     int32 LobbyOrdinal=0;
     for (AActor* Roof : Roofs)
     {
-        if (Roof->ActorHasTag(TEXT("AbyssInterior_SeaCave"))) Walls.AddUnique(Roof);
         FAbyssCityInterior& Interior=CityInteriors.AddDefaulted_GetRef();
         Interior.Roof=Roof;
         for (FName Tag : Roof->Tags)
             if (Tag.ToString().StartsWith(TEXT("AbyssInterior_Lobby_")))
                 for (AActor* Upper : Uppers) if (Upper->ActorHasTag(Tag)) Interior.UpperStorey=Upper;
         Roof->GetActorBounds(false,Interior.Center,Interior.Extent);
-        // Roof bounds include eaves; use the actual shell floor to avoid cutaway outside the walls.
+        // Roof bounds include eaves; use the actual shell floor so the inside test stops at the walls.
         if(auto* RoofMesh=Roof->FindComponentByClass<UStaticMeshComponent>();RoofMesh&&RoofMesh->GetStaticMesh())
         {
             const FString Name=RoofMesh->GetStaticMesh()->GetName();
@@ -428,28 +471,6 @@ void AAbyssGameMode::BuildImportedCity()
         Interior.Entrance.Z=95.f;
         if(Roof->ActorHasTag(TEXT("AbyssInterior_RepairBay")))Interior.Entrance=FVector(Interior.Center.X,Interior.Center.Y-Interior.Extent.Y-90,95);
 // [AI] 끝
-        for (AActor* Wall : Walls)
-        {
-            const bool bSameRoom=Roof->Tags.ContainsByPredicate([&](FName Tag)
-            {
-                return Tag.ToString().StartsWith(TEXT("AbyssInterior_")) && Wall->ActorHasTag(Tag);
-            });
-            UStaticMeshComponent* Mesh=bSameRoom ? Wall->FindComponentByClass<UStaticMeshComponent>() : nullptr;
-            if (!Mesh) continue;
-            FAbyssCityWall& Entry=Interior.Walls.AddDefaulted_GetRef();
-            Entry.Component=Mesh;
-            Entry.bCastShadow=Mesh->CastShadow;
-            const bool bShell=Wall->ActorHasTag(TEXT("AbyssInteriorShell"));
-            const TArray<FName> SlotNames=Mesh->GetMaterialSlotNames();
-            for (int32 I=0;I<Mesh->GetNumMaterials();++I)
-            {
-                const FString Slot=SlotNames.IsValidIndex(I) ? SlotNames[I].ToString() : FString();
-                const bool bWallSlot=Slot.EndsWith(TEXT("Limestone")) || Slot.EndsWith(TEXT("Brick")) ||
-                    Slot.EndsWith(TEXT("Bronze")) || Slot.EndsWith(TEXT("PaintedSteel")) ||
-                    Slot.EndsWith(TEXT("BlueGlass")) || Slot.EndsWith(TEXT("Enamel"));
-                Entry.OriginalMaterials.Add(!bShell || bWallSlot ? Mesh->GetMaterial(I) : nullptr);
-            }
-        }
     }
     // Append after the authored site list to preserve existing mission and save indices.
     Caches.Sort([](const AActor& A, const AActor& B)
@@ -484,6 +505,18 @@ void AAbyssGameMode::BuildImportedCity()
         FVector GearOrigin(-440,19100,74);
         TArray<AActor*> GearStarts;UGameplayStatics::GetAllActorsWithTag(this,TEXT("AbyssPlayerSpawn"),GearStarts);
         if(!GearStarts.IsEmpty())GearOrigin=GearStarts[0]->GetActorLocation();
+        // 시작 장비 책상(ST-056): 바닥에 덩그러니 두지 않고 책상 위에 올린다. 길이 방향 Y, 발광 띠가 시작 위치(+X)를 향함.
+        FVector TableAt=GearOrigin+FVector(-300,70,-70);
+        if(FHitResult Ground;GetWorld()->LineTraceSingleByChannel(Ground,TableAt+FVector(0,0,140),TableAt-FVector(0,0,200),ECC_WorldStatic))TableAt.Z=Ground.ImpactPoint.Z;
+        float TableTop=TableAt.Z;
+        if(auto* TableMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/IntegratedCity/Props/SM_GearTable.SM_GearTable")))
+        {
+            GearTable=GetWorld()->SpawnActor<AActor>();GearTable->Tags.Add(TEXT("AbyssGearTable"));
+            auto* Mesh=NewObject<UStaticMeshComponent>(GearTable);GearTable->SetRootComponent(Mesh);
+            Mesh->SetStaticMesh(TableMesh);Mesh->SetCollisionProfileName(TEXT("BlockAll"));Mesh->RegisterComponent();
+            GearTable->SetActorLocationAndRotation(TableAt,FRotator(0,90,0));
+            TableTop=TableAt.Z+TableMesh->GetBoundingBox().Max.Z;
+        }
         for (int32 Kind : {FAbyssSite::Fins, FAbyssSite::Welder})
         {
             const bool Fins=Kind==FAbyssSite::Fins;
@@ -492,7 +525,8 @@ void AAbyssGameMode::BuildImportedCity()
             if (!ensure(Asset)) continue;
             FVector Deck=GearOrigin+FVector(-300,Fins?-60:200,-70);
             FHitResult Ground;
-            if (GetWorld()->LineTraceSingleByChannel(Ground,Deck+FVector(0,0,140),Deck-FVector(0,0,200),ECC_WorldStatic))
+            if (GearTable) Deck=FVector(TableAt.X,TableAt.Y+(Fins?-48.f:48.f),TableTop);
+            else if (GetWorld()->LineTraceSingleByChannel(Ground,Deck+FVector(0,0,140),Deck-FVector(0,0,200),ECC_WorldStatic))
                 Deck.Z=Ground.ImpactPoint.Z;
             auto* Actor=GetWorld()->SpawnActor<AActor>();
             auto* Mesh=NewObject<UStaticMeshComponent>(Actor);
@@ -507,7 +541,7 @@ void AAbyssGameMode::BuildImportedCity()
             Gear.Position=Deck+FVector(0,0,55);
             Gear.Name=Fins ? TEXT("SWIM FINS") : TEXT("UNDERWATER WELDER");
             Gear.Visual=Actor;
-            Gear.LabelVisual=Label(FVector(Deck.X/Abyss::MapScale,Deck.Y/Abyss::MapScale,Deck.Z+100),Gear.Name,FColor::Cyan,24);
+            Gear.LabelVisual=HiddenSiteLabel(Label(FVector(Deck.X/Abyss::MapScale,Deck.Y/Abyss::MapScale,Deck.Z+100),Gear.Name,FColor::Cyan,24));
         }
     }
     AppendExplorationCaches();
@@ -515,6 +549,34 @@ void AAbyssGameMode::BuildImportedCity()
     SpawnCityHunters();
     InitializeRoadSupplies();
     CreateInteractionEffects();
+    DressCityInteriors();
+    // 사용자 요청(2026-12-09): 전체 화면을 약 10% 어둡게. 후처리 색 배율에 0.9를 곱한다(UI는 영향 없음).
+    for (TActorIterator<APostProcessVolume> It(GetWorld()); It; ++It)
+    {
+        FPostProcessSettings& S=It->Settings;
+        if(!S.bOverride_SceneColorTint){S.bOverride_SceneColorTint=true;S.SceneColorTint=FLinearColor::White;}
+        S.SceneColorTint=FLinearColor(S.SceneColorTint.R*SceneDarken,S.SceneColorTint.G*SceneDarken,S.SceneColorTint.B*SceneDarken,S.SceneColorTint.A);
+    }
+    // ST-061 사용자 요청: 맵 바깥이 초록 안개로 빛나 보이지 않게 안개를 검은색으로, 전체 환경광은 어둡게(손전등은 더 넓고 밝게).
+    // 레벨 안개 산란광(0.03,0.06,0.042)·태양 방향 산란광(0.1,0.16,0.1)과 후처리 색 보정(G 1.03)이 초록 쪽이었다.
+    if (Fog)
+    {
+        UExponentialHeightFogComponent* F=Fog->GetComponent();
+        F->SetFogInscatteringColor(FLinearColor::Black);
+        F->SetDirectionalInscatteringColor(FLinearColor::Black);
+        F->SetVolumetricFogAlbedo(FColor(40,40,40));
+        F->SetVolumetricFog(true);   // ST-063 손전등 원뿔 빛줄기가 물속에 보이게
+    }
+    if (OceanLight) OceanLight->GetLightComponent()->SetVolumetricScatteringIntensity(0.f);
+    for (TActorIterator<ASkyLight> It(GetWorld()); It; ++It)
+        if (USkyLightComponent* Sky=It->GetLightComponent()) { Sky->SetIntensity(Sky->Intensity*AmbientDarken); Sky->SetVolumetricScatteringIntensity(0.f); Sky->SetLowerHemisphereColor(FLinearColor::Black); }
+    for (TActorIterator<APostProcessVolume> It(GetWorld()); It; ++It)
+        if (It->Settings.bOverride_ColorGain) { FVector4& G=It->Settings.ColorGain; const double N=FMath::Min3(G.X,G.Y,G.Z); G=FVector4(N,N,N,G.W); }
+    SetupBayDoors();   // ST-063 정비소 정문·옆문(닫힌 채 시작)
+    SealSubmarineFittings(); // ST-062 정비소 공중에 떠 있던 잠수함 문·덮개·레버를 선체에 닫아 붙인다
+    // ST-059 탐험 지도·배경 건물 배치. 새 게임마다 시드가 바뀌고, 저장을 불러오면 저장된 시드로 다시 배치한다.
+    Exploration->InitializeMap();
+    Exploration->ApplyBuildingLayout(FMath::Rand());
 }
 
 
@@ -574,7 +636,7 @@ void AAbyssGameMode::SetResourceDropLayout(int32 Seed)
             auto* Label = Site.LabelVisual->FindComponentByClass<UTextRenderComponent>();
             const TCHAR* Text = bBattery ? TEXT("FLASHLIGHT BATTERY") :
                 Site.ResourceDrop == EAbyssResourceDrop::Oxygen ? TEXT("OXYGEN REFILL") : TEXT("RESERVE OXYGEN TANK");
-            if (Label) Label->SetText(FText::FromString(Text));
+            SetLabelText(Label, Text);
         }
     }
 }

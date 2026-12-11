@@ -67,14 +67,15 @@ void AAbyssGameMode::RunConsistencyCheck()
     Check(EscapeClock==0,TEXT("death_rejects_late_skip_input"));
     Check(!BeginEscapeEncounter(),TEXT("death_rejects_new_escape_encounter"));
     // At every boundary the authored source is reused; no duplicate sites are spawned.
-    for(float D:{149.99f,150.f,150.01f})
+    constexpr float SalvageLimit=195.f;
+    for(float D:{SalvageLimit-.01f,SalvageLimit,SalvageLimit+.01f})
     {
         Reset();Sites[Part].bUsed=false;const int32 Kind=Sites[Part].Kind;const int32 Before=Inventory[Kind];
         P->SetActorLocation(Sites[Part].Position+FVector(D,0,70));SalvageSite=Part;SalvageTarget=.5f;SalvageTime=.5f*SalvageDuration;
         const double Actual=FVector::Dist2D(P->GetActorLocation(),Sites[Part].Position);SubmitSalvage();
-        const bool Expected=Actual<=150;Check(Sites[Part].bUsed==Expected&&Inventory[Kind]==Before+(Expected?1:0),FString::Printf(TEXT("salvage_range_%.2fcm"),D));
+        const bool Expected=Actual<=SalvageLimit;Check(Sites[Part].bUsed==Expected&&Inventory[Kind]==Before+(Expected?1:0),FString::Printf(TEXT("salvage_range_%.2fcm"),D));
         const int32 Once=Inventory[Kind];SubmitSalvage();FinishSalvage(true);Check(Inventory[Kind]==Once,TEXT("salvage_repeated_completion_no_duplicate_" )+FString::SanitizeFloat(D));
-        auto R=MakeShared<FJsonObject>();R->SetStringField(TEXT("kind"),TEXT("salvage range"));R->SetNumberField(TEXT("actual_distance_cm"),Actual);R->SetNumberField(TEXT("limit_cm"),150);R->SetBoolField(TEXT("inclusive"),true);R->SetBoolField(TEXT("reward"),Sites[Part].bUsed);Bounds.Add(MakeShared<FJsonValueObject>(R));
+        auto R=MakeShared<FJsonObject>();R->SetStringField(TEXT("kind"),TEXT("salvage range"));R->SetNumberField(TEXT("actual_distance_cm"),Actual);R->SetNumberField(TEXT("limit_cm"),SalvageLimit);R->SetBoolField(TEXT("inclusive"),true);R->SetBoolField(TEXT("reward"),Sites[Part].bUsed);Bounds.Add(MakeShared<FJsonValueObject>(R));
     }
     for(float Phase:{.4999f,.5f,.6f,.6001f,1.f})
     {
@@ -101,10 +102,12 @@ void AAbyssGameMode::RunConsistencyCheck()
         Hunter->SetActorTransform(HunterOrigin);P->SetActorLocation(HP+Direction*D);Memory=0;bHidden=false;LastKnown=FVector::ZeroVector;
         FCollisionQueryParams Q;Q.AddIgnoredActor(P);Q.AddIgnoredActor(Hunter);const bool LOS=!GetWorld()->LineTraceTestByChannel(Eye,P->GetActorLocation(),ECC_Visibility,Q);
         const double Actual=FVector::Dist2D(HP,P->GetActorLocation());const double Time=Elapsed;TickHunter(Hunter,HunterLight,Memory,LastKnown,PatrolIndex,0,false);
-        Check((Memory>0)==(LOS&&Actual<1800),TEXT("authored_hunter_vision_")+FString::SanitizeFloat(D));
+        Check(Memory==0,TEXT("authored_hunter_dark_unseen_")+FString::SanitizeFloat(D)); // ST-062 손전등을 끄면 거리와 무관하게 보지 못함
         auto R=MakeShared<FJsonObject>();R->SetStringField(TEXT("actor"),Hunter->GetPathName());R->SetStringField(TEXT("reference"),TEXT("2D actor origins, cm; strict <1800; +/-1cm probe spacing, not gameplay tolerance"));R->SetNumberField(TEXT("requested_cm"),D);R->SetNumberField(TEXT("actual_cm"),Actual);R->SetNumberField(TEXT("elapsed"),Time);R->SetNumberField(TEXT("dt"),0);R->SetNumberField(TEXT("memory_after"),Memory);R->SetBoolField(TEXT("los"),LOS);R->SetStringField(TEXT("path_state"),TEXT("manual collision sweep; no NavMesh request; dt=0 isolates sensing"));Bounds.Add(MakeShared<FJsonValueObject>(R));
     }
-    for(float Dt:{2.999f,3.f,3.001f}){Hunter->SetActorTransform(HunterOrigin);bHidden=true;P->bSprinting=false;Memory=3;LastKnown=HP;TickHunter(Hunter,HunterLight,Memory,LastKnown,PatrolIndex,Dt,false);Check(FMath::IsNearlyEqual(Memory,FMath::Max(0.f,3-Dt),.0001f),TEXT("memory_expiry_")+FString::SanitizeFloat(Dt));}
+    for(float Dt:{2.999f,3.f,3.001f}){Hunter->SetActorTransform(HunterOrigin);bHidden=false;bLight=true;P->SetActorLocation(HP+FVector(0,0,-100000));P->bSprinting=false;Memory=3;LastKnown=HP; /* ST-062 숨기·소등은 즉시 해제, 시야 밖일 때만 3초 기억 */TickHunter(Hunter,HunterLight,Memory,LastKnown,PatrolIndex,Dt,false);Check(FMath::IsNearlyEqual(Memory,FMath::Max(0.f,3-Dt),.0001f),TEXT("memory_expiry_")+FString::SanitizeFloat(Dt));}
+    {Hunter->SetActorTransform(HunterOrigin);bHidden=true;bLight=true;Memory=3;LastKnown=HP;TickHunter(Hunter,HunterLight,Memory,LastKnown,PatrolIndex,0.f,false);Check(Memory==0,TEXT("hide_releases_pursuit_immediately"));bHidden=false;
+     bLight=false;Memory=3;TickHunter(Hunter,HunterLight,Memory,LastKnown,PatrolIndex,0.f,false);Check(Memory==0,TEXT("light_off_releases_pursuit_immediately"));}
     // These are sensing-isolation probes at the authored enemy, not a simulated NavMesh path.
     Reset();NoDrone=FAbyssDroneState();DroneSupport->Restore(NoDrone);bLight=false;
     auto Protected=[&](const FVector& At){return CityInteriors.ContainsByPredicate([&](const FAbyssCityInterior& Room){const FVector D=At-Room.Center;return Room.bRefuge&&FMath::Abs(D.X)<Room.Extent.X-20&&FMath::Abs(D.Y)<Room.Extent.Y-20&&D.Z<0&&D.Z>-1200;});};
@@ -132,7 +135,7 @@ void AAbyssGameMode::RunConsistencyCheck()
     {
         Hunter->SetActorTransform(HunterOrigin);FVector At;
         for(int32 I=0;I<32;++I){At=HP+FRotator(0,I*11.25f,0).Vector()*D;if(!Protected(At))break;}
-        P->SetActorLocation(At);bHidden=true;bLight=false;P->bSprinting=false;Memory=3;
+        P->SetActorLocation(At);bHidden=false;bLight=true;P->bSprinting=false;Memory=3; /* ST-062 시야(48m) 밖, 숨지 않은 상태에서 거리 차단만 확인 */
         const double Actual=FVector::Dist2D(HP,At);TickHunter(Hunter,HunterLight,Memory,LastKnown,PatrolIndex,0,false);
         Check(Memory==((Actual>6000||Protected(At))?0:3),TEXT("home_simulation_cutoff_")+FString::SanitizeFloat(D));
         auto R=MakeShared<FJsonObject>();R->SetStringField(TEXT("kind"),TEXT("authored-home early out"));R->SetNumberField(TEXT("actual_cm"),Actual);R->SetNumberField(TEXT("memory_after"),Memory);R->SetNumberField(TEXT("elapsed"),Elapsed);R->SetStringField(TEXT("reference"),TEXT("player-to-enemy2D >6000cm, not enemy-to-home leash"));Bounds.Add(MakeShared<FJsonValueObject>(R));

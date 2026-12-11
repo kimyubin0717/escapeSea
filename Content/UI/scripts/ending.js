@@ -12,7 +12,9 @@ function endingVideoStop(){
   $('endingSkip')?.remove();
 }
 function updateEndingVideo(){
-  const kind=view==='game'&&state.ended?(state.won?'win':/OXYGEN/.test(state.reason)?'drown':'hit'):'';
+  // 크라켄에게 짓눌린 사망은 게임 안 연출이 끝이므로 다른 생물의 피격 영상을 붙이지 않는다.
+  const crushed=!state.won&&/짓눌/.test(state.reason||'');
+  const kind=view==='game'&&state.ended&&!crushed?(state.won?'win':/OXYGEN/.test(state.reason)?'drown':'hit'):'';
   if(kind===endingVideo.kind)return;
   endingVideoStop();
   if(!kind||matchMedia('(prefers-reduced-motion:reduce)').matches)return;

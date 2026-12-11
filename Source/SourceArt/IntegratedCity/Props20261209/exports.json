@@ -1,0 +1,30 @@
+{
+  "SM_KelpClump": {
+    "dimensions": [
+      4.4642,
+      4.8061,
+      3.0739
+    ],
+    "tris": 3880,
+    "materials": [
+      "MI_Kelp",
+      "MI_KelpRock"
+    ],
+    "fbx": 144876
+  },
+  "SM_GearTable": {
+    "dimensions": [
+      2.0,
+      0.93,
+      0.95
+    ],
+    "tris": 144,
+    "materials": [
+      "MI_Int_Steel",
+      "MI_Int_Painted",
+      "MI_Int_Glow",
+      "MI_Int_Crate"
+    ],
+    "fbx": 41692
+  }
+}

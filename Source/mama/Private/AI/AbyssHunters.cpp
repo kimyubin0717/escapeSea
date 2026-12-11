@@ -309,6 +309,15 @@ bool AAbyssGameMode::PlayerLightVisible(AActor* Observer,const FVector& Eye,floa
     return !GetWorld()->LineTraceTestByChannel(Eye,Source,ECC_Visibility,Q);
 }
 
+bool AAbyssGameMode::FlashlightOnEnemy(AActor* Enemy,const FVector& Eye) const
+{
+    // 손전등 원뿔 가운데(±26°)에 들어오고 가려지지 않은 괴물만 '비추는 중'으로 본다.
+    const auto* P=Cast<AAbyssDiver>(UGameplayStatics::GetPlayerPawn(this,0));
+    if(!P||!PlayerLightVisible(Enemy,Eye,FlashStunRange))return false;
+    const FVector Source=P->Flashlight->GetComponentLocation();
+    return FVector::DotProduct(P->Flashlight->GetForwardVector(),(Eye-Source).GetSafeNormal())>FMath::Cos(FMath::DegreesToRadians(FlashStunCone));
+}
+
 void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float& EnemyMemory,FVector& Known,int32& Route,float Dt,bool bRepairing)
 {
     APawn* P=UGameplayStatics::GetPlayerPawn(this,0);
@@ -323,6 +332,25 @@ void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float&
     Query.AddIgnoredActor(Enemy);
     const bool bBenthic = Enemy->ActorHasTag(TEXT("AbyssBenthicHunter"));
     const FVector Eye = HP + FVector(0,0,bBenthic ? 55.f : 0.f);
+    // ST-057 손전등 기절: 10초 비추면 5초 눈 멂(멈춤·플레이어 인식 불가), 배터리 10% 소모.
+    FAbyssStun& Stun=FlashStuns.FindOrAdd(Enemy);
+    if(Stun.Blind>0)
+    {
+        Stun.Blind=FMath::Max(0.f,Stun.Blind-Dt);EnemyMemory=0;
+        if(DroneSupport)DroneSupport->NoiseInvestigators.Remove(Enemy);
+        Light->SetIntensity(Home?120.f:900.f);
+        UpdateCreatureAnimation(Enemy,false,true,false);
+        return;
+    }
+    if(EscapePhase==0&&FlashlightOnEnemy(Enemy,Eye))Stun.Lit+=Dt;else Stun.Lit=FMath::Max(0.f,Stun.Lit-Dt*2.f);
+    if(Stun.Lit>=FlashStunTime)
+    {
+        Stun.Lit=0;Stun.Blind=FlashBlindTime;EnemyMemory=0;
+        BatteryRemaining=FMath::Max(0.f,BatteryRemaining-FlashlightDuration*FlashStunBatteryCost);
+        Notify(TEXT("손전등 빛에 괴물이 눈이 멀었습니다 · 5초간 인식 불가 · 배터리 -10%"));
+        UE_LOG(LogTemp,Display,TEXT("FLASH_STUN %s battery=%.1f"),*Enemy->GetName(),BatteryRemaining);
+        return;
+    }
 // [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
     const bool bDroneLight=DroneSupport && DroneSupport->PlayerLightExposed();
     const bool bPlayerLight=PlayerLightVisible(Enemy,Eye);
@@ -334,7 +362,11 @@ void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float&
         const FVector D=DP-Room.Center;
         return Room.bRefuge && FMath::Abs(D.X)<Room.Extent.X-20 && FMath::Abs(D.Y)<Room.Extent.Y-20 && D.Z<0 && D.Z>-1200;
     });
-    const bool bSees=!bProtected && !bHidden && Distance<Vision &&
+    // ST-062 사용자 요청: 손전등을 끄거나(드론 조명도 꺼진 상태) 해초에 숨으면 눈으로 찾지 못하고, 추적(어그로)이 바로 풀려 순찰로 돌아간다.
+    // 소리(전력 질주·용접)와 드론 소음 유인은 그대로 듣는다.
+    const bool bDark=(!bLight||BatteryRemaining<=0)&&!bDroneLight;
+    const bool bConcealed=bHidden||bDark;
+    const bool bSees=!bProtected && !bConcealed && Distance<Vision &&
         !GetWorld()->LineTraceTestByChannel(Eye,DP,ECC_Visibility,Query);
     if (Enemy->ActorHasTag(TEXT("AbyssBobbitWorm")))
     {
@@ -355,6 +387,7 @@ void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float&
         (!Home || FVector::DistSquared2D(DroneNoise,*Home)<FMath::Square(HabitatRadius));
     if (bSees || bHears) { EnemyMemory=FMath::Max(EnemyMemory,bNearEntry ? 9.f : 3.f); Known=DP; DroneSupport->NoiseInvestigators.Remove(Enemy); }
     else if(bDroneNoise){EnemyMemory=3.f;Known=DroneNoise;DroneSupport->NoiseInvestigators.Add(Enemy);}
+    else if(bConcealed&&!DroneSupport->NoiseInvestigators.Contains(Enemy))EnemyMemory=0.f; // 어둠·은신: 추적 즉시 해제
     else EnemyMemory=FMath::Max(0.f,EnemyMemory-Dt);
     if(EnemyMemory<=0)DroneSupport->NoiseInvestigators.Remove(Enemy);
 // [AI] 끝
@@ -478,7 +511,7 @@ void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float&
         }
     }
 
-    FVector Destination=HP+Direction*(bPursuing ? 270.f : 140.f)*Dt;
+    FVector Destination=HP+Direction*(bPursuing ? HunterPursuitSpeed : HunterPatrolSpeed)*Dt;
     if (Home)
     {
         // A returning resident may already be outside its patrol radius; never snap it home.
@@ -524,13 +557,13 @@ void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float&
     // [AI] 끝
     HP=Destination;
     Enemy->SetActorLocation(HP);
-    const bool bAttack = !bProtected && DamageCooldown <= 0.f && FVector::Dist2D(HP,DP)<110 && FMath::Abs(HP.Z-DP.Z)<180.f && (!bHidden || EnemyMemory > 0) &&
+    const bool bAttack = !bProtected && DamageCooldown <= 0.f && FVector::Dist2D(HP,DP)<110 && FMath::Abs(HP.Z-DP.Z)<180.f && (!bConcealed || EnemyMemory > 0) &&
         !GetWorld()->LineTraceTestByChannel(HP+FVector(0,0,bBenthic ? 55.f : 0.f), DP, ECC_Visibility, Query);
     const FVector Facing = bAttack ? (DP-HP).GetSafeNormal2D() : Direction;
     if (!Facing.IsNearlyZero())
     {
         const FString Model=BodyMesh&&BodyMesh->GetSkeletalMeshAsset()?BodyMesh->GetSkeletalMeshAsset()->GetName():FString();
-        const bool ForwardY=Model==TEXT("SK_GiantIsopod")||Model==TEXT("SK_DeepSeaEel")||Model==TEXT("SK_Gigantura");
+        const bool ForwardY=Model==TEXT("SK_GiantIsopod")||Model==TEXT("SK_DeepSeaEel")||Model==TEXT("SK_Gigantura")||Model==TEXT("SK_GiantStarfish")||Model==TEXT("SK_SeaSpider");
         // These imported rigs face local +Y; keep their heads aligned with actual travel.
         const FRotator Rotation=FMath::RInterpTo(Enemy->GetActorRotation(),Facing.Rotation()+FRotator(0,ForwardY?-90.f:0.f,0),Dt,7.f);
         if(!bCaveBody||!GetWorld()->OverlapBlockingTestByChannel(HP+Rotation.Quaternion().RotateVector(BodyLocalCenter),Rotation.Quaternion(),ECC_Pawn,Probe,Query))

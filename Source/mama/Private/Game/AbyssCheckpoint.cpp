@@ -50,7 +50,7 @@ bool AAbyssGameMode::AtCheckpoint() const
 {
     const auto* P=UGameplayStatics::GetPlayerPawn(this,0);
     if(!P || !CheckpointMarker || bMenu || bEnded || bInventory || EscapePhase>0 || RepairSite!=INDEX_NONE || SalvageSite!=INDEX_NONE || DroneSupport->bChoiceOpen || DroneSupport->bAiming ||
-        FVector::DistSquared(P->GetActorLocation(),CheckpointPosition+FVector(0,0,70))>FMath::Square(230.f))return false;
+        FVector::DistSquared(P->GetActorLocation(),CheckpointPosition+FVector(0,0,70))>FMath::Square(260.f))return false;
     FCollisionQueryParams Query;Query.AddIgnoredActor(P);Query.AddIgnoredActor(CheckpointMarker);
     return !GetWorld()->LineTraceTestByChannel(P->GetActorLocation(),CheckpointPosition+FVector(0,0,60),ECC_Visibility,Query);
 }

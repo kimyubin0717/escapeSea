@@ -95,8 +95,8 @@ void AAbyssGameMode::AdminAction(const FString& Action)
     }
     else if((Action==TEXT("qtewin")||Action==TEXT("qtefail"))&&SalvageSite!=INDEX_NONE)
     {SalvageTime=Action==TEXT("qtewin")?SalvageTarget*SalvageDuration:0.f;SubmitSalvage();}
-    else if(Action.StartsWith(TEXT("drone"))&&Action.Len()==6&&Action[5]>=TEXT('0')&&Action[5]<=TEXT('4'))
-    {Playing();Repaired[0]=true;UpdateSubmarineModel();FAbyssDroneState State;State.bRecovered=true;State.Selected=Action[5]-TEXT('0');State.Candidates={0,1,2,3,4};DroneSupport->Restore(State);}
+    else if(Action.StartsWith(TEXT("drone"))&&Action.Len()==6&&Action[5]>=TEXT('0')&&Action[5]<=TEXT('5'))
+    {Playing();Repaired[0]=true;UpdateSubmarineModel();FAbyssDroneState State;State.bRecovered=true;State.Selected=Action[5]-TEXT('0');State.Candidates={0,1,2,3,4,5};DroneSupport->Restore(State);}
     else if(Action.StartsWith(TEXT("effect"))&&Action.Len()==7&&Action[6]>=TEXT('0')&&Action[6]<=TEXT('4'))
     {Playing();Elapsed=FMath::Max(Elapsed,Conditions->FirstEventTime());FAbyssConditionState State;State.Active=static_cast<EAbyssCondition>(Action[6]-TEXT('0'));State.Remaining=State.Active==EAbyssCondition::None?0:Conditions->Duration;State.NextEvent=Conditions->MinimumInterval;Conditions->Restore(State,Elapsed);}
     else if(Action==TEXT("escape"))
