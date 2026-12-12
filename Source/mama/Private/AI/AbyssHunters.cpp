@@ -1,6 +1,4 @@
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-#include "Drone/AbyssDroneComponent.h"
-// [AI] 끝
+// 역할 — 몬스터의 배치, 시야·소리 감지, 추격과 공격을 처리한다.
 #include "Characters/AbyssDiver.h"
 #include "Characters/AbyssBlendAnimInstance.h"
 #include "Game/AbyssGameMode.h"
@@ -34,7 +32,7 @@
 #include "InputKeyEventArgs.h"
 #include "Engine/Texture.h"
 
-#include "Common/AbyssShared.h"
+#include "Common/GameConstants.h"
 
 void AAbyssGameMode::BindCreatureAnimation(AActor* Creature)
 {
@@ -67,9 +65,7 @@ void AAbyssGameMode::UpdateCreatureAnimation(AActor* Creature, bool bMoving, boo
 {
     FAbyssCreatureAnimation* Animation = CreatureAnimations.Find(Creature);
     if (!Animation) return;
-    // [AI: ChatGPT] 시작 - 종료된 게임의 지연 공격 전환 차단
-    if(bEnded){bAttacking=false;Animation->AttackEnds=0;}
-    // [AI] 끝
+    if(IsEnded()){bAttacking=false;Animation->AttackEnds=0;}
     auto* Mesh = Creature->FindComponentByClass<USkeletalMeshComponent>();
     if (!Mesh) return;
 
@@ -82,13 +78,11 @@ void AAbyssGameMode::UpdateCreatureAnimation(AActor* Creature, bool bMoving, boo
     if (Elapsed < Animation->AttackEnds) return;
 
     UAnimSequence* Loop = Animation->Movement;
-    // [AI: ChatGPT] 시작 - 움직이는 몬스터의 고정 자세 미끄러짐 방지
     if (!bMoving)
     {
         if (bSearching && Animation->Search) Loop = Animation->Search;
         else if (Animation->Idle) Loop = Animation->Idle;
     }
-    // [AI] 끝
 
     // 대기·수색·이동 전환을 섞어 자세가 끊기지 않게 한다. 공격이 끝나면 Current가 공격이라 다시 반복 클립으로 섞인다.
     auto* Blend = UAbyssBlendAnimInstance::Ensure(Mesh);
@@ -197,7 +191,6 @@ void AAbyssGameMode::SpawnCityHunters()
     }
 
 
-    // [AI: ChatGPT] 시작 - 기존 수영 몬스터 두 마리의 안전한 추가 배치
     if(bUseAuthoredStarts)
     {
         AActor* Template=nullptr;
@@ -219,7 +212,6 @@ void AAbyssGameMode::SpawnCityHunters()
         }
         UE_LOG(LogTemp,Display,TEXT("ADDITIONAL_PATROLS %d safe extra swimmers"),AdditionalPatrols);
     }
-    // [AI] 끝
     for (int32 I=0; I<Starts.Num(); ++I)
     {
         const FVector P=Starts[I];
@@ -302,7 +294,7 @@ bool AAbyssGameMode::StreetLightTarget(AActor* Enemy,FVector& Target)
 bool AAbyssGameMode::PlayerLightVisible(AActor* Observer,const FVector& Eye,float Range) const
 {
     const auto* P=Cast<AAbyssDiver>(UGameplayStatics::GetPlayerPawn(this,0));
-    if(!P||!bLight||BatteryRemaining<=0||bHidden||!P->Flashlight||!P->Flashlight->IsVisible())return false;
+    if(!P||!bLight||BatteryRemaining<=0||IsDiverHidden()||!P->Flashlight||!P->Flashlight->IsVisible())return false;
     const FVector Source=P->Flashlight->GetComponentLocation();
     if(FVector::DistSquared(Eye,Source)>FMath::Square(Range))return false;
     FCollisionQueryParams Q;Q.AddIgnoredActor(P);Q.AddIgnoredActor(Observer);
@@ -318,10 +310,11 @@ bool AAbyssGameMode::FlashlightOnEnemy(AActor* Enemy,const FVector& Eye) const
     return FVector::DotProduct(P->Flashlight->GetForwardVector(),(Eye-Source).GetSafeNormal())>FMath::Cos(FMath::DegreesToRadians(FlashStunCone));
 }
 
+// AI 시작
 void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float& EnemyMemory,FVector& Known,int32& Route,float Dt,bool bRepairing)
 {
     APawn* P=UGameplayStatics::GetPlayerPawn(this,0);
-    if (!P || !Enemy || !Light || bEnded || Patrol.IsEmpty()) return;
+    if (!P || !Enemy || !Light || IsEnded() || Patrol.IsEmpty()) return;
     AAbyssDiver* Diver=Cast<AAbyssDiver>(P);
     FVector HP=Enemy->GetActorLocation(), DP=P->GetActorLocation();
     float Distance=FVector::Dist2D(HP,DP);
@@ -332,17 +325,16 @@ void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float&
     Query.AddIgnoredActor(Enemy);
     const bool bBenthic = Enemy->ActorHasTag(TEXT("AbyssBenthicHunter"));
     const FVector Eye = HP + FVector(0,0,bBenthic ? 55.f : 0.f);
-    // ST-057 손전등 기절: 10초 비추면 5초 눈 멂(멈춤·플레이어 인식 불가), 배터리 10% 소모.
+    // 손전등 기절: 10초 비추면 5초 눈 멂(멈춤·플레이어 인식 불가), 배터리 10% 소모.
     FAbyssStun& Stun=FlashStuns.FindOrAdd(Enemy);
     if(Stun.Blind>0)
     {
         Stun.Blind=FMath::Max(0.f,Stun.Blind-Dt);EnemyMemory=0;
-        if(DroneSupport)DroneSupport->NoiseInvestigators.Remove(Enemy);
         Light->SetIntensity(Home?120.f:900.f);
         UpdateCreatureAnimation(Enemy,false,true,false);
         return;
     }
-    if(EscapePhase==0&&FlashlightOnEnemy(Enemy,Eye))Stun.Lit+=Dt;else Stun.Lit=FMath::Max(0.f,Stun.Lit-Dt*2.f);
+    if(GetEscapePhase()==0&&FlashlightOnEnemy(Enemy,Eye))Stun.Lit+=Dt;else Stun.Lit=FMath::Max(0.f,Stun.Lit-Dt*2.f);
     if(Stun.Lit>=FlashStunTime)
     {
         Stun.Lit=0;Stun.Blind=FlashBlindTime;EnemyMemory=0;
@@ -351,21 +343,16 @@ void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float&
         UE_LOG(LogTemp,Display,TEXT("FLASH_STUN %s battery=%.1f"),*Enemy->GetName(),BatteryRemaining);
         return;
     }
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    const bool bDroneLight=DroneSupport && DroneSupport->PlayerLightExposed();
     const bool bPlayerLight=PlayerLightVisible(Enemy,Eye);
-    const float Vision=bPlayerLight?4800.f:bDroneLight?3000.f:1800.f;
-// [AI] 끝
+    const float Vision=bPlayerLight?4800.f:1800.f;
     const float HabitatRadius=Enemy->ActorHasTag(TEXT("AbyssCaveResident")) ? 600.f : 1000.f;
     const bool bProtected=CityInteriors.ContainsByPredicate([&](const FAbyssCityInterior& Room)
     {
         const FVector D=DP-Room.Center;
         return Room.bRefuge && FMath::Abs(D.X)<Room.Extent.X-20 && FMath::Abs(D.Y)<Room.Extent.Y-20 && D.Z<0 && D.Z>-1200;
     });
-    // ST-062 사용자 요청: 손전등을 끄거나(드론 조명도 꺼진 상태) 해초에 숨으면 눈으로 찾지 못하고, 추적(어그로)이 바로 풀려 순찰로 돌아간다.
-    // 소리(전력 질주·용접)와 드론 소음 유인은 그대로 듣는다.
-    const bool bDark=(!bLight||BatteryRemaining<=0)&&!bDroneLight;
-    const bool bConcealed=bHidden||bDark;
+    const bool bDark=!bLight||BatteryRemaining<=0;
+    const bool bConcealed=IsDiverHidden()||bDark;
     const bool bSees=!bProtected && !bConcealed && Distance<Vision &&
         !GetWorld()->LineTraceTestByChannel(Eye,DP,ECC_Visibility,Query);
     if (Enemy->ActorHasTag(TEXT("AbyssBobbitWorm")))
@@ -381,21 +368,12 @@ void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float&
     const bool bNearEntry=!Home && CityInteriors.ContainsByPredicate([&](const FAbyssCityInterior& Room)
         { return !Room.bRefuge && FVector::DistSquared2D(DP,Room.Entrance)<FMath::Square(800.f); });
     if (bProtected) EnemyMemory=0.f;
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    FVector DroneNoise=FVector::ZeroVector;
-    const bool bDroneNoise=!bProtected && !bSees && !bHears && DroneSupport && DroneSupport->NoiseFor(Enemy,DroneNoise) &&
-        (!Home || FVector::DistSquared2D(DroneNoise,*Home)<FMath::Square(HabitatRadius));
-    if (bSees || bHears) { EnemyMemory=FMath::Max(EnemyMemory,bNearEntry ? 9.f : 3.f); Known=DP; DroneSupport->NoiseInvestigators.Remove(Enemy); }
-    else if(bDroneNoise){EnemyMemory=3.f;Known=DroneNoise;DroneSupport->NoiseInvestigators.Add(Enemy);}
-    else if(bConcealed&&!DroneSupport->NoiseInvestigators.Contains(Enemy))EnemyMemory=0.f; // 어둠·은신: 추적 즉시 해제
+    if (bSees || bHears) { EnemyMemory=FMath::Max(EnemyMemory,bNearEntry ? 9.f : 3.f); Known=DP; }
+    else if(bConcealed)EnemyMemory=0.f; // 어둠·은신: 추적 즉시 해제
     else EnemyMemory=FMath::Max(0.f,EnemyMemory-Dt);
-    if(EnemyMemory<=0)DroneSupport->NoiseInvestigators.Remove(Enemy);
-// [AI] 끝
     bool bPursuing=EnemyMemory>0;
-    const float PursuitRadius=bPursuing&&!DroneSupport->NoiseInvestigators.Contains(Enemy)?6000.f:HabitatRadius;
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    bChasing|=bPursuing && !DroneSupport->NoiseInvestigators.Contains(Enemy);
-// [AI] 끝
+    const float PursuitRadius=bPursuing?6000.f:HabitatRadius;
+    bChasing|=bPursuing;
     Alert=FMath::Max(Alert,bPursuing ? 1.f : FMath::Clamp(1-Distance/(1700*Abyss::MapScale),0.f,0.7f));
     Route=FMath::Clamp(Route,0,Patrol.Num()-1);
     // A seabed hunter's origin is at its feet. Probe above the floor, along its body.
@@ -552,9 +530,7 @@ void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float&
             FVector::DistSquared2D(Destination,At)<FVector::DistSquared2D(HP,At))Destination=HP;
     };
     AvoidBody(Hunter);for(const auto& Other:ExtraHunters)AvoidBody(Other.Actor);
-    // [AI: ChatGPT] 시작 - 프레임 속도에 독립적인 이동 동작 판정
     const bool bMoved=FVector::DistSquared(HP,Destination)>FMath::Square(5.f*Dt);
-    // [AI] 끝
     HP=Destination;
     Enemy->SetActorLocation(HP);
     const bool bAttack = !bProtected && DamageCooldown <= 0.f && FVector::Dist2D(HP,DP)<110 && FMath::Abs(HP.Z-DP.Z)<180.f && (!bConcealed || EnemyMemory > 0) &&
@@ -574,4 +550,5 @@ void AAbyssGameMode::TickHunter(AActor* Enemy,UPointLightComponent* Light,float&
     UpdateCreatureAnimation(Enemy, bMoved, (bPursuing && !bSees)||bLampInterest, bAttack);
     if (bAttack) DamageDiver(35);
 }
+// AI 끝
 

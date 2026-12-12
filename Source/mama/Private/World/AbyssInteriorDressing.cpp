@@ -1,3 +1,5 @@
+// AI 시작
+// 역할 — 건물 실내 소품과 표시 조명을 구성한다.
 // 들어갈 수 있는 건물의 바닥·벽 설비·입구 표지.
 // 블렌더 키트(/Game/IntegratedCity/Interior)를 실내마다 실행 중에 배치한다. 맵 원본은 바꾸지 않는다.
 // - 바닥: 녹슨 논슬립 철판 타일로 실내 바닥 전체를 덮는다(충돌 없음, 기존 바닥 높이 그대로).
@@ -95,7 +97,7 @@ void AAbyssGameMode::DressCityInteriors()
             const float Half=bBay?960.f:340.f;
             PadISM[K]->AddInstance(FTransform(In,FVector(Door.X,Door.Y,GZ+.5f),bBay?FVector(1.4f,3.f,1):FVector(1.4f,1.6f,1)),true);
             for(float S:{-1.f,1.f})PylonISM[K]->AddInstance(FTransform(In,Door+Side*S*Half+FVector(0,0,GZ),FVector(1)),true);
-            // ST-058 사용자 요청: 하늘에서 내려오는 빛기둥·높은 조명 제거, 입구 바닥만 빛나게 한다.
+            // 입구 바닥만 빛나게 한다.
             if(FloorGlowISM[K])FloorGlowISM[K]->AddInstance(FTransform(FRotator::ZeroRotator,Door+Axis*60+FVector(0,0,GZ+2),bBay?FVector(9.f,9.f,1):FVector(5.f,5.f,1)),true);
             ++Beacons;
         }
@@ -144,8 +146,9 @@ void AAbyssGameMode::UpdateInteriorBeacons()
     const float T=GetWorld()->GetTimeSeconds(),Phase=FMath::Fmod(T,1.6f);
     auto Flash=[](float X,float At){return FMath::Exp(-FMath::Square((X-At)/.05f));};
     BeaconPulse=.28f+.72f*FMath::Max(Flash(Phase,.1f),Flash(Phase,.36f))+.1f*FMath::Sin(T*2.f);
-    const bool bShow=EscapePhase==0;
+    const bool bShow=GetEscapePhase()==0;
    for(int32 I=0;I<BeaconMaterials.Num();++I)if(BeaconMaterials[I])BeaconMaterials[I]->SetScalarParameterValue(TEXT("Pulse"),bShow?BeaconPulse:(I%2?0.f:.3f));
     for(UPointLightComponent* L:BeaconLights)if(L)L->SetIntensity(bShow?BeaconLightIntensity*BeaconPulse:0.f);
     for(UMaterialInstanceDynamic* M:EntryFloorGlows)if(M)M->SetScalarParameterValue(TEXT("Strength"),bShow?.35f+.45f*BeaconPulse:0.f);
 }
+// AI 끝

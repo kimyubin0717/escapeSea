@@ -1,4 +1,5 @@
-// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+// 역할 — 언리얼 시작 시 로딩 화면을 만든다.
+
 #pragma once
 #include "CoreMinimal.h"
 class SWidget;
@@ -6,4 +7,4 @@ namespace AbyssLoading
 {
     TSharedRef<SWidget> MakeScreen(const FText& Status);
 }
-// [AI] 끝
+

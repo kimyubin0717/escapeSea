@@ -1,15 +1,27 @@
+// AI 시작
+// 역할 — 잠수부와 몬스터의 애니메이션 클립 전환을 처리한다.
 #include "Characters/AbyssBlendAnimInstance.h"
 #include "Animation/AnimSequence.h"
-#include "Animation/AnimationPoseData.h"
-#include "AnimationRuntime.h"
+#include "Animation/AnimMontage.h"
 #include "Components/SkeletalMeshComponent.h"
+
+static const TCHAR* TemplatePath = TEXT("/Game/IntegratedCity/Animation/ABP_AbyssSlotTemplate.ABP_AbyssSlotTemplate_C");
+static const FName Slot = TEXT("DefaultSlot");
+static const FName Section = TEXT("Default");   // 동적 몽타주의 유일한 구간 이름
 
 UAbyssBlendAnimInstance* UAbyssBlendAnimInstance::Ensure(USkeletalMeshComponent* Mesh)
 {
     if (!Mesh) return nullptr;
     if (auto* Existing = Cast<UAbyssBlendAnimInstance>(Mesh->GetAnimInstance())) return Existing;
+    // Reacquire the class after map travel, which can unload the Blueprint.
+    UClass* Template = LoadClass<UAnimInstance>(nullptr, TemplatePath);
+    if (!Template || !Template->IsChildOf(StaticClass()))
+    {
+        UE_LOG(LogTemp, Error, TEXT("ANIM_TEMPLATE_MISSING %s (parent must be AbyssBlendAnimInstance)"), TemplatePath);
+        return nullptr;
+    }
     Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
-    Mesh->SetAnimInstanceClass(StaticClass());
+    Mesh->SetAnimInstanceClass(Template);
     return Cast<UAbyssBlendAnimInstance>(Mesh->GetAnimInstance());
 }
 
@@ -17,58 +29,45 @@ void UAbyssBlendAnimInstance::Play(UAnimSequence* Clip, bool bLoop, float BlendT
 {
     if (!Clip) return;
     if (Clip == To && bLoop && bToLoop) return;          // 같은 반복 클립은 이어서 재생
-    From = To; FromTime = ToTime; bFromLoop = bToLoop;
-    To = Clip; ToTime = 0; bToLoop = bLoop;
     Blend = FMath::Max(BlendTime, 0.f);
+    FMontageBlendSettings In(Blend); In.Blend.BlendOption = EAlphaBlendOption::HermiteCubic;
+    // 아래 그래프로 돌아가는 단발 동작은 마지막 프레임까지 다 보여 준 뒤 0.25초에 걸쳐 빠진다.
+    const bool bReturn = !bLoop && bReturnAfterAction;
+    FMontageBlendSettings Out(bReturn ? .25f : Blend); Out.Blend.BlendOption = EAlphaBlendOption::HermiteCubic;
+    UAnimMontage* Montage = PlaySlotAnimationAsDynamicMontage_WithBlendSettings(Clip, Slot, In, Out, PlayRate, 1, bReturn ? 0.f : -1.f);
+    if (!Montage) return;
+    Montage->bEnableAutoBlendOut = bReturn;
+    if (bLoop) Montage_SetNextSection(Section, Section, Montage);
+    From = To; FromMontage = ToMontage;
+    To = Clip; ToMontage = Montage; bToLoop = bLoop; ToTime = 0; AppliedRate = PlayRate;
     Alpha = (From && Blend > 0) ? 0.f : 1.f;
 }
 
-static float Advance(const UAnimSequence* Clip, float Time, float Dt, bool bLoop)
+void UAbyssBlendAnimInstance::StopAction(float BlendTime)
 {
-    if (!Clip) return 0;
-    const float Length = FMath::Max(Clip->GetPlayLength(), KINDA_SMALL_NUMBER);
-    Time += Dt;
-    return bLoop ? FMath::Fmod(Time, Length) : FMath::Min(Time, Length);
+    Montage_Stop(BlendTime);
+    From = To = nullptr; FromMontage = ToMontage = nullptr; Alpha = 1;
+}
+
+void UAbyssBlendAnimInstance::SetTime(float Seconds, bool bKeepBlend)
+{
+    Montage_SetPosition(ToMontage, Seconds);
+    ToTime = Seconds;
+    if (bKeepBlend) return;
+    if (FromMontage) Montage_Stop(0.f, FromMontage);
+    Alpha = 1; From = nullptr; FromMontage = nullptr;
 }
 
 void UAbyssBlendAnimInstance::NativeUpdateAnimation(float Dt)
 {
     Super::NativeUpdateAnimation(Dt);
-    const float Step = Dt * PlayRate;
-    ToTime = Advance(To, ToTime, Step, bToLoop);
+    if (ToMontage && !FMath::IsNearlyEqual(AppliedRate, PlayRate)) { Montage_SetPlayRate(ToMontage, PlayRate); AppliedRate = PlayRate; }
+    if (ToMontage) ToTime = Montage_GetPosition(ToMontage);
+    if (ToMontage && bReturnAfterAction && !bToLoop && !Montage_IsActive(ToMontage)) { To = nullptr; ToMontage = nullptr; }
     if (Alpha < 1)
     {
-        FromTime = Advance(From, FromTime, Step, bFromLoop);
         Alpha = FMath::Min(1.f, Alpha + Dt / FMath::Max(Blend, KINDA_SMALL_NUMBER));
-        if (Alpha >= 1) From = nullptr;
+        if (Alpha >= 1) { From = nullptr; FromMontage = nullptr; }
     }
 }
-
-FAnimInstanceProxy* UAbyssBlendAnimInstance::CreateAnimInstanceProxy() { return new FAbyssBlendProxy(this); }
-void UAbyssBlendAnimInstance::DestroyAnimInstanceProxy(FAnimInstanceProxy* Proxy) { delete Proxy; }
-
-void FAbyssBlendProxy::PreUpdate(UAnimInstance* Instance, float Dt)
-{
-    FAnimInstanceProxy::PreUpdate(Instance, Dt);
-    const auto* Blend = CastChecked<UAbyssBlendAnimInstance>(Instance);
-    From = Blend->From; To = Blend->To; FromTime = Blend->FromTime; ToTime = Blend->ToTime; Alpha = Blend->Alpha;
-}
-
-bool FAbyssBlendProxy::Evaluate(FPoseContext& Output)
-{
-    if (!To) { Output.ResetToRefPose(); return true; }
-    const auto Sample = [](UAnimSequence* Clip, float Time, FPoseContext& Context)
-    {
-        FAnimationPoseData Data(Context);
-        Clip->GetAnimationPose(Data, FAnimExtractContext(static_cast<double>(Time), false));
-    };
-    if (!From || Alpha >= 1) { Sample(To, ToTime, Output); return true; }
-    FPoseContext A(this), B(this);
-    Sample(From, FromTime, A);
-    Sample(To, ToTime, B);
-    FAnimationPoseData PoseA(A), PoseB(B), Result(Output);
-    // 부드러운 시작·끝(smoothstep)으로 섞는다.
-    const float W = FMath::SmoothStep(0.f, 1.f, Alpha);
-    FAnimationRuntime::BlendTwoPosesTogether(PoseA, PoseB, 1.f - W, Result);
-    return true;
-}
+// AI 끝

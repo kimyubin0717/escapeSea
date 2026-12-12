@@ -1,5 +1,5 @@
 #pragma once
-
+// 역할 — 도시 실내와 월드 배치에 쓰는 자료형을 선언한다.
 #include "CoreMinimal.h"
 #include "AbyssCityTypes.generated.h"
 

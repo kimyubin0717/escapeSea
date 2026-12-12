@@ -1,15 +1,11 @@
+// 역할 — 게임 상태와 화물을 JSON으로 저장하고 복원한다.
 #include "Save/AbyssSaveService.h"
 #include "Game/AbyssExperienceComponent.h"
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-#include "Drone/AbyssDroneComponent.h"
-// [AI] 끝
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
-// [AI] 끝
 #include "Status/AbyssConditionsComponent.h"
 #include "World/AbyssExplorationComponent.h"
-#include "Game/AbyssGameLookup.h"
+#include "Game/GameModeLookup.h"
 #include "Inventory/AbyssInventoryComponent.h"
 #include "Characters/AbyssDiver.h"
 #include "GameFramework/Pawn.h"
@@ -20,8 +16,19 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 namespace {
-FString EncodeRun(const TSharedRef<FJsonObject>& O){FString S;FJsonSerializer::Serialize(O,TJsonWriterFactory<>::Create(&S));return S;}
-TSharedPtr<FJsonObject> DecodeRun(const FString& S){TSharedPtr<FJsonObject> O;FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(S),O);return O;}
+FString EncodeRun(const TSharedRef<FJsonObject>& O){FString S; 
+    FJsonSerializer::Serialize(O,TJsonWriterFactory<>::Create(&S)); return S;}
+TSharedPtr<FJsonObject> DecodeRun(const FString& S){TSharedPtr<FJsonObject> O; 
+    FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(S),O); return O;}
+TSharedPtr<FJsonObject> ReadRunFile(const FString& Path)
+{
+    FString Text;
+    if (Path.IsEmpty() || !FFileHelper::LoadFileToString(Text, *Path))return nullptr;
+    const auto Run = DecodeRun(Text);
+    double Version;
+    return Run && Run->TryGetNumberField(TEXT("version"), Version) && Version == 1 &&
+        Run->HasTypedField<EJson::Object>(TEXT("state")) ? Run : nullptr;
+}
 FString HistoryFolder(const UObject* Context)
 {
     const FString Path=FAbyssSaveService::SavePath(Context);
@@ -59,38 +66,31 @@ void RememberRun(const UObject* Context,const FString& Data)
     for(int32 I=10;I<Files.Num();++I)IFileManager::Get().Delete(*(Folder/Files[I]));
 }
 }
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
 FString FAbyssSaveService::SavePath(const UObject* Context,bool bCheckpoint)
 {
-    // The explicit drone test process can only read/write its own fixture file.
-// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
-    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssDroneCheck")))return FPaths::ProjectSavedDir()/(bCheckpoint ? TEXT("Automation/Drone/Checkpoint.json") : TEXT("Automation/Drone/Run.json"));
-    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssCheckpointCheck")))return FPaths::ProjectSavedDir()/(bCheckpoint ? TEXT("Automation/Checkpoint/Checkpoint.json") : TEXT("Automation/Checkpoint/Run.json"));
-    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssExperienceCheck")))return FPaths::ProjectSavedDir()/(bCheckpoint ? TEXT("Automation/Experience/Checkpoint.json") : TEXT("Automation/Experience/Run.json"));
-// [AI: ChatGPT] 시작 - 종합 검수 저장 격리
-    if(FParse::Param(FCommandLine::Get(),TEXT("AbyssReviewCheck")))return FPaths::ProjectSavedDir()/(bCheckpoint ? TEXT("Automation/Review/Checkpoint.json") : TEXT("Automation/Review/Run.json"));
-// [AI] 끝
-    FString Path=FPaths::ProjectSavedDir()/(Abyss::Game(Context) && Abyss::Game(Context)->bImportedCity ? (Abyss::Game(Context)->CityScale<1 ? TEXT("SaveGames/AbyssCompactRun.json") : TEXT("SaveGames/AbyssCityRun.json")) : TEXT("SaveGames/AbyssRun.json"));
+    static constexpr struct { const TCHAR* Flag; const TCHAR* Folder; } Fixtures[] = {
+        {TEXT("AbyssCheckpointCheck"), TEXT("Checkpoint")},
+        {TEXT("AbyssExperienceCheck"), TEXT("Experience")}, {TEXT("AbyssReviewCheck"), TEXT("Review")}
+    };
+    for (const auto& Fixture : Fixtures)
+        if (FParse::Param(FCommandLine::Get(), Fixture.Flag))
+            return FPaths::ProjectSavedDir() / TEXT("Automation") / Fixture.Folder / (bCheckpoint ? TEXT("Checkpoint.json") : TEXT("Run.json"));
+
+    const auto* Game = Abyss::Game(Context);
+    FString Path=FPaths::ProjectSavedDir()/(Game && Game->bImportedCity ? (Game->CityScale<1 ? TEXT("SaveGames/AbyssCompactRun.json") : TEXT("SaveGames/AbyssCityRun.json")) : TEXT("SaveGames/AbyssRun.json"));
     if(bCheckpoint)Path.ReplaceInline(TEXT("Run.json"),TEXT("Checkpoint.json"));
     return Path;
-// [AI] 끝
 }
-// [AI] 끝
 
 bool FAbyssSaveService::HasSave(const UObject* Context,bool bCheckpoint)
 {
-    FString S;if(!FFileHelper::LoadFileToString(S,*SavePath(Context,bCheckpoint)))return false;
-    const auto O=DecodeRun(S);double Version;
-    return O && O->TryGetNumberField(TEXT("version"),Version) && Version==1 && O->HasTypedField<EJson::Object>(TEXT("state"));
+    return ReadRunFile(SavePath(Context,bCheckpoint)).IsValid();
 }
 
-// [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
 bool FAbyssSaveService::SaveRun(const UObject* Context,bool bCheckpoint,bool bAllowPause)
 {
-    auto G=Abyss::Game(Context);if(!G || (G->bMenu && !(bAllowPause&&G->bPauseMenu&&!bCheckpoint)) || G->bEnded || G->bSmokeTest || G->EscapePhase>0)return false;
-// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+    auto G=Abyss::Game(Context);if(!G || (G->IsMenuOpen() && !(bAllowPause&&G->IsPauseMenu()&&!bCheckpoint)) || G->IsEnded() || G->bSmokeTest || G->GetEscapePhase()>0)return false;
     G->Cargo->Sync(G->Inventory);
-// [AI] 끝
     auto O=MakeShared<FJsonObject>();auto S=MakeShared<FJsonObject>();O->SetNumberField(TEXT("version"),1);
     O->SetStringField(TEXT("savedAt"),FDateTime::UtcNow().ToIso8601());
     O->SetStringField(TEXT("saveKind"),bCheckpoint?TEXT("checkpoint"):TEXT("auto"));
@@ -110,12 +110,8 @@ bool FAbyssSaveService::SaveRun(const UObject* Context,bool bCheckpoint,bool bAl
     S->SetStringField(TEXT("area"),G->Experience->Area());
     S->SetArrayField(TEXT("counts"),Counts);S->SetArrayField(TEXT("repaired"),Repaired);S->SetArrayField(TEXT("used"),Used);
     if(auto P=UGameplayStatics::GetPlayerPawn(Context,0)){const auto Pos=P->GetActorLocation();S->SetNumberField(TEXT("x"),Pos.X);S->SetNumberField(TEXT("y"),Pos.Y);S->SetNumberField(TEXT("z"),Pos.Z);}
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    S->SetObjectField(TEXT("drone"),G->DroneSupport->ToJson());
     if(G->Exploration->GridSize>0)S->SetObjectField(TEXT("exploration"),G->Exploration->ToJson());
     O->SetObjectField(TEXT("state"),S);O->SetStringField(TEXT("cargo"),G->Cargo->ToJson());
-// [AI] 끝
-// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
     const FString Path=SavePath(Context,bCheckpoint),Data=EncodeRun(O);
     IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path),true);
     const FString Temp=Path+TEXT(".tmp"),Backup=Path+TEXT(".bak");
@@ -125,19 +121,14 @@ bool FAbyssSaveService::SaveRun(const UObject* Context,bool bCheckpoint,bool bAl
     if(IFileManager::Get().Move(*Path,*Temp,true,false,false,true)){RememberRun(Context,Data);return true;}
     if(HadPrevious)IFileManager::Get().Copy(*Path,*Backup,true,true);
     return false;
-// [AI] 끝
 }
-// [AI] 끝
 
-// [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
+// AI 시작
 bool FAbyssSaveService::LoadRun(const UObject* Context,bool bCheckpoint,const FString& Snapshot)
 {
     const FString Path=Snapshot.IsEmpty()?SavePath(Context,bCheckpoint):SnapshotPath(Context,Snapshot);
-    auto G=Abyss::Game(Context);FString Json;if(!G || Path.IsEmpty() || !FFileHelper::LoadFileToString(Json,*Path))return false;
-// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
-    const auto O=DecodeRun(Json);double Version;
-    if(!O || !O->TryGetNumberField(TEXT("version"),Version) || Version!=1 || !O->HasTypedField<EJson::Object>(TEXT("state")))return false;
-// [AI] 끝
+    auto G=Abyss::Game(Context);if(!G)return false;
+    const auto O=ReadRunFile(Path);if(!O)return false;
     const auto S=O->GetObjectField(TEXT("state"));
     double Oxygen,Health,Battery,Elapsed,X,Y;bool Light;FString CargoJson;
     if(!S->TryGetNumberField(TEXT("oxygen"),Oxygen)||!S->TryGetNumberField(TEXT("health"),Health)||!S->TryGetNumberField(TEXT("battery"),Battery)||!S->TryGetNumberField(TEXT("elapsed"),Elapsed)||!S->TryGetNumberField(TEXT("x"),X)||!S->TryGetNumberField(TEXT("y"),Y)||!S->TryGetBoolField(TEXT("light"),Light)||!O->TryGetStringField(TEXT("cargo"),CargoJson))return false;
@@ -171,20 +162,14 @@ bool FAbyssSaveService::LoadRun(const UObject* Context,bool bCheckpoint,const FS
     int32 LayoutVersion=1;
     if (S->HasField(TEXT("resourceLayoutVersion")) &&
         (!S->TryGetNumberField(TEXT("resourceLayoutVersion"),LayoutVersion) || (LayoutVersion!=1 && LayoutVersion!=2))) return false;
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    FAbyssDroneState DroneState;
-    TSharedPtr<FJsonObject> DroneJson;
-    if(S->HasField(TEXT("drone"))){if(!S->HasTypedField<EJson::Object>(TEXT("drone")))return false;DroneJson=S->GetObjectField(TEXT("drone"));}
-    if(!UAbyssDroneComponent::Deserialize(DroneJson,DroneState))return false;
     FAbyssExperienceProgress Progress;TSharedPtr<FJsonObject> ExperienceJson;
     if(S->HasField(TEXT("experience"))){if(!S->HasTypedField<EJson::Object>(TEXT("experience")))return false;ExperienceJson=S->GetObjectField(TEXT("experience"));}
     if(!UAbyssExperienceComponent::Deserialize(ExperienceJson,Progress))return false;
     double Z=70;S->TryGetNumberField(TEXT("z"),Z);if(!FMath::IsFinite(Z)||Z< -1000||Z>10000)Z=70;
-    // ST-059: 저장된 배경 건물 배치·탐사 안개를 먼저 되살려야 복귀 지점 검사가 그 배치 기준이 된다(옛 저장은 필드 없음 → 현재 배치 유지).
+    // 저장된 배경 건물 배치·탐사 안개를 먼저 되살려야 복귀 지점 검사가 그 배치 기준이 된다(옛 저장은 필드 없음 → 현재 배치 유지).
     if(S->HasTypedField<EJson::Object>(TEXT("exploration")))G->Exploration->Restore(S->GetObjectField(TEXT("exploration")));
     FVector RestoreAt;if(!G->Experience->SafeRestorePoint(FVector(X,Y,Z),RestoreAt))return false;
     if(!G->Cargo->Restore(CargoJson,Values))return false;
-// [AI] 끝
     G->ResetEscapeEncounter();
     G->KrakenInvestigateRemaining=0;G->bKrakenInvestigatingNoise=false;
     G->ResourceLayoutVersion=LayoutVersion;
@@ -192,53 +177,43 @@ bool FAbyssSaveService::LoadRun(const UObject* Context,bool bCheckpoint,const FS
     int32 Seed;
     if(S->TryGetNumberField(TEXT("cacheLayoutSeed"),Seed)) G->SetCacheLayout(Seed);
     G->RefreshRoadSupplies(int32(RoadSeed));G->RoadSupplyRemaining=float(RoadRemaining);
-    for(int32 I=0;I<G->Sites.Num();++I){auto& Site=G->Sites[I];Site.bUsed=Used->IsValidIndex(I)&&(*Used)[I]->AsBool();if(Site.Kind==FAbyssSite::LootCache && Site.OpenedVisual){if(Site.Visual)Site.Visual->SetActorHiddenInGame(Site.bUsed);Site.OpenedVisual->SetActorHiddenInGame(!Site.bUsed);}if(Site.Kind<4){if(Site.Visual)Site.Visual->SetActorHiddenInGame(Site.bUsed);if(Site.LabelVisual)Site.LabelVisual->SetActorHiddenInGame(Site.bUsed);}}
+    for(int32 I=0;I<G->Sites.Num();++I){auto& Site=G->Sites[I];Site.bUsed=Used->IsValidIndex(I)&&(*Used)[I]->AsBool();if(Site.Kind==FAbyssSite::LootCache && Site.OpenedVisual){if(Site.Visual)Site.Visual->SetActorHiddenInGame(Site.bUsed);Site.OpenedVisual->SetActorHiddenInGame(!Site.bUsed);}if(Site.Kind<4)Site.SetPickupHidden(Site.bUsed);}
     G->FinsRemaining=Fins;
     G->Conditions->Restore(Conditions, Elapsed);
     G->bHasWelder=false;
     for (auto& Site:G->Sites)
     {
         if (Site.Kind!=FAbyssSite::Fins && Site.Kind!=FAbyssSite::Welder) continue;
-        if (Site.Visual) Site.Visual->SetActorHiddenInGame(Site.bUsed);
-        if (Site.LabelVisual) Site.LabelVisual->SetActorHiddenInGame(Site.bUsed);
+        Site.SetPickupHidden(Site.bUsed);
         if (Site.Kind==FAbyssSite::Welder) G->bHasWelder=Site.bUsed;
     }
-    G->Oxygen=Oxygen;G->Health=Health;G->BatteryRemaining=Battery;G->Elapsed=Elapsed;G->bLight=Light;G->bMenu=false;G->bEnded=false;G->bWon=false;G->bInventory=false;G->SalvageSite=INDEX_NONE;G->RepairSite=INDEX_NONE;G->RepairProgress=0;
-    G->bHasStarted=true;G->bPauseMenu=false;G->NoticeTime=0;G->NoticePriority=0;
+    G->Oxygen=Oxygen;G->Health=Health;G->BatteryRemaining=Battery;G->Elapsed=Elapsed;G->bLight=Light;G->SetMenuOpen(false);G->SetEnded(false);G->bWon=false;G->SetInventoryOpen(false);G->SetSalvageSite(INDEX_NONE);G->SetRepairSite(INDEX_NONE);G->RepairProgress=0;
+    G->SetHasStarted(true);G->SetPauseMenu(false);G->NoticeTime=0;G->NoticePriority=0;
     // Elapsed rewinds on load; reservations and unsaved actions belong to the abandoned timeline.
     for(auto& Pair:G->CreatureAnimations)Pair.Value.AttackEnds=0;
     G->CavePatrols.Empty();G->StreetLightInterests.Empty();
-    G->bHidden=false;G->bChasing=false;G->Alert=0;G->Memory=0;
+    G->SetDiverHidden(false);G->bChasing=false;G->Alert=0;G->Memory=0;
     for(auto& Enemy:G->ExtraHunters)Enemy.Memory=0;
     G->FlashStuns.Empty();
     G->MissingPartsUntil=0;G->MissingPart=INDEX_NONE;
-// [AI: ChatGPT] 시작 - 실제 피격과 무적 시간 표시 분리
     G->DamageCooldown=0;G->HurtFeedbackRemaining=0;
-// [AI] 끝
     if(auto P=UGameplayStatics::GetPlayerPawn(Context,0))
     {
         P->SetActorLocation(RestoreAt);
         if(auto* Diver=Cast<AAbyssDiver>(P)){Diver->ActionRemaining=0;Diver->bSprinting=false;}
     }
     G->Experience->Restore(Progress);
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    G->DroneSupport->Restore(DroneState);
     G->UpdateSubmarineModel();
-// [AI] 끝
     G->RestoreCacheAmbushes();
     G->Notify(TEXT("Saved dive restored."));return true;
 }
-// [AI] 끝
+// AI 끝
 
-// [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
 TSharedRef<FJsonObject> FAbyssSaveService::ReadSummary(const UObject* Context,bool bCheckpoint,const FString& Snapshot)
 {
     auto Result=MakeShared<FJsonObject>();Result->SetBoolField(TEXT("available"),false);
-    FString Text;const FString Path=Snapshot.IsEmpty()?SavePath(Context,bCheckpoint):SnapshotPath(Context,Snapshot);
-    if(Path.IsEmpty())return Result;
-    if(!FFileHelper::LoadFileToString(Text,*Path))return Result;
-    const auto O=DecodeRun(Text);double Version;
-    if(!O||!O->TryGetNumberField(TEXT("version"),Version)||Version!=1||!O->HasTypedField<EJson::Object>(TEXT("state")))return Result;
+    const FString Path=Snapshot.IsEmpty()?SavePath(Context,bCheckpoint):SnapshotPath(Context,Snapshot);
+    const auto O=ReadRunFile(Path);if(!O)return Result;
     const auto S=O->GetObjectField(TEXT("state"));double Elapsed=0;S->TryGetNumberField(TEXT("elapsed"),Elapsed);
     if(!FMath::IsFinite(Elapsed)||Elapsed<0)return Result;
     Result->SetBoolField(TEXT("available"),true);Result->SetNumberField(TEXT("elapsed"),Elapsed);
@@ -254,7 +229,6 @@ TSharedRef<FJsonObject> FAbyssSaveService::ReadSummary(const UObject* Context,bo
     if(S->TryGetArrayField(TEXT("counts"),Counts))for(int32 I=0;I<FMath::Min(3,Counts->Num());++I){double N=0;(*Counts)[I]->TryGetNumber(N);Parts.Add(MakeShared<FJsonValueNumber>(FMath::IsFinite(N)?FMath::Clamp(N,0.0,49.0):0));}
     Result->SetArrayField(TEXT("parts"),Parts);return Result;
 }
-// [AI] 끝
 
 TArray<TSharedPtr<FJsonValue>> FAbyssSaveService::ReadHistory(const UObject* Context)
 {

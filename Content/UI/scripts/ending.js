@@ -1,3 +1,5 @@
+// AI 시작
+// 역할 — 탈출과 실패 결과에 맞춰 엔딩 영상을 재생한다.
 'use strict';
 // 결과 영상. 화면(#screen)은 상태가 바뀔 때마다 다시 그려지므로 영상은 그 바깥에 따로 둔다.
 // 영상이 안 나오면(파일 없음·코덱 미지원·재생 거부) 기존 결과 화면을 바로 보여 준다.
@@ -43,3 +45,4 @@ addEventListener('keydown',e=>{
 },true);
 const renderWithoutVideo=render;
 render=()=>{renderWithoutVideo();updateEndingVideo();};
+// AI 끝

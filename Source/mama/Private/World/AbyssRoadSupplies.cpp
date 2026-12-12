@@ -1,11 +1,12 @@
+// AI 시작
+// 역할 — 도로의 산소·배터리 보급 위치와 보충을 관리한다.
 #include "Game/AbyssGameMode.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "AbyssRoadSupplySpans.h"
-#include "Common/AbyssShared.h"
-
+#include "Common/GameConstants.h"
 void AAbyssGameMode::InitializeRoadSupplies()
 {
     if(!bImportedCity||!GetWorld()->GetMapName().EndsWith(TEXT("_Mk2")))return;
@@ -25,7 +26,7 @@ void AAbyssGameMode::InitializeRoadSupplies()
         if(RoadSupplyCandidates.ContainsByPredicate([&](const FVector& P){return FVector::DistSquared2D(P,At)<FMath::Square(400.f);}))continue;
         RoadSupplyCandidates.Add(At);
     }
-    // ST-057 해초 은신처 추가: 검증된 도로 후보 중 기존 은신처·정비소에서 먼 곳을 골라 해초를 심는다.
+    // 해초 은신처 추가: 검증된 도로 후보 중 기존 은신처·정비소에서 먼 곳을 골라 해초를 심는다.
     // 그 자리는 보급 후보에서 빼서 보급품이 해초 속에 묻히지 않게 한다. 저장 순서 호환을 위해 사이트는 맨 뒤에 붙인다.
     TArray<FVector> ExtraHides;
     {
@@ -94,3 +95,4 @@ void AAbyssGameMode::AdvanceRoadSupplies(float Dt)
     RoadSupplyRemaining-=Dt;
     if(RoadSupplyRemaining<=0)RefreshRoadSupplies(FMath::Rand());
 }
+// AI 끝

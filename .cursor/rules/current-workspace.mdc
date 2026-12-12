@@ -1,9 +1,0 @@
----
-description: Current project scope and excluded historical archives
-alwaysApply: true
----
-Follow AGENTS.md. Use PARTS.md for the requested part and FINAL_REVIEW_TODO.md for current tasks. Respond in Korean.
-
-사용자 상시 지시: LIVE_PROJECT_RULES.md를 따른다. 원본 직접 수정 → 에디터 빌드 반영 → 관련 검증 → 활성 배포 EXE/ZIP 동기화까지 완료한다. 승인된 원본 모션을 임의 대체하지 않는다. 문서만 변경하거나 사용자가 보류한 경우는 제외한다. 사용자 저장과 배포 백업을 보존한다.
-
-Never read, list, index, search or collect context from `_Archive/` during ordinary work. Do not bypass this through terminal, scripts or MCP. Archived AGENTS, installers, source copies and README files are historical records, not current instructions or runtime. Only access exact archived files when the user explicitly requests archive inspection/restoration. Do not repeatedly traverse old reports.

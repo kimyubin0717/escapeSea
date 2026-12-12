@@ -1,3 +1,5 @@
+// AI 시작
+// 역할 — 도시 월드와 상호작용 지점을 초기화한다.
 #include "Game/AbyssGameMode.h"
 #include "World/AbyssExplorationComponent.h"
 #include "Camera/CameraComponent.h"
@@ -28,9 +30,10 @@
 #include "InputKeyEventArgs.h"
 #include "Engine/Texture.h"
 
-#include "Common/AbyssShared.h"
+#include "Common/GameConstants.h"
 #include "EngineUtils.h"
 #include "Engine/StaticMesh.h"
+
 
 namespace
 {
@@ -114,7 +117,7 @@ UStaticMeshComponent* AAbyssGameMode::Shape(const FVector& Position, const FVect
     return C;
 }
 
-// ST-050: world labels show Korean; site names stay English inside the game and saves.
+// world labels show Korean; site names stay English inside the game and saves.
 static FString KoreanLabel(const FString& Text)
 {
     static const TMap<FString,FString> Names={
@@ -165,13 +168,19 @@ AActor* AAbyssGameMode::Label(const FVector& Position, const FString& Text, cons
     return A;
 }
 
-// 쿼터뷰용으로 68° 눕힌 이름표는 1인칭 눈높이에서 옆면만 보여 물건 위에 뜬 막대처럼 보인다.
 // 이름 변경·숨김 처리는 그대로 두고 글자만 그리지 않는다(컴포넌트 숨김은 액터 표시 전환과 무관).
 AActor* AAbyssGameMode::HiddenSiteLabel(AActor* Caption)
 {
     if(Caption && Caption->GetRootComponent())Caption->GetRootComponent()->SetHiddenInGame(true);
     return Caption;
 }
+
+void FAbyssSite::SetPickupHidden(bool bHidden) const
+{
+    if (Visual) Visual->SetActorHiddenInGame(bHidden);
+    if (LabelVisual) LabelVisual->SetActorHiddenInGame(bHidden);
+}
+
 
 void AAbyssGameMode::AddSite(const FVector& Position, int32 Kind, const FString& Name)
 {
@@ -186,7 +195,7 @@ void AAbyssGameMode::AddSite(const FVector& Position, int32 Kind, const FString&
     UStaticMeshComponent* C = Shape(Position + FVector(0,0,25), Kind == 4 ? FVector(1.8,1.8,0.2) : FVector(0.45,0.45,0.45), Color, false, Kind == 3 ? TEXT("Cylinder") : TEXT("Cube"));
     S.Visual = C->GetOwner();
     if (bImportedCity && Kind>=5 && Kind<=8) C->SetVisibility(false);
-    // ST-056 해초 은신처: 초록 판 대신 블렌더 해초 무더기(가운데가 비어 다이버가 들어가 숨는다).
+    // 해초 은신처: 블렌더 해초 무더기(가운데가 비어 다이버가 들어가 숨는다).
     if (bImportedCity && Kind==4)
         if (auto* KelpMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/IntegratedCity/Props/SM_KelpClump.SM_KelpClump")))
         {
@@ -378,7 +387,6 @@ void AAbyssGameMode::BuildImportedCity()
     TArray<AActor*> Caches, Roofs, Opened, Uppers;
     for (TActorIterator<AActor> It(GetWorld()); It; ++It)
     {
-// [AI: ChatGPT] 시작 - 정비소 출입구 방향 복구
         if(It->ActorHasTag(TEXT("AbyssInterior_RepairBay")) && It->ActorHasTag(TEXT("AbyssInteriorWall")))
         {
             auto* Wall=It->FindComponentByClass<UStaticMeshComponent>();
@@ -399,7 +407,6 @@ void AAbyssGameMode::BuildImportedCity()
                 }
             }
         }
-// [AI] 끝
         if (It->ActorHasTag(TEXT("AbyssRoamingKraken"))) RoamingKraken=*It;
         if ((It->ActorHasTag(TEXT("AbyssCacheSafe")) || It->ActorHasTag(TEXT("AbyssCacheCrate"))) &&
             !It->ActorHasTag(TEXT("AbyssExplorationCache"))) Caches.Add(*It);
@@ -422,7 +429,7 @@ void AAbyssGameMode::BuildImportedCity()
             AuthoredSites.Add({It->GetActorLocation(), Kind, SavedOrder});
         }
     }
-    // Stable authored order is required by saved site flags and the interaction integration test.
+    // Stable authored order is required by saved site flags.
     AuthoredSites.Sort([](const auto& A, const auto& B)
     {
         if (A.SavedOrder != B.SavedOrder) return A.SavedOrder < B.SavedOrder;
@@ -460,7 +467,6 @@ void AAbyssGameMode::BuildImportedCity()
         for (FName Tag:Roof->Tags)
             if (Tag.ToString().StartsWith(TEXT("AbyssInterior_Lobby_")))
                 Interior.bRefuge=(LobbyOrdinal++%4)==0;
-// [AI: ChatGPT] 시작 - 종합 검수 입구·기존 검사 호환 수정
         // These older rooms have south doors but unrotated roof actors.
         const bool SouthDoor=Roof->ActorHasTag(TEXT("AbyssInterior_PortAuth_Lobby")) ||
             Roof->Tags.ContainsByPredicate([](FName Tag){return Tag.ToString().Contains(TEXT("Warehouse"));});
@@ -470,7 +476,6 @@ void AAbyssGameMode::BuildImportedCity()
         if(Roof->ActorHasTag(TEXT("AbyssInterior_RepairBay")))Interior.bRefuge=true;
         Interior.Entrance.Z=95.f;
         if(Roof->ActorHasTag(TEXT("AbyssInterior_RepairBay")))Interior.Entrance=FVector(Interior.Center.X,Interior.Center.Y-Interior.Extent.Y-90,95);
-// [AI] 끝
     }
     // Append after the authored site list to preserve existing mission and save indices.
     Caches.Sort([](const AActor& A, const AActor& B)
@@ -505,7 +510,7 @@ void AAbyssGameMode::BuildImportedCity()
         FVector GearOrigin(-440,19100,74);
         TArray<AActor*> GearStarts;UGameplayStatics::GetAllActorsWithTag(this,TEXT("AbyssPlayerSpawn"),GearStarts);
         if(!GearStarts.IsEmpty())GearOrigin=GearStarts[0]->GetActorLocation();
-        // 시작 장비 책상(ST-056): 바닥에 덩그러니 두지 않고 책상 위에 올린다. 길이 방향 Y, 발광 띠가 시작 위치(+X)를 향함.
+        // 시작 장비 책상: 바닥에 덩그러니 두지 않고 책상 위에 올린다. 길이 방향 Y, 발광 띠가 시작 위치(+X)를 향함.
         FVector TableAt=GearOrigin+FVector(-300,70,-70);
         if(FHitResult Ground;GetWorld()->LineTraceSingleByChannel(Ground,TableAt+FVector(0,0,140),TableAt-FVector(0,0,200),ECC_WorldStatic))TableAt.Z=Ground.ImpactPoint.Z;
         float TableTop=TableAt.Z;
@@ -550,31 +555,30 @@ void AAbyssGameMode::BuildImportedCity()
     InitializeRoadSupplies();
     CreateInteractionEffects();
     DressCityInteriors();
-    // 사용자 요청(2026-12-09): 전체 화면을 약 10% 어둡게. 후처리 색 배율에 0.9를 곱한다(UI는 영향 없음).
+    // 전체 화면을 약 10% 어둡게. 후처리 색 배율에 0.9를 곱한다(UI는 영향 없음).
     for (TActorIterator<APostProcessVolume> It(GetWorld()); It; ++It)
     {
         FPostProcessSettings& S=It->Settings;
         if(!S.bOverride_SceneColorTint){S.bOverride_SceneColorTint=true;S.SceneColorTint=FLinearColor::White;}
         S.SceneColorTint=FLinearColor(S.SceneColorTint.R*SceneDarken,S.SceneColorTint.G*SceneDarken,S.SceneColorTint.B*SceneDarken,S.SceneColorTint.A);
     }
-    // ST-061 사용자 요청: 맵 바깥이 초록 안개로 빛나 보이지 않게 안개를 검은색으로, 전체 환경광은 어둡게(손전등은 더 넓고 밝게).
-    // 레벨 안개 산란광(0.03,0.06,0.042)·태양 방향 산란광(0.1,0.16,0.1)과 후처리 색 보정(G 1.03)이 초록 쪽이었다.
+    // 맵 바깥이 초록 안개로 빛나 보이지 않게 안개를 검은색으로, 전체 환경광은 어둡게(손전등은 더 넓고 밝게).
     if (Fog)
     {
         UExponentialHeightFogComponent* F=Fog->GetComponent();
         F->SetFogInscatteringColor(FLinearColor::Black);
         F->SetDirectionalInscatteringColor(FLinearColor::Black);
         F->SetVolumetricFogAlbedo(FColor(40,40,40));
-        F->SetVolumetricFog(true);   // ST-063 손전등 원뿔 빛줄기가 물속에 보이게
+        F->SetVolumetricFog(true);   // 손전등 원뿔 빛줄기가 물속에 보이게
     }
     if (OceanLight) OceanLight->GetLightComponent()->SetVolumetricScatteringIntensity(0.f);
     for (TActorIterator<ASkyLight> It(GetWorld()); It; ++It)
         if (USkyLightComponent* Sky=It->GetLightComponent()) { Sky->SetIntensity(Sky->Intensity*AmbientDarken); Sky->SetVolumetricScatteringIntensity(0.f); Sky->SetLowerHemisphereColor(FLinearColor::Black); }
     for (TActorIterator<APostProcessVolume> It(GetWorld()); It; ++It)
         if (It->Settings.bOverride_ColorGain) { FVector4& G=It->Settings.ColorGain; const double N=FMath::Min3(G.X,G.Y,G.Z); G=FVector4(N,N,N,G.W); }
-    SetupBayDoors();   // ST-063 정비소 정문·옆문(닫힌 채 시작)
-    SealSubmarineFittings(); // ST-062 정비소 공중에 떠 있던 잠수함 문·덮개·레버를 선체에 닫아 붙인다
-    // ST-059 탐험 지도·배경 건물 배치. 새 게임마다 시드가 바뀌고, 저장을 불러오면 저장된 시드로 다시 배치한다.
+    SetupBayDoors();   // 정비소 정문·옆문(닫힌 채 시작)
+    SealSubmarineFittings(); // 잠수함 문·덮개·레버를 선체에 닫아 붙인다
+    // 탐험 지도·배경 건물 배치. 새 게임마다 시드가 바뀌고, 저장을 불러오면 저장된 시드로 다시 배치한다.
     Exploration->InitializeMap();
     Exploration->ApplyBuildingLayout(FMath::Rand());
 }
@@ -701,3 +705,4 @@ void AAbyssGameMode::SetCacheLayout(int32 Seed)
         Site.Name=bSafe ? TEXT("SAFE") : TEXT("SUPPLY CRATE");
     }
 }
+// AI 끝

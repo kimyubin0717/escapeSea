@@ -1,4 +1,4 @@
-// [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
+
 #pragma once
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
@@ -19,7 +19,7 @@ class MAMA_API UAbyssExperienceComponent : public UActorComponent
     GENERATED_BODY()
 public:
     UAbyssExperienceComponent();
-    enum EHint { Move=1,Look=2,Interact=4,Inventory=8,Timing=16,Oxygen=32,Light=64,Repair=128,Save=256,Drone=512 };
+    enum EHint { Move=1,Look=2,Interact=4,Inventory=8,Timing=16,Oxygen=32,Light=64,Repair=128,Save=256 };
     void Initialize();
     void SetPaused(bool Paused);
     void Advance(float Dt);
@@ -52,4 +52,3 @@ private:
     float RoomClock=0;
     TMap<int32,float> PendingAmbushes;
 };
-// [AI] 끝

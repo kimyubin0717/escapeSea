@@ -90,6 +90,7 @@ TSharedRef<FJsonObject> UAbyssConditionsComponent::ToJson() const
     return Json;
 }
 
+// AI 시작
 bool UAbyssConditionsComponent::Deserialize(const TSharedPtr<FJsonObject>& Json, FAbyssConditionState& Out)
 {
     FAbyssConditionState Parsed;
@@ -112,3 +113,4 @@ bool UAbyssConditionsComponent::Deserialize(const TSharedPtr<FJsonObject>& Json,
     Out = Parsed;
     return true;
 }
+// AI 끝

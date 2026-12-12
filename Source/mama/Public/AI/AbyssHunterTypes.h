@@ -1,5 +1,5 @@
 #pragma once
-
+// 역할 — 몬스터 순찰·감지와 애니메이션 상태 자료형을 선언한다.
 #include "CoreMinimal.h"
 #include "AbyssHunterTypes.generated.h"
 
@@ -42,3 +42,4 @@ struct FAbyssHunter
     FVector LastKnown=FVector::ZeroVector;
     int32 PatrolIndex=0;
 };
+

@@ -1,8 +1,8 @@
-// ST-059 탐험 지도: 레이더 안개·건물 발견·웨이포인트·들어갈 수 없는 배경 건물의 시드 배치.
+// 역할 — 지도에서 방문 기록과 건물 표시 상태를 관리한다.
+// 탐험 지도: 레이더 안개·건물 발견·웨이포인트·들어갈 수 없는 배경 건물의 시드 배치.
 #include "World/AbyssExplorationComponent.h"
 #include "Game/AbyssGameMode.h"
 #include "Game/AbyssExperienceComponent.h"
-#include "Drone/AbyssDroneComponent.h"
 #include "AbyssRoadSupplySpans.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -18,91 +18,140 @@ namespace
 // 배치를 바꿔도 되는 작은·중간 블록(주택·상점·창고). 큰 고층 블록은 마을 윤곽이라 고정한다.
 EAbyssMapIcon BlockIcon(const FString& Mesh)
 {
-    if(Mesh.EndsWith(TEXT("_08"))||Mesh.EndsWith(TEXT("_12")))return EAbyssMapIcon::House;
-    if(Mesh.EndsWith(TEXT("_07"))||Mesh.EndsWith(TEXT("_11"))||Mesh.EndsWith(TEXT("_04")))return EAbyssMapIcon::Shop;
-    if(Mesh.EndsWith(TEXT("_09"))||Mesh.EndsWith(TEXT("_10")))return EAbyssMapIcon::Warehouse;
+    if(Mesh.EndsWith(TEXT("_08"))||Mesh.EndsWith(TEXT("_12"))){
+        return EAbyssMapIcon::House;
+    }
+    if(Mesh.EndsWith(TEXT("_07"))||Mesh.EndsWith(TEXT("_11"))||Mesh.EndsWith(TEXT("_04"))){
+        return EAbyssMapIcon::Shop;
+    }
+    if(Mesh.EndsWith(TEXT("_09"))||Mesh.EndsWith(TEXT("_10"))){
+        return EAbyssMapIcon::Warehouse;
+    }
+
+
     return EAbyssMapIcon::Vacant;
 }
-bool Randomizable(const FString& Mesh){return BlockIcon(Mesh)!=EAbyssMapIcon::Vacant;}
+
+bool Randomizable(const FString& Mesh){
+    return BlockIcon(Mesh)!=EAbyssMapIcon::Vacant;
+}
+
+// AI 시작
 FName InteriorKey(const AActor* Roof)
 {
     if(Roof)for(FName Tag:Roof->Tags)if(Tag.ToString().StartsWith(TEXT("AbyssInterior_")))return Tag;
     return NAME_None;
 }
 }
+// AI 끝
 
-UAbyssExplorationComponent::UAbyssExplorationComponent(){PrimaryComponentTick.bCanEverTick=false;}
-AAbyssGameMode* UAbyssExplorationComponent::Game() const{return Cast<AAbyssGameMode>(GetOwner());}
+UAbyssExplorationComponent::UAbyssExplorationComponent(){
+    PrimaryComponentTick.bCanEverTick=false;
+}
+
+AAbyssGameMode* UAbyssExplorationComponent::Game() const{
+    return Cast<AAbyssGameMode>(GetOwner());
+}
 
 FString UAbyssExplorationComponent::IconName(EAbyssMapIcon Icon)
 {
     switch(Icon)
     {
-    case EAbyssMapIcon::RepairBay:return TEXT("정비소");
-    case EAbyssMapIcon::Refuge:return TEXT("피난처");
-    case EAbyssMapIcon::Cave:return TEXT("해저 동굴");
+    case EAbyssMapIcon::RepairBay: return TEXT("정비소");
+    case EAbyssMapIcon::Refuge: return TEXT("피난처");
+    case EAbyssMapIcon::Cave: return TEXT("해저 동굴");
     case EAbyssMapIcon::Landmark:return TEXT("주요 건물");
     case EAbyssMapIcon::Flooded:return TEXT("침수 건물");
     case EAbyssMapIcon::House:return TEXT("주택");
     case EAbyssMapIcon::Warehouse:return TEXT("창고");
     case EAbyssMapIcon::Shop:return TEXT("소규모 상점");
     default:return TEXT("빈 건물");
+
     }
 }
 
-bool UAbyssExplorationComponent::FootprintHitsRoad(const FVector& C,const FVector2D& E,float Yaw,float Margin)
+bool UAbyssExplorationComponent::FootprintHitsRoad(const FVector& C, const FVector2D& E, float Yaw, float Margin)
 {
     // 부지 사각형(회전) 대 도로 사각형(축 정렬) 분리축 검사.
     const float R=FMath::DegreesToRadians(Yaw);
     const FVector2D Ax(FMath::Cos(R),FMath::Sin(R)),Ay(-FMath::Sin(R),FMath::Cos(R));
     const float BX=FMath::Abs(Ax.X)*E.X+FMath::Abs(Ay.X)*E.Y,BY=FMath::Abs(Ax.Y)*E.X+FMath::Abs(Ay.Y)*E.Y;
+
     for(const FVector4d& Road:RoadSupplySpans)
     {
         const FVector2D RC((Road.X+Road.Y)*.5,(Road.Z+Road.W)*.5),RH((Road.Y-Road.X)*.5+Margin,(Road.W-Road.Z)*.5+Margin);
-        if(FMath::Abs(C.X-RC.X)>BX+RH.X||FMath::Abs(C.Y-RC.Y)>BY+RH.Y)continue;
+
+        if(FMath::Abs(C.X-RC.X)>BX+RH.X||FMath::Abs(C.Y-RC.Y)>BY+RH.Y) continue;
         const FVector2D D(RC.X-C.X,RC.Y-C.Y);bool Separated=false;
+
         for(int32 K=0;K<2&&!Separated;++K)
         {
             const FVector2D A=K?Ay:Ax;const float Own=K?E.Y:E.X;
             Separated=FMath::Abs(FVector2D::DotProduct(D,A))>Own+FMath::Abs(A.X)*RH.X+FMath::Abs(A.Y)*RH.Y;
         }
-        if(!Separated)return true;
+
+        if(!Separated){return true;}
     }
+
     return false;
 }
 
 void UAbyssExplorationComponent::InitializeMap()
 {
-    auto* G=Game();if(!G)return;
+    auto* G=Game();
+    if(!G) return;
     HalfExtent=FMath::Max(1000.f,G->MapHalfExtent);
     GridSize=FMath::CeilToInt(2*HalfExtent/CellSize);
     Revealed.Init(false,GridSize*GridSize);RevealedCount=0;
     FogPixels.Init(FColor(2,9,14,236),GridSize*GridSize);
     FogTexture=UTexture2D::CreateTransient(GridSize,GridSize,PF_B8G8R8A8);
-    if(FogTexture){FogTexture->Filter=TF_Bilinear;FogTexture->SRGB=false;FogTexture->AddressX=FogTexture->AddressY=TA_Clamp;FogTexture->UpdateResource();}
+
+    if(FogTexture)
+    {
+        FogTexture->Filter=TF_Bilinear;
+        FogTexture->SRGB=false;
+        FogTexture->AddressX=FogTexture->AddressY=TA_Clamp;
+        FogTexture->UpdateResource();
+    }
+
     bFogDirty=true;
     CollectBuildings();
 }
 
 void UAbyssExplorationComponent::CollectBuildings()
 {
-    auto* G=Game();Buildings.Reset();Lots.Reset();MeshPool.Reset();
+    auto* G=Game();
+    Buildings.Reset();
+    Lots.Reset();MeshPool.Reset();
+
     // 고정 건물: 들어갈 수 있는 실내 전체(정비소·피난처·동굴·주요 건물·침수 건물).
+
     for(const auto& Room:G->CityInteriors)
     {
-        const FName Key=InteriorKey(Room.Roof);if(Key.IsNone())continue;
+        const FName Key=InteriorKey(Room.Roof);
+        if(Key.IsNone()) continue;
         const FString K=Key.ToString();
-        FAbyssMapBuilding B;B.Name=UAbyssExperienceComponent::RoomName(Key);B.Location=Room.Center;B.bEnterable=true;
-        B.Icon=K.Contains(TEXT("RepairBay"))?EAbyssMapIcon::RepairBay:K.Contains(TEXT("SeaCave"))?EAbyssMapIcon::Cave:Room.bRefuge?EAbyssMapIcon::Refuge:K.Contains(TEXT("Lobby_"))?EAbyssMapIcon::Flooded:EAbyssMapIcon::Landmark;
+
+        FAbyssMapBuilding B;
+        B.Name=UAbyssExperienceComponent::RoomName(Key);
+        B.Location=Room.Center;B.bEnterable=true;
+        B.Icon=K.Contains(TEXT("RepairBay"))?EAbyssMapIcon::RepairBay:K.Contains(TEXT("SeaCave"))
+            ?EAbyssMapIcon::Cave:Room.bRefuge?
+            EAbyssMapIcon::Refuge:K.Contains(TEXT("Lobby_"))?EAbyssMapIcon::Flooded:EAbyssMapIcon::Landmark;
+
         B.bAlwaysKnown=B.Icon==EAbyssMapIcon::RepairBay;
+
         Buildings.Add(B);
     }
     // 배경 건물 부지: 태그 없는 SM_Block_* 액터 중 실내 껍데기와 겹치지 않는 것.
+
+
     TArray<AActor*> Blocks;
-    for(TActorIterator<AActor> It(GetWorld());It;++It)
+    // AI 시작
+    for(TActorIterator<AActor> It(GetWorld()); It; ++It)
     {
         const auto* Mesh=It->FindComponentByClass<UStaticMeshComponent>();
-        if(!Mesh||!Mesh->GetStaticMesh()||!It->Tags.IsEmpty()||!Mesh->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Block_")))continue;
+        if(!Mesh||!Mesh->GetStaticMesh()||!It->Tags.IsEmpty()||!Mesh->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Block_"))) continue;
         const FBox Box=Mesh->Bounds.GetBox();
         const bool Shell=G->CityInteriors.ContainsByPredicate([&](const FAbyssCityInterior& R)
             {return Box.Min.X<R.Center.X+R.Extent.X+200&&Box.Max.X>R.Center.X-R.Extent.X-200&&Box.Min.Y<R.Center.Y+R.Extent.Y+200&&Box.Max.Y>R.Center.Y-R.Extent.Y-200;});
@@ -198,11 +247,12 @@ void UAbyssExplorationComponent::ApplyBuildingLayout(int32 Seed)
     if(Waypoint!=INDEX_NONE&&(!Buildings.IsValidIndex(Waypoint)||Buildings[Waypoint].bVacant))Waypoint=INDEX_NONE;
     UE_LOG(LogTemp,Display,TEXT("BUILDING_LAYOUT seed=%d lots=%d randomizable=%d changed=%d vacant=%d roadRejected=%d"),Seed,Lots.Num(),Order.Num(),RandomizedLots,VacantLots,RoadRejected);
 }
+    // AI 끝
+
 
 float UAbyssExplorationComponent::RevealRadius() const
 {
-    const auto* G=Game();
-    return G&&G->DroneSupport&&G->DroneSupport->State.bRecovered&&G->DroneSupport->State.Selected==5?DroneRadius:BaseRadius;
+    return BaseRadius;
 }
 
 bool UAbyssExplorationComponent::IsRevealed(const FVector& At) const
@@ -212,17 +262,21 @@ bool UAbyssExplorationComponent::IsRevealed(const FVector& At) const
     return X>=0&&Y>=0&&X<GridSize&&Y<GridSize&&Revealed[X+Y*GridSize];
 }
 
-float UAbyssExplorationComponent::ExploredRatio() const{return GridSize>0?float(RevealedCount)/(GridSize*GridSize):0.f;}
+float UAbyssExplorationComponent::ExploredRatio() const{
+    return GridSize>0?float(RevealedCount)/(GridSize*GridSize):0.f;
+}
 
 void UAbyssExplorationComponent::Reveal(const FVector& At,float Radius)
 {
     const int32 CX=FMath::FloorToInt((At.X+HalfExtent)/CellSize),CY=FMath::FloorToInt((At.Y+HalfExtent)/CellSize),N=FMath::CeilToInt(Radius/CellSize);
-    for(int32 Y=FMath::Max(0,CY-N);Y<=FMath::Min(GridSize-1,CY+N);++Y)
-        for(int32 X=FMath::Max(0,CX-N);X<=FMath::Min(GridSize-1,CX+N);++X)
+   
+    for(int32 Y=FMath::Max(0,CY-N); Y<=FMath::Min(GridSize-1,CY+N); ++Y)
+        for(int32 X=FMath::Max(0,CX-N); X<=FMath::Min(GridSize-1,CX+N); ++X)
         {
-            if(FMath::Square(X-CX)+FMath::Square(Y-CY)>N*N)continue;
-            const int32 I=X+Y*GridSize;if(Revealed[I])continue;
-            Revealed[I]=true;++RevealedCount;bFogDirty=true;
+            if(FMath::Square(X-CX)+FMath::Square(Y-CY)>N*N) continue;
+
+            const int32 I=X+Y*GridSize;if(Revealed[I]) continue;
+            Revealed[I] = true; ++RevealedCount; bFogDirty=true;
             // 텍스처는 위가 북(+Y), 오른쪽이 동(+X).
             FogPixels[X+(GridSize-1-Y)*GridSize].A=0;
         }
@@ -230,7 +284,7 @@ void UAbyssExplorationComponent::Reveal(const FVector& At,float Radius)
 
 void UAbyssExplorationComponent::RefreshFogTexture()
 {
-    if(!FogTexture||!bFogDirty||FogPixels.IsEmpty())return;
+    if(!FogTexture||!bFogDirty||FogPixels.IsEmpty()) return;
     bFogDirty=false;
     const int32 Bytes=FogPixels.Num()*sizeof(FColor);
     uint8* Copy=new uint8[Bytes];FMemory::Memcpy(Copy,FogPixels.GetData(),Bytes);
@@ -240,59 +294,128 @@ void UAbyssExplorationComponent::RefreshFogTexture()
 
 void UAbyssExplorationComponent::Advance(float Dt)
 {
-    auto* G=Game();const APawn* P=UGameplayStatics::GetPlayerPawn(this,0);if(!G||!P||GridSize<=0)return;
-    if(bMapOpen&&(G->bMenu||G->bEnded||G->bInventory||G->EscapePhase>0))bMapOpen=false;
-    RevealClock-=Dt;TextureClock-=Dt;
+    auto* G=Game();const APawn* P=UGameplayStatics::GetPlayerPawn(this,0);
+    if(!G||!P||GridSize<=0) return;
+    if(bMapOpen&&!G->IsFreePlay())bMapOpen=false;
+    RevealClock-=Dt;
+    TextureClock-=Dt;
+
     if(RevealClock<=0)
     {
-        RevealClock=.2f;const float Radius=RevealRadius();const FVector At=P->GetActorLocation();
+        RevealClock=.2f;
+        const float Radius=RevealRadius();
+        const FVector At=P->GetActorLocation();
         Reveal(At,Radius);
-        for(int32 I=0;I<Buildings.Num();++I)
+        
+        for(int32 I=0; I<Buildings.Num(); ++I)
         {
-            auto& B=Buildings[I];if(B.bDiscovered||B.bVacant||!IsRevealed(B.Location))continue;
+            auto& B=Buildings[I];if(B.bDiscovered||B.bVacant||!IsRevealed(B.Location)) continue;
             B.bDiscovered=true;
-            if(B.bEnterable&&!B.bAlwaysKnown)G->Notify(FString::Printf(TEXT("건물 발견 · %s · [M] 지도에서 웨이포인트로 지정할 수 있습니다."),*B.Name),TEXT("info"),15);
+            if(B.bEnterable&&!B.bAlwaysKnown)G->Notify(TEXT("건물 발견 · [M] 지도에서 확인하세요."),TEXT("info"),15);
         }
-        if(Buildings.IsValidIndex(Waypoint)&&FVector::DistSquared2D(At,Buildings[Waypoint].Location)<FMath::Square(900.f))
+
+        const auto Target=WaypointLocation();
+
+        if(!bMapOpen&&Target&&FVector::DistSquared2D(At,*Target)<FMath::Square(CoordinateWaypoint?200.f:900.f))
         {
-            G->Notify(FString::Printf(TEXT("웨이포인트 도착 · %s"),*Buildings[Waypoint].Name));Waypoint=INDEX_NONE;
+            G->Notify(TEXT("웨이포인트 도착"));
+            ClearWaypoint();
         }
     }
-    if(TextureClock<=0){TextureClock=.25f;RefreshFogTexture();}
+    if(TextureClock<=0)
+    {
+        TextureClock=.25f;RefreshFogTexture();
+    }
 }
 
 TArray<int32> UAbyssExplorationComponent::KnownBuildings() const
 {
-    TArray<int32> Result;const APawn* P=UGameplayStatics::GetPlayerPawn(this,0);
-    for(int32 I=0;I<Buildings.Num();++I)if((Buildings[I].bDiscovered||Buildings[I].bAlwaysKnown)&&!Buildings[I].bVacant)Result.Add(I);
-    if(P){const FVector At=P->GetActorLocation();Result.Sort([&](int32 A,int32 B){return FVector::DistSquared2D(Buildings[A].Location,At)<FVector::DistSquared2D(Buildings[B].Location,At);});}
+    TArray<int32> Result;
+    const APawn* P=UGameplayStatics::GetPlayerPawn(this,0);
+    for(int32 I=0; I<Buildings.Num(); ++I)
+       if((Buildings[I].bDiscovered||Buildings[I].bAlwaysKnown)&&!Buildings[I].bVacant)Result.Add(I);
+
+    if(P){const FVector At=P->GetActorLocation(); Result.Sort([&](int32 A,int32 B)
+        {
+            return FVector::DistSquared2D(Buildings[A].Location,At)<FVector::DistSquared2D(Buildings[B].Location,At);
+         });
+        }
+        
     return Result;
 }
 
-void UAbyssExplorationComponent::ToggleMap()
+TOptional<FVector> UAbyssExplorationComponent::WaypointLocation() const
 {
-    bMapOpen=!bMapOpen;
-    if(bMapOpen){const auto Known=KnownBuildings();Selected=Known.Contains(Waypoint)?Waypoint:Known.IsEmpty()?INDEX_NONE:Known[0];}
+    if(Buildings.IsValidIndex(Waypoint)) return Buildings[Waypoint].Location;
+
+    return CoordinateWaypoint;
 }
 
-void UAbyssExplorationComponent::MoveSelection(int32 Delta)
+FString UAbyssExplorationComponent::WaypointName() const
 {
-    const auto Known=KnownBuildings();if(Known.IsEmpty()){Selected=INDEX_NONE;return;}
-    const int32 At=Known.IndexOfByKey(Selected);
-    Selected=Known[(At==INDEX_NONE?0:(At+Delta+Known.Num())%Known.Num())];
+    if(Buildings.IsValidIndex(Waypoint)) return Buildings[Waypoint].Name;
+    return CoordinateWaypoint?TEXT("지정 좌표"):TEXT("");
 }
 
-void UAbyssExplorationComponent::ToggleWaypointOnSelection()
+void UAbyssExplorationComponent::ClearWaypoint()
 {
-    auto* G=Game();if(!G||!Buildings.IsValidIndex(Selected))return;
-    if(Waypoint==Selected){Waypoint=INDEX_NONE;G->Notify(TEXT("웨이포인트 해제"));return;}
-    Waypoint=Selected;G->Notify(FString::Printf(TEXT("웨이포인트 지정 · %s"),*Buildings[Waypoint].Name));
+    Waypoint=Selected=INDEX_NONE;
+    CoordinateWaypoint.Reset();
 }
 
+void UAbyssExplorationComponent::SelectBuilding(int32 Index)
+{
+    if(!bMapOpen||!Buildings.IsValidIndex(Index)) return;
+
+    const auto& B=Buildings[Index];
+
+    if(B.bVacant||!(B.bDiscovered||B.bAlwaysKnown)) return;
+    CoordinateWaypoint.Reset();
+    Waypoint=Selected=Index;
+
+}
+
+void UAbyssExplorationComponent::SelectMapPoint(const FVector2D& UV)
+{
+    if(!bMapOpen||!(UV.X>=0&&UV.X<=1&&UV.Y>=0&&UV.Y<=1)) return; 
+
+    const FVector At((2*UV.X-1)*HalfExtent,(1-2*UV.Y)*HalfExtent,0);
+
+    double Best=FMath::Square(HalfExtent*.034); // 약 10px: 작은 건물 표식도 클릭하기 쉽게 한다.
+    int32 Hit=INDEX_NONE;
+
+    for(int32 I=0; I<Buildings.Num(); ++I)
+    {
+        const auto& B=Buildings[I];
+        if(B.bVacant||!(B.bDiscovered||B.bAlwaysKnown)) continue;
+
+        const double Distance=FVector::DistSquared2D(At,B.Location);
+
+        if(Distance<Best){
+            Best=Distance;Hit=I;
+        }
+    }
+
+    if(Hit!=INDEX_NONE){
+        SelectBuilding(Hit);return;
+    }
+
+
+    Waypoint=Selected=INDEX_NONE;
+    CoordinateWaypoint=At;
+}
+ 
+
+// AI 시작
 TSharedRef<FJsonObject> UAbyssExplorationComponent::ToJson() const
 {
     auto O=MakeShared<FJsonObject>();
     O->SetNumberField(TEXT("seed"),LayoutSeed);O->SetNumberField(TEXT("grid"),GridSize);O->SetNumberField(TEXT("waypoint"),Waypoint);
+    if(CoordinateWaypoint)
+    {
+        O->SetNumberField(TEXT("waypointX"),CoordinateWaypoint->X);
+        O->SetNumberField(TEXT("waypointY"),CoordinateWaypoint->Y);
+    }
     TArray<uint8> Bits;Bits.Init(0,(Revealed.Num()+7)/8);
     for(int32 I=0;I<Revealed.Num();++I)if(Revealed[I])Bits[I>>3]|=1<<(I&7);
     O->SetStringField(TEXT("explored"),FBase64::Encode(Bits));
@@ -324,6 +447,14 @@ bool UAbyssExplorationComponent::Restore(const TSharedPtr<FJsonObject>& O)
     }
     for(auto& B:Buildings)B.bDiscovered=false;
     for(const auto& V:*Found){double I;if(V->TryGetNumber(I)&&Buildings.IsValidIndex(int32(I)))Buildings[int32(I)].bDiscovered=true;}
-    Waypoint=Buildings.IsValidIndex(int32(Way))&&!Buildings[int32(Way)].bVacant?int32(Way):INDEX_NONE;
+    ClearWaypoint();
+    if(Way>=0&&Way<Buildings.Num()&&Way==FMath::FloorToDouble(Way)&&!Buildings[int32(Way)].bVacant)
+        Waypoint=Selected=int32(Way);
+    double X,Y;
+    if(Waypoint==INDEX_NONE&&O->TryGetNumberField(TEXT("waypointX"),X)&&O->TryGetNumberField(TEXT("waypointY"),Y)
+        &&FMath::Abs(X)<=HalfExtent&&FMath::Abs(Y)<=HalfExtent)
+        CoordinateWaypoint=FVector(X,Y,0);
     bMapOpen=false;return true;
 }
+// AI 끝
+

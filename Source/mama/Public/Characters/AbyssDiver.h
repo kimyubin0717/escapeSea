@@ -1,5 +1,5 @@
 #pragma once
-
+// 역할 — 잠수부 이동·충돌·시선과 1인칭 장비 동작을 처리한다.
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 #include "AbyssDiver.generated.h"
@@ -28,15 +28,12 @@ public:
     UPROPERTY() TObjectPtr<USkeletalMeshComponent> DiverMesh;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> HandLamp;
     UPROPERTY() TObjectPtr<UAnimSequence> IdleClip;
-    UPROPERTY() TObjectPtr<UAnimSequence> StandingClip;
-    UPROPERTY() TObjectPtr<UAnimSequence> GroundPickupClip;
     UPROPERTY() TObjectPtr<UAnimSequence> SwimClip;
     UPROPERTY() TObjectPtr<UAnimSequence> SprintClip;
     UPROPERTY() TObjectPtr<UAnimSequence> CurrentClip;
     UPROPERTY() TMap<FName,TObjectPtr<UAnimSequence>> ActionClips;
     void PlayAction(FName Action);
-    // ST-063 1인칭 팔: 카메라에 붙은 본인 전용 팔(같은 잠수부 메시, 머리·다리 숨김)과 손전등 모델.
-    // 동작 클립은 Content/IntegratedCity/Player/FirstPerson/FP_*(Tools/Presentation/build_diver_fp_actions.py).
+    // 1인칭 팔: 카메라에 붙은 본인 전용 팔(같은 잠수부 메시, 머리·다리 숨김)과 손전등 모델.
     UPROPERTY() TObjectPtr<USkeletalMeshComponent> FPArms;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> FPLamp;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> FPPickup;
@@ -44,7 +41,7 @@ public:
     UPROPERTY() TMap<FName,TObjectPtr<UAnimSequence>> FPClips;
     FName FPAction=NAME_None;      // 지금 재생 중인 1인칭 단발 동작
     float FPActionRemaining=0.f;
-    bool bFPLampGripped=false;     // ST-064 손전등을 FP_Idle 쥔 자리에서 손 뼈에 고정했는지
+    bool bFPLampGripped=false;     // 손전등을 FP_Idle 쥔 자리에서 손 뼈에 고정했는지
     void PlayFirstPerson(FName Clip);
     void PlayGearPickup(AActor* Source);
     void UpdateFirstPerson(float Dt, bool bMoving);
@@ -64,7 +61,7 @@ public:
     void UpdateBubbles(float DeltaSeconds, bool bBreathing);
     // 플레이 시선과 손전등은 눈 카메라를 기준으로 유지한다.
     float ViewYaw=180.f;
-    float EyePitch=0.f;
+    float EyePitch=0.f; 
     void Orbit(float DeltaX, float DeltaY=0.f);
     void MoveDiver(const FVector& Delta);
     bool bSprinting = false;
@@ -78,9 +75,6 @@ private:
     bool bRepairView=false;
     TWeakObjectPtr<AActor> GearBeforeGrip;
     void FinishGearPickup();
-    // [AI: ChatGPT] 시작 - 줍기 포즈의 발끝 바닥 침투 방지
-    void KeepPickupAboveFloor();
-    // [AI] 끝
     bool bHadGameplayFocus=false;
     float FocusSettling=0.f;
 };

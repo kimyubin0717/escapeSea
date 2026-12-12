@@ -1,17 +1,36 @@
+// AI 시작
+// 역할 — 언리얼에서 지도와 게임 HUD를 그린다.
 #include "UI/AbyssHUD.h"
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-#include "Drone/AbyssDroneComponent.h"
-// [AI] 끝
 #include "Status/AbyssConditionsComponent.h"
 #include "UI/AbyssUIComponent.h"
 #include "Player/AbyssController.h"
-#include "Game/AbyssGameLookup.h"
+#include "Game/GameModeLookup.h"
 #include "Engine/Canvas.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "World/AbyssExplorationComponent.h"
 #include "../World/AbyssRoadSupplySpans.h"
 #include "Engine/Engine.h"
 #include "Kismet/GameplayStatics.h"
+
+namespace
+{
+// Fits the same centered 1600 × 900 layout as the browser's survey screen.
+constexpr float SurveySize=596.f;
+FVector2D SurveyOrigin(float Width,float Height){return FVector2D((Width-1600.f)/2+260.f,(Height-900.f)/2+164.f);}
+}
+
+void AAbyssHUD::ClickWorldMap() const
+{
+    const auto* PC=GetOwningPlayerController();
+    const auto* Game=Abyss::Game(this);
+    float X,Y;
+    int32 Width,Height;
+    if(!Game||!Game->Exploration||!PC||!PC->GetMousePosition(X,Y))return;
+    PC->GetViewportSize(Width,Height);
+    if(Width<=0||Height<=0)return;
+    const float Scale=FMath::Min(Width/1600.f,Height/900.f);
+    Game->Exploration->SelectMapPoint((FVector2D(X,Y)/Scale-SurveyOrigin(Width/Scale,Height/Scale))/SurveySize);
+}
 
 void AAbyssHUD::DrawHUD()
 {
@@ -59,8 +78,7 @@ void AAbyssHUD::DrawHUD()
     const APawn* Diver = UGameplayStatics::GetPlayerPawn(this, 0);
     const FAbyssSite* Supply=Game->SurvivalTarget();
     const FAbyssSite* GuideSite = Supply ? Supply : Game->FirstDiveTarget();
-    const auto* Drone=Game->DroneSupport.Get();
-    // ST-059 탐사 지도 공통: 오른쪽=동(+X), 위=북(+Y)로 위치 안내 문구(동·서·남·북)와 방향을 맞춘다.
+    // 탐사 지도 공통: 오른쪽=동(+X), 위=북(+Y)로 위치 안내 문구(동·서·남·북)와 방향을 맞춘다.
     const UAbyssExplorationComponent* Explore=Game->Exploration.Get();
     const bool bFog=Explore&&Explore->GridSize>0;
     auto Known=[&](const FVector& At){return !bFog||Explore->IsRevealed(At);};
@@ -139,11 +157,11 @@ void AAbyssHUD::DrawHUD()
             Dot(GuideSite->Position, 12.f, Amber);
             Dot(GuideSite->Position, 6.f, Panel);
         }
-        if(bFog&&Explore->Buildings.IsValidIndex(Explore->Waypoint))Diamond(MapPoint(Explore->Buildings[Explore->Waypoint].Location,X0,Y0,W0,H0),6,Ink,1.5f);
+        if(bFog)if(const auto Target=Explore->WaypointLocation())Diamond(MapPoint(*Target,X0,Y0,W0,H0),6,Amber,1.5f);
         if (Diver)
         {
             const FVector Position = Diver->GetActorLocation();
-            // ST-060 플레이어는 형광 초록 점(어두운 테두리)으로 아이템·건물 점과 구분.
+            // 플레이어는 형광 초록 점(어두운 테두리)으로 아이템·건물 점과 구분.
             Dot(Position, 11, FLinearColor(0,.02f,0,1)); Dot(Position, 8, PlayerGreen);
             if (Game->Sites.IsValidIndex(Game->HarborHatchIndex))
             {
@@ -160,17 +178,19 @@ void AAbyssHUD::DrawHUD()
             Sonar(Game->RoamingKraken, 1800.f);
         }
     };
-    // ST-059 전체 탐사 지도([M]): 안개, 발견한 건물(종류별 색), 선택·웨이포인트, 목록과 범례.
+    // 전체 탐사 지도([M]): 안개, 발견한 건물(종류별 색), 선택·웨이포인트, 목록과 범례.
     auto DrawWorldMap=[&]()
     {
         if(!bFog)return;
-        const float S0=580,X0=W/2-S0/2-170,Y0=H/2-S0/2+36; // 위쪽 알림(토스트)과 겹치지 않게
-        Box(0,0,W,H,FLinearColor(0,.004f,.01f,.6f));
-        Card(X0-18,Y0-62,S0+36+340,S0+140,Mint);
-        Text(FString::Printf(TEXT("탐사 지도 · 탐지 반경 %dm%s · 탐사율 %.1f%%"),FMath::RoundToInt(Explore->RevealRadius()/100),Explore->RevealRadius()>UAbyssExplorationComponent::BaseRadius?TEXT("(드론 레이더 확장)"):TEXT(""),Explore->ExploredRatio()*100),X0,Y0-50,Mint,1.f);
-        // 지도를 보는 동안에도 시간·산소는 흐른다(HTML 계기판은 숨김).
-        const float Air=100.f*Game->Oxygen/FMath::Max(1.f,Game->OxygenCapacity);
-        Text(FString::Printf(TEXT("산소 %d%% · 손전등 %d%% · 시간은 계속 흐릅니다"),FMath::RoundToInt(Air),FMath::RoundToInt(100.f*Game->BatteryRemaining/FMath::Max(1.f,Game->FlashlightDuration))),X0+S0+24,Y0-50,Air<=30?Danger:Muted,.8f);
+        const FVector2D Origin=SurveyOrigin(W,H);
+        const float S0=SurveySize,X0=Origin.X,Y0=Origin.Y;
+        Box(0,0,W,H,FLinearColor(.008f,.012f,.009f,.82f));
+        if(!bHtmlHUD)
+        {
+            Card(X0-18,Y0-66,S0+36,S0+136,Amber);
+            Text(TEXT("탐사 지도 · 건물 또는 지도 클릭으로 웨이포인트 지정"),X0,Y0-48,Ink,.88f);
+            Text(TEXT("[M] / [ESC] 닫기 · [우클릭] 웨이포인트 해제"),X0,Y0+S0+40,Muted,.76f);
+        }
         Box(X0,Y0,S0,S0,FLinearColor(.012f,.04f,.055f,1));
         for(int32 I=1;I<8;++I){Box(X0+I*S0/8,Y0,1,S0,Line);Box(X0,Y0+I*S0/8,S0,1,Line);}
         for(const FVector4d& Road:RoadSupplySpans)
@@ -180,55 +200,40 @@ void AAbyssHUD::DrawHUD()
         }
         for(const FAbyssSite& Site:Game->Sites)
             if(!Site.bUsed&&Site.Kind<4&&Known(Site.Position)){const FVector2D P=MapPoint(Site.Position,X0,Y0,S0,S0);Box(P.X-2,P.Y-2,4,4,Site.ResourceDrop==EAbyssResourceDrop::Battery?FLinearColor(.39f,.66f,1.f):Site.Kind<3?Amber:Mint);}
-        for(int32 I=0;I<Explore->Buildings.Num();++I)
+        DrawFog(X0,Y0,S0,S0);
+        for(const auto& B:Explore->Buildings)
         {
-            const auto& B=Explore->Buildings[I];if(!(B.bDiscovered||B.bAlwaysKnown)||B.bVacant)continue;
+            if(!(B.bDiscovered||B.bAlwaysKnown)||B.bVacant)continue;
             const FVector2D P=MapPoint(B.Location,X0,Y0,S0,S0);const float Sz=B.bEnterable?10.f:6.f;
             Box(P.X-Sz/2,P.Y-Sz/2,Sz,Sz,IconColor(B.Icon));
         }
-        DrawFog(X0,Y0,S0,S0);
         Text(TEXT("북"),X0+S0/2-7,Y0+4,Muted,.75f);Text(TEXT("동"),X0+S0-22,Y0+S0/2-10,Muted,.75f);
-        if(Explore->Buildings.IsValidIndex(Explore->Waypoint))Diamond(MapPoint(Explore->Buildings[Explore->Waypoint].Location,X0,Y0,S0,S0),11,Ink,2.f);
-        if(Explore->Buildings.IsValidIndex(Explore->Selected))
-        {
-            const auto& B=Explore->Buildings[Explore->Selected];const FVector2D P=MapPoint(B.Location,X0,Y0,S0,S0);
-            Diamond(P,16,Amber,2.f);Center(B.Name,P.X,P.Y-36<Y0+4?P.Y+20:P.Y-36,Amber,.8f); // 지도 위 끝이면 이름을 아래에
-        }
         if(Diver)
         {
             const FVector2D P=MapPoint(Diver->GetActorLocation(),X0,Y0,S0,S0);const FVector F=Diver->GetActorForwardVector();
             Box(P.X-8,P.Y-8,16,16,FLinearColor(0,.02f,0,1));Box(P.X-6,P.Y-6,12,12,PlayerGreen);Line2(P,P+FVector2D(F.X,-F.Y)*22,PlayerGreen,3.f);
         }
-        // 목록: 가까운 순, 선택 항목 주변 14개.
-        const float LX=X0+S0+24;const auto KnownList=Explore->KnownBuildings();
-        Text(FString::Printf(TEXT("발견한 건물 %d곳"),KnownList.Num()),LX,Y0,Ink,.95f);
-        const int32 At=FMath::Max(0,KnownList.IndexOfByKey(Explore->Selected));const int32 First=FMath::Clamp(At-6,0,FMath::Max(0,KnownList.Num()-14));
-        for(int32 R=0;R<14&&First+R<KnownList.Num();++R)
-        {
-            const int32 I=KnownList[First+R];const auto& B=Explore->Buildings[I];const float Y=Y0+34+R*28;
-            if(I==Explore->Selected)Box(LX-6,Y-3,320,26,FLinearColor(.12f,.09f,.03f,.9f));
-            Box(LX,Y+5,10,10,IconColor(B.Icon));
-            const int32 M=Diver?FMath::RoundToInt(FVector::Dist2D(Diver->GetActorLocation(),B.Location)/100.f):0;
-            Text(FString::Printf(TEXT("%s%s · %dm"),*B.Name,I==Explore->Waypoint?TEXT(" · 웨이포인트"):TEXT(""),M),LX+18,Y,I==Explore->Selected?Amber:Ink,.75f);
-        }
+        if(const auto Target=Explore->WaypointLocation())
+            Diamond(MapPoint(*Target,X0,Y0,S0,S0),12,Amber,2.4f);
         // 범례
         const EAbyssMapIcon Legend[]={EAbyssMapIcon::RepairBay,EAbyssMapIcon::Refuge,EAbyssMapIcon::Cave,EAbyssMapIcon::Landmark,EAbyssMapIcon::Flooded,EAbyssMapIcon::House,EAbyssMapIcon::Warehouse,EAbyssMapIcon::Shop,EAbyssMapIcon::Vacant};
-        for(int32 I=0;I<9;++I){const float LXX=X0+(I%5)*122,LY=Y0+S0+10+(I/5)*22;Box(LXX,LY+5,9,9,IconColor(Legend[I]));Text(UAbyssExplorationComponent::IconName(Legend[I]),LXX+14,LY,Muted,.68f);}
-        Box(X0+4*122,Y0+S0+10+22+5,9,9,PlayerGreen);Text(TEXT("나(플레이어)"),X0+4*122+14,Y0+S0+10+22,PlayerGreen,.68f);
-        Text(TEXT("[↑][↓] 건물 선택 · [Enter]/[E] 웨이포인트 지정·해제 · [M]/[ESC] 닫기 · 지도를 보는 동안 다이버는 멈춥니다"),X0,Y0+S0+56,Muted,.72f);
+        for(int32 I=0;I<8;++I){const float LXX=X0+(I%5)*117,LY=Y0+S0+12+(I/5)*22;Box(LXX,LY+5,9,9,IconColor(Legend[I]));Text(UAbyssExplorationComponent::IconName(Legend[I]),LXX+14,LY,Ink,.68f);}
+        Box(X0+3*117,Y0+S0+39,9,9,PlayerGreen);Text(TEXT("내 위치"),X0+3*117+14,Y0+S0+34,Ink,.68f);
+        Diamond(FVector2D(X0+4*117+5,Y0+S0+43),5,Amber,1.5f);Text(TEXT("웨이포인트"),X0+4*117+14,Y0+S0+34,Ink,.68f);
     };
-    // ST-059 웨이포인트 HUD: 화면 안이면 표식, 밖이면 가장자리 화살표, 위쪽에 방향·거리.
+    // 웨이포인트 HUD: 화면 안이면 표식, 밖이면 가장자리 화살표, 위쪽에 방향·거리.
     auto DrawWaypoint=[&]()
     {
-        if(!bFog||!Explore->Buildings.IsValidIndex(Explore->Waypoint)||Explore->bMapOpen||!Diver||Game->EscapePhase>0||Game->bMenu||Game->bEnded)return;
-        const auto& B=Explore->Buildings[Explore->Waypoint];
-        const FVector D=B.Location-Diver->GetActorLocation();const int32 Meters=FMath::RoundToInt(D.Size2D()/100.f);
-        const FVector S=Canvas->Project(FVector(B.Location.X,B.Location.Y,Diver->GetActorLocation().Z+120));
+        if(!bFog||Explore->bMapOpen||!Diver||Game->GetEscapePhase()>0||Game->IsMenuOpen()||Game->IsEnded())return;
+        const auto Target=Explore->WaypointLocation();
+        if(!Target)return;
+        const FVector D=*Target-Diver->GetActorLocation();const int32 Meters=FMath::RoundToInt(D.Size2D()/100.f);
+        const FVector S=Canvas->Project(FVector(Target->X,Target->Y,Diver->GetActorLocation().Z+120));
         const float CX=W/2,CY=H/2;const bool Behind=S.Z<=0;
         const FVector2D P(S.X/Scale,S.Y/Scale);
         if(!Behind&&P.X>70&&P.X<W-70&&P.Y>90&&P.Y<H-90)
         {
-            Diamond(P,12,Mint,2.5f);Center(FString::Printf(TEXT("%s · %dm"),*B.Name,Meters),P.X,P.Y-40,Mint,.8f);
+            Diamond(P,12,Amber,2.5f);Center(FString::Printf(TEXT("%dm"),Meters),P.X,P.Y-40,Amber,.8f);
         }
         else
         {
@@ -238,10 +243,10 @@ void AAbyssHUD::DrawHUD()
             Line2(Tip,Edge-Dir*10+Perp*20,Mint,4.f);Line2(Tip,Edge-Dir*10-Perp*20,Mint,4.f);Line2(Edge-Dir*10+Perp*20,Edge-Dir*10-Perp*20,Mint,3.f);
             Center(FString::Printf(TEXT("%dm"),Meters),Edge.X-Dir.X*34,Edge.Y-Dir.Y*34-10,Mint,.8f);
         }
-        Center(FString::Printf(TEXT("웨이포인트 · %s · %s %dm"),*B.Name,Bearing(D),Meters),W/2,158,Mint,.9f);
+        Center(FString::Printf(TEXT("웨이포인트 · %s %dm"),Bearing(D),Meters),W/2,158,Amber,.9f);
     };
-    // ST-057 손전등 기절 게이지: 비추는 동안 호박색으로 차오르고, 기절하면 하늘색 '눈 멂' 바가 5초간 줄어든다.
-    if(!Game->bMenu&&!Game->bEnded&&Game->EscapePhase==0)
+    // 손전등 기절 게이지: 비추는 동안 호박색으로 차오르고, 기절하면 하늘색 '눈 멂' 바가 5초간 줄어든다.
+    if(!Game->IsMenuOpen()&&!Game->IsEnded()&&Game->GetEscapePhase()==0)
         for(const auto& Pair:Game->FlashStuns)
         {
             const AActor* Monster=Pair.Key.Get();const auto& Stun=Pair.Value;
@@ -257,10 +262,10 @@ void AAbyssHUD::DrawHUD()
             if(Blind)Center(TEXT("눈 멂"),BX+70,BY-24,FLinearColor(.6f,.88f,1.f),.85f);
         }
     DrawWaypoint();
-    const bool bWorldMap=bFog&&Explore->bMapOpen&&!Game->bMenu&&!Game->bEnded;
+    const bool bWorldMap=bFog&&Explore->bMapOpen&&!Game->IsMenuOpen()&&!Game->IsEnded();
     if(bHtmlHUD)
     {
-        if(Game->bStartupUIReady&&!Game->bMenu&&!Game->bInventory&&!Game->bEnded&&Game->EscapePhase==0&&!bWorldMap&&(!Drone||(!Drone->bChoiceOpen&&!Drone->bAiming)))
+        if(Game->bStartupUIReady&&Game->IsFreePlay()&&!bWorldMap)
             DrawNavigationMap(1375,350);
         if(bWorldMap)DrawWorldMap();
         return;
@@ -271,39 +276,13 @@ void AAbyssHUD::DrawHUD()
     const float Lamp = 100.f * Game->BatteryRemaining / FMath::Max(1.f, Game->FlashlightDuration);
     const int32 Seconds = FMath::Max(0, FMath::FloorToInt(Game->Elapsed));
     const FString Time = FString::Printf(TEXT("%02d:%02d"), Seconds/60, Seconds%60);
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    if(Drone && Drone->bChoiceOpen)
-    {
-        Box(0,0,W,H,Panel);
-        Center(TEXT("탐사 드론 · 기능 하나 선택 · 선택 후 변경 불가"),W/2,80,Mint,1.3f);
-        for(int32 I=0;I<Drone->State.Candidates.Num();++I)
-        {
-            const int32 Id=Drone->State.Candidates[I];const float Y=160+I*170;
-            Card(100,Y,W-200,150,Line);
-            Text(FString::Printf(TEXT("[%d] %s"),I+1,*UAbyssDroneComponent::FeatureName(Id)),120,Y+15,Mint,1.2f);
-            Text(UAbyssDroneComponent::FeatureEffect(Id),120,Y+58,Ink,.75f);
-            if(Drone->State.Reasons.IsValidIndex(I))Text(Drone->State.Reasons[I],120,Y+103,Muted,.75f);
-        }
-        Center(TEXT("[1] [2] [3] 선택 · [ESC] 보류 · 후보 유지 · [G] 다시 열기 · 월드 일시 정지"),W/2,H-65,Muted,.9f);
-        return;
-    }
-    if(Drone && Drone->bAiming)
-    {
-        Card(W/2-450,H-130,900,90,Mint);
-        Center(TEXT("소음 지점 지정 · 14m 안의 바닥 클릭 · [X] / [ESC] 취소"),W/2,H-110,Ink,.9f);
-        if(Game->NoticeTime>0)Center(Game->Notice,W/2,H-75,Muted,.8f);
-        return;
-    }
-// [AI] 끝
 
-// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
     if(Game->AtCheckpoint())
     {
         Card(W/2-360,H-90,720,55,Mint);
         Center(TEXT("[E] 잠수함 중간 저장 · 자동 저장과 별도 보관"),W/2,H-75,Ink,.95f);
     }
-// [AI] 끝
-    if (Game->bEnded)
+    if (Game->IsEnded())
     {
         const FLinearColor Accent = Game->bWon ? Mint : Danger;
         Box(0, 0, W, H, FLinearColor(.002f, .007f, .012f, .86f));
@@ -373,7 +352,7 @@ void AAbyssHUD::DrawHUD()
     Text(FString::Printf(TEXT("[Q] 예비 산소   %d"), Game->Inventory[3]), W-211, H-51, OxygenTint, .94f);
     if (Game->FinsRemaining>0)
         Text(FString::Printf(TEXT("오리발 +50%%  ·  %d초"), FMath::CeilToInt(Game->FinsRemaining)), 30, H-110, Mint, .86f);
-    if (Game->bHidden) Text(TEXT("해초에 숨음"), 30, H-88, Mint, .86f);
+    if (Game->IsDiverHidden()) Text(TEXT("해초에 숨음"), 30, H-88, Mint, .86f);
     else if (Game->bInsideBuilding)
         for (const FAbyssCityInterior& Room:Game->CityInteriors)
             if (Room.bInside)
@@ -391,9 +370,9 @@ void AAbyssHUD::DrawHUD()
         Center(EffectNames[Kind],W/2,H-225,Amber,.86f);
         Center(FString::Printf(TEXT("%d초 후 %s"),FMath::CeilToInt(Effect.Remaining),Warning ? TEXT("발현 · 아직 조작은 정상입니다") : TEXT("회복")),W/2,H-195,Ink,.80f);
     }
-    const bool Salvaging = Game->SalvageSite != INDEX_NONE;
+    const bool Salvaging = Game->GetSalvageSite() != INDEX_NONE;
     const int32 Nearby = Game->NearestSite();
-    if (Nearby != INDEX_NONE && !Salvaging && !Game->bInventory)
+    if (Nearby != INDEX_NONE && !Salvaging && !Game->IsInventoryOpen())
     {
         Card(W/2-313, H-130, 626, 48, Amber);
         Center(Game->SitePrompt(Nearby), W/2, H-117, Ink, 1.f);
@@ -404,7 +383,7 @@ void AAbyssHUD::DrawHUD()
         Meter(W/2-170, H-52, 340, Game->RepairProgress/4.f, Mint);
     }
 
-    if (Game->bInventory && !Salvaging)
+    if (Game->IsInventoryOpen() && !Salvaging)
     {
         const float X=W/2-320, Y=H/2-188;
         Box(0,0,W,H,FLinearColor(0,.007f,.012f,.67f));
@@ -434,7 +413,8 @@ void AAbyssHUD::DrawHUD()
     {
         const float X = W/2-270, Y = H/2-72, Width = 492;
         Card(X, Y, 540, 144, Amber);
-        Text(Game->Sites[Game->SalvageSite].Kind==FAbyssSite::LootCache ? FString::Printf(TEXT("%s 열기"), *Game->Sites[Game->SalvageSite].Name) : FString(TEXT("부품 회수")), X+24, Y+16, Ink, 1.25f);
+        Text(Game->Sites[Game->GetSalvageSite()].Kind==FAbyssSite::LootCache ? FString::Printf(TEXT("%s 열기"),
+          *Game->Sites[Game->GetSalvageSite()].Name) : FString(TEXT("부품 회수")), X+24, Y+16, Ink, 1.25f);
         Text(TEXT("[Space] 표시가 초록 구간에 있을 때 멈추세요."), X+24, Y+47, Muted, .88f);
         Box(X+24, Y+77, Width, 15, Line);
         Box(X+24+Width*Game->SalvageTarget, Y+77, Width*Game->SalvageWindow, 15, Mint);
@@ -443,4 +423,5 @@ void AAbyssHUD::DrawHUD()
         Text(TEXT("실패하면 28m 안의 괴물이 소리를 듣습니다."), X+24, Y+110, Amber, .82f);
     }
 }
+// AI 끝
 

@@ -1,12 +1,11 @@
+// 역할 — 키보드·마우스 입력을 잠수부와 게임 UI에 전달한다.
 #include "Player/AbyssController.h"
 #include "World/AbyssExplorationComponent.h"
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-#include "Drone/AbyssDroneComponent.h"
-// [AI] 끝
 #include "Game/AbyssExperienceComponent.h"
 #include "UI/AbyssUIComponent.h"
+#include "UI/AbyssHUD.h"
 #include "Characters/AbyssDiver.h"
-#include "Game/AbyssGameLookup.h"
+#include "Game/GameModeLookup.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -23,7 +22,6 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
-#include "Kismet/GameplayStatics.h"
 #include "InputCoreTypes.h"
 #include "TimerManager.h"
 #include "Misc/CommandLine.h"
@@ -49,27 +47,26 @@ void AAbyssController::OnPossess(APawn* InPawn)
 void AAbyssController::BeginPlay()
 {
     Super::BeginPlay();
+    
     if (APawn* P=GetPawn()) SetViewTarget(P);
     FInputModeGameAndUI Mode;
     Mode.SetHideCursorDuringCapture(false);
+
     Mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
+
     SetInputMode(Mode);
 }
-// [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
+// AI 시작
 void AAbyssController::PlayerTick(float Dt)
 {
     Super::PlayerTick(Dt);
     AAbyssGameMode* G = Abyss::Game(this);
     if (!G) return;
-// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
     if(!G->bStartupUIReady && !G->bSmokeTest)return;
-// [AI] 끝
     if(GEngine && GEngine->GameViewport)
-        GEngine->GameViewport->bDisableWorldRendering=G->bMenu && GameUI && GameUI->IsConnected();
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
+        GEngine->GameViewport->bDisableWorldRendering=G->IsMenuOpen() && GameUI && GameUI->IsConnected();
     if(WasInputKeyJustPressed(EKeys::F8)){G->ToggleAdmin();return;}
-    const bool bShowUI = G->bAdminOpen || G->bEnded || G->bMenu || G->bInventory || G->EscapePhase>0 || G->DroneSupport->bChoiceOpen || G->DroneSupport->bAiming;
-    // Computer Use emits short key presses. A review-only latch exercises normal movement without OS key injection.
+    const bool bShowUI = G->bAdminOpen || G->Exploration->bMapOpen || !G->IsFreePlay();
     static const bool ReviewHeldInput=FParse::Param(FCommandLine::Get(),TEXT("AbyssReviewCheck"))&&FParse::Param(FCommandLine::Get(),TEXT("AbyssManualHeldInput"));
     if(ReviewHeldInput)if(auto* Diver=Cast<AAbyssDiver>(GetPawn()))
     {
@@ -83,7 +80,6 @@ void AAbyssController::PlayerTick(float Dt)
             if(WasInputKeyJustPressed(EKeys::NumPadSeven))Diver->bDemoSprint=!Diver->bDemoSprint;
         }
     }
-// [AI] 끝
     if (bShowUI != bShowMouseCursor)
     {
         bShowMouseCursor = bShowUI;
@@ -98,26 +94,24 @@ void AAbyssController::PlayerTick(float Dt)
             FInputModeGameOnly Mode;
             Mode.SetConsumeCaptureMouseDown(false);
             SetInputMode(Mode);
-            if (FSlateApplication::IsInitialized()) FSlateApplication::Get().SetAllUserFocusToGameViewport();
+            if (FSlateApplication::IsInitialized()){
+             FSlateApplication::Get().SetAllUserFocusToGameViewport();
+            }
         }
     }
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    if(!G->bMenu&&!G->bAdminOpen&&!G->bEnded&&G->EscapePhase==4&&WasInputKeyJustPressed(EKeys::F))
+    if(!G->IsMenuOpen()&&!G->bAdminOpen&&!G->IsEnded()&&G->GetEscapePhase()==4&&WasInputKeyJustPressed(EKeys::F))
     {G->StartSubmarineDeparture();return;}
     if (bShowUI && GameUI && GameUI->IsConnected()) return;
-    if(WasInputKeyJustPressed(EKeys::Escape) && G->bMenu && G->bPauseMenu){G->ResumeFromPause();return;}
-    if (WasInputKeyJustPressed(EKeys::Escape) && (G->DroneSupport->bChoiceOpen || G->DroneSupport->bAiming)){G->DroneSupport->CloseChoice();return;}
-    if(WasInputKeyJustPressed(EKeys::Escape) && G->bInventory){G->bInventory=false;return;}
+    if(WasInputKeyJustPressed(EKeys::Escape) && G->IsMenuOpen() && G->IsPauseMenu()){G->ResumeFromPause();return;}
+    if(WasInputKeyJustPressed(EKeys::Escape) && G->IsInventoryOpen()){G->SetInventoryOpen(false);return;}
     if(WasInputKeyJustPressed(EKeys::Escape) && G->Exploration->bMapOpen){G->Exploration->ToggleMap();return;}
-    if (WasInputKeyJustPressed(EKeys::Escape) && !G->bMenu)
-// [AI] 끝
+    if (WasInputKeyJustPressed(EKeys::Escape) && !G->IsMenuOpen())
     {
         if (GameUI) GameUI->HandleAction(TEXT("menu"),TEXT(""));
         else G->OpenPauseMenu();
         return;
     }
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-    if (!G->bMenu && !G->bEnded && G->EscapePhase>0)
+    if (!G->IsMenuOpen() && !G->IsEnded() && G->GetEscapePhase()>0)
     {
         if(WasInputKeyJustPressed(EKeys::F))G->StartSubmarineDeparture();
         if(WasInputKeyJustPressed(EKeys::A)||WasInputKeyJustPressed(EKeys::Left))G->SteerEscape(-1);
@@ -125,40 +119,19 @@ void AAbyssController::PlayerTick(float Dt)
         if(WasInputKeyJustPressed(EKeys::SpaceBar))G->SkipEscapeShot();
         return;
     }
-    if(G->DroneSupport->bChoiceOpen)
+    if (WasInputKeyJustPressed(EKeys::R) && G->IsEnded())
     {
-        const FKey Keys[]={EKeys::One,EKeys::Two,EKeys::Three};
-        for(int32 I=0;I<3;++I)
-            if(WasInputKeyJustPressed(Keys[I]) && G->DroneSupport->State.Candidates.IsValidIndex(I))
-                G->DroneSupport->Choose(G->DroneSupport->State.Candidates[I]);
+        G->RestartDive();
         return;
     }
-    if(G->DroneSupport->bAiming)
-    {
-        if(WasInputKeyJustPressed(EKeys::X))G->DroneSupport->CloseChoice();
-        if(WasInputKeyJustPressed(EKeys::LeftMouseButton))
-        {
-            float X,Y;int32 W,H;GetViewportSize(W,H);
-            if(W>0 && H>0 && GetMousePosition(X,Y))G->DroneSupport->Deploy(X/W,Y/H);
-        }
-        return;
-    }
-    if(!G->bMenu && !G->bEnded && WasInputKeyJustPressed(EKeys::G)){G->DroneSupport->OpenChoice();return;}
-    if(!G->bMenu && !G->bEnded && WasInputKeyJustPressed(EKeys::X)){G->DroneSupport->BeginAim();return;}
-    if (WasInputKeyJustPressed(EKeys::R) && G->bEnded)
-    {
-        UGameplayStatics::OpenLevel(this,FName(*UGameplayStatics::GetCurrentLevelName(this)),true,TEXT("game=/Script/mama.AbyssGameMode?AbyssNew=1"));
-        return;
-    }
-// [AI] 끝
-    if (G->bEnded || G->bMenu) return;
-    // ST-059 탐사 지도: [M] 열기/닫기, 열린 동안 [↑][↓](W/S) 건물 선택, [Enter]/[E] 웨이포인트 지정·해제. 다이버는 멈춘다.
-    if(!G->bInventory && WasInputKeyJustPressed(EKeys::M)){G->Exploration->ToggleMap();return;}
+    if (G->IsEnded() || G->IsMenuOpen()) return;
+    // 탐사 지도에서 마우스는 카메라 대신 웨이포인트를 제어한다.
+    if(!G->IsInventoryOpen() && WasInputKeyJustPressed(EKeys::M)){G->Exploration->ToggleMap();return;}
     if(G->Exploration->bMapOpen)
     {
-        if(WasInputKeyJustPressed(EKeys::Up)||WasInputKeyJustPressed(EKeys::W))G->Exploration->MoveSelection(-1);
-        if(WasInputKeyJustPressed(EKeys::Down)||WasInputKeyJustPressed(EKeys::S))G->Exploration->MoveSelection(1);
-        if(WasInputKeyJustPressed(EKeys::Enter)||WasInputKeyJustPressed(EKeys::E))G->Exploration->ToggleWaypointOnSelection();
+        if(WasInputKeyJustPressed(EKeys::LeftMouseButton))
+            if(const auto* HUD=Cast<AAbyssHUD>(GetHUD()))HUD->ClickWorldMap();
+        if(WasInputKeyJustPressed(EKeys::RightMouseButton))G->Exploration->ClearWaypoint();
         return;
     }
     if(WasInputKeyJustPressed(EKeys::H)){G->Experience->SetTutorial(false);if(GameUI)GameUI->SaveRun();}
@@ -166,7 +139,7 @@ void AAbyssController::PlayerTick(float Dt)
     if (WasInputKeyJustPressed(EKeys::SpaceBar)) G->SubmitSalvage();
     if (WasInputKeyJustPressed(EKeys::Q)) G->UseOxygen();
     if (WasInputKeyJustPressed(EKeys::F)) G->ToggleFlashlight();
-    if (WasInputKeyJustPressed(EKeys::Tab)) G->bInventory = !G->bInventory;
+    if (WasInputKeyJustPressed(EKeys::Tab)) G->SetInventoryOpen(!G->IsInventoryOpen());
 }
-// [AI] 끝
+// AI 끝
 

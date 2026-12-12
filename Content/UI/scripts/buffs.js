@@ -1,3 +1,5 @@
+// AI 시작
+// 역할 — 버프와 상태이상의 효과 및 남은 시간을 표시한다.
 'use strict';
 // 상태이상·버프 아이콘(왼쪽 하단). 게임 버프 아이콘처럼 그림 타일 + 남은 시간 원형 표시 + 초 단위 숫자.
 // 그림은 모두 이 파일의 SVG로 그려 해상도와 무관하게 선명하다. state: condition(1~4)·conditionWarning·
@@ -29,3 +31,4 @@ function buffTray(s){
   if((s.fins||0)>0)tiles.push(buffTile('fins','오리발','수영 속도 +50%',s.fins,60,false,false));
   return tiles.length?`<div class="buff-tray" role="status" aria-label="상태 효과">${tiles.join('')}</div>`:'';
 }
+// AI 끝

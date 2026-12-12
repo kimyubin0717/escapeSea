@@ -1,3 +1,5 @@
+// AI 시작
+// 역할 — 배경음악과 메뉴 효과음을 재생하고 음량을 저장한다.
 'use strict';
 const AUDIO_SETTINGS_KEY='escape-sea-audio-v1';
 const audioSettings={music:25,effects:70};
@@ -9,7 +11,6 @@ try{
     if(Number.isFinite(saved?.[key]))audioSettings[key]=Math.max(0,Math.min(100,saved[key]));
   }
 }catch{}
-// WAV also works in the editor's embedded Chromium without proprietary codecs.
 const backgroundMusic=new Audio('../Audio/EscapeSea/Source/escape-sea-bgm.wav');
 backgroundMusic.loop=true;
 backgroundMusic.preload='auto';
@@ -47,28 +48,7 @@ function setAudioVolume(key,value){
   applyAudioSettings();
 }
 document.addEventListener('input',event=>setAudioVolume(event.target.dataset?.audio,event.target.value));
-let audioDrag=null;
-function dragAudioVolume(event){
-  if(!audioDrag||event.pointerId!==audioDrag.pointer)return;
-  const rect=audioDrag.input.getBoundingClientRect();
-  const value=Math.round(100*Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)));
-  audioDrag.input.value=value;
-  setAudioVolume(audioDrag.key,value);
-}
-document.addEventListener('pointerdown',event=>{
-  const key=event.target.dataset?.audio;
-  if(!Object.hasOwn(audioSettings,key))return;
-  event.preventDefault();event.target.focus();
-  audioDrag={input:event.target,key,pointer:event.pointerId};
-  event.target.setPointerCapture(event.pointerId);
-  dragAudioVolume(event);
-});
-document.addEventListener('pointermove',dragAudioVolume);
-document.addEventListener('pointerup',event=>{
-  if(!audioDrag||event.pointerId!==audioDrag.pointer)return;
-  dragAudioVolume(event);
-  const input=audioDrag.input;audioDrag=null;
-  if(input.hasPointerCapture(event.pointerId))input.releasePointerCapture(event.pointerId);
-});
-document.addEventListener('pointercancel',()=>{audioDrag=null;});
+bindSettingsRange(input=>Object.hasOwn(audioSettings,input.dataset?.audio),
+  (input,value)=>setAudioVolume(input.dataset.audio,value));
 window.addEventListener('pagehide',()=>backgroundMusic.pause());
+// AI 끝

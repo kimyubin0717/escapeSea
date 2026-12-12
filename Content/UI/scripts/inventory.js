@@ -1,3 +1,5 @@
+// AI 시작
+// 역할 — 격자형 인벤토리의 아이템 배치와 이동을 계산한다.
 'use strict';
 // Coordinates and footprints are in cells. Items never stack or rotate.
 class GridInventory {
@@ -34,3 +36,4 @@ class GridInventory {
   count(kind){return this.items.filter(i=>i.kind===kind).length;}
   get used(){return this.items.reduce((total,item)=>total+item.w*item.h,0);}
 }
+// AI 끝

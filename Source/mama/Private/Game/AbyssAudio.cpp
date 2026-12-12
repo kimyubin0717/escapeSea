@@ -1,3 +1,5 @@
+// AI 시작
+// 역할 — 게임 효과음을 불러오고 재생한다.
 #include "Game/AbyssGameMode.h"
 #include "Sound/SoundBase.h"
 #include "Kismet/GameplayStatics.h"
@@ -14,3 +16,4 @@ void AAbyssGameMode::PlayCue(FName Cue)
     if (!Sound) Sound=LoadObject<USoundBase>(nullptr,*(TEXT("/Game/Audio/EscapeSea/SFX/")+Cue.ToString()));
     if (Sound) UGameplayStatics::PlaySound2D(this,Sound,.8f);
 }
+// AI 끝

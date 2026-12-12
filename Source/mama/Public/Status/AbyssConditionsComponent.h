@@ -40,6 +40,7 @@ public:
     TSharedRef<FJsonObject> ToJson() const;
     static bool Deserialize(const TSharedPtr<FJsonObject>& Json, FAbyssConditionState& Out);
 
+    // AI 시작
     UPROPERTY(EditDefaultsOnly, Category="Calendar", meta=(ClampMin="1", ClampMax="86400"))
     float SecondsPerDay = 600.f;
     UPROPERTY(EditDefaultsOnly, Category="Calendar", meta=(ClampMin="0", ClampMax="365"))
@@ -56,6 +57,7 @@ public:
     float ColdSpeed = 0.7f;
     UPROPERTY(EditDefaultsOnly, Category="Conditions", meta=(ClampMin="1", ClampMax="3"))
     float HyperventilationOxygen = 1.5f;
+    // AI 끝
 private:
     FAbyssConditionState State;
     FRandomStream Random;

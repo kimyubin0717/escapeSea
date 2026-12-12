@@ -1,4 +1,6 @@
-// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+// AI 시작
+// 역할 — 언리얼 시작 시 로딩 화면을 만든다.
+
 #include "UI/AbyssLoadingScreen.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/SBoxPanel.h"
@@ -21,4 +23,5 @@ TSharedRef<SWidget> AbyssLoading::MakeScreen(const FText& Status)
             [SNew(STextBlock).Text(Status).Font(FCoreStyle::GetDefaultFontStyle("Regular",20)).ColorAndOpacity(FLinearColor(.72f,.84f,.85f))]
         ];
 }
-// [AI] 끝
+// AI 끝
+

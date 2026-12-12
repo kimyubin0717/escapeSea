@@ -1,8 +1,10 @@
+// 역할 — 크라켄의 월드 이동 경로를 계산한다.
 #include "Game/AbyssGameMode.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
 
+// AI 시작
 void AAbyssGameMode::BuildKrakenRoute()
 {
     KrakenRoute.Reset();KrakenRouteLength=0.f;
@@ -75,3 +77,4 @@ void AAbyssGameMode::BuildKrakenRoute()
     for (int32 I=1;I<KrakenRoute.Num();++I) KrakenRouteLength+=FVector::Dist(KrakenRoute[I-1],KrakenRoute[I]);
     UE_LOG(LogTemp,Display,TEXT("ABYSS_KRAKEN_ROUTE: %d low waypoints, %.0fm, %.0fs loop"),KrakenRoute.Num(),KrakenRouteLength/100.f,KrakenRouteLength/800.f);
 }
+// AI 끝

@@ -1,24 +1,21 @@
-// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+// AI 시작
+// 역할 — 잠수함 체크포인트의 위치와 저장 상호작용을 처리한다.
 #include "Game/AbyssGameMode.h"
 #include "Game/AbyssExperienceComponent.h"
-#include "Drone/AbyssDroneComponent.h"
 #include "Save/AbyssSaveService.h"
 #include "Characters/AbyssDiver.h"
 #include "Components/StaticMeshComponent.h"
-#include "Components/PointLightComponent.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 
 void AAbyssGameMode::InitializeCheckpoint()
 {
     TArray<AActor*> Stations,Anchors;
-    UGameplayStatics::GetAllActorsWithTag(this,TEXT("EscapeSeaCheckpointStation"),Stations);
-    UGameplayStatics::GetAllActorsWithTag(this,TEXT("EscapeSeaCheckpointAnchor"),Anchors);
+    UGameplayStatics::GetAllActorsWithTag(this, TEXT("EscapeSeaCheckpointStation"),Stations);
+    UGameplayStatics::GetAllActorsWithTag(this, TEXT("EscapeSeaCheckpointAnchor"),Anchors);
     if(!Stations.IsEmpty()&&!CheckpointMarker)
     {
-        CheckpointMarker=Stations[0];CheckpointPosition=Anchors.IsEmpty()?CheckpointMarker->GetActorLocation()+FVector(0,-180,0):Anchors[0]->GetActorLocation();
-        auto* Light=NewObject<UPointLightComponent>(CheckpointMarker);Light->SetupAttachment(CheckpointMarker->GetRootComponent());Light->SetRelativeLocation(FVector(0,0,310));Light->SetIntensity(100);Light->SetAttenuationRadius(650);Light->SetLightColor(FLinearColor(.12f,1.f,.7f));Light->SetCastShadows(false);Light->RegisterComponent();Light->SetWorldLocation(CheckpointMarker->GetActorLocation()+FVector(0,-120,310));
-        if(auto* Caption=Label(FVector::ZeroVector,TEXT("SAVE [E]"),FColor(110,255,210),70)){Caption->SetActorLocation(CheckpointMarker->GetActorLocation()+FVector(0,0,425));Caption->SetActorRotation(FRotator(0,-90,0));}
+        CheckpointMarker=Stations[0]; CheckpointPosition=Anchors.IsEmpty()?CheckpointMarker->GetActorLocation()+FVector(0,-180,0):Anchors[0]->GetActorLocation();
         return;
     }
     TArray<AActor*> Hulls;UGameplayStatics::GetAllActorsWithTag(this,TEXT("AbyssMk2Hull"),Hulls);
@@ -49,12 +46,11 @@ void AAbyssGameMode::InitializeCheckpoint()
 bool AAbyssGameMode::AtCheckpoint() const
 {
     const auto* P=UGameplayStatics::GetPlayerPawn(this,0);
-    if(!P || !CheckpointMarker || bMenu || bEnded || bInventory || EscapePhase>0 || RepairSite!=INDEX_NONE || SalvageSite!=INDEX_NONE || DroneSupport->bChoiceOpen || DroneSupport->bAiming ||
+    if(!P || !CheckpointMarker || !IsFreePlay() || GetRepairSite()!=INDEX_NONE || GetSalvageSite()!=INDEX_NONE ||
         FVector::DistSquared(P->GetActorLocation(),CheckpointPosition+FVector(0,0,70))>FMath::Square(260.f))return false;
     FCollisionQueryParams Query;Query.AddIgnoredActor(P);Query.AddIgnoredActor(CheckpointMarker);
     return !GetWorld()->LineTraceTestByChannel(P->GetActorLocation(),CheckpointPosition+FVector(0,0,60),ECC_Visibility,Query);
 }
-// [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
 bool AAbyssGameMode::SaveAtCheckpoint()
 {
     if(!AtCheckpoint())return false;
@@ -65,5 +61,4 @@ bool AAbyssGameMode::SaveAtCheckpoint()
     if(Saved)PlayCue(TEXT("ui_confirm"));
     return Saved;
 }
-// [AI] 끝
-// [AI] 끝
+// AI 끝

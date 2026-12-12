@@ -1,8 +1,8 @@
+// 역할 — 게임 상태를 브라우저 UI에 보낼 데이터로 변환한다.
 #include "UI/AbyssUIComponent.h"
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
-#include "Drone/AbyssDroneComponent.h"
+// AI 시작
 #include "World/AbyssExplorationComponent.h"
-// [AI] 끝
+// AI 끝
 #include "Game/AbyssExperienceComponent.h"
 #include "Status/AbyssConditionsComponent.h"
 #include "Game/AbyssGameMode.h"
@@ -26,17 +26,15 @@
 
 namespace
 {
-// [AI: ChatGPT] 시작 - UI 상태 전송 경량화
+// AI 시작
 FString EncodeUIState(const TSharedRef<FJsonObject>& O){FString S;FJsonSerializer::Serialize(O,TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&S));return S;}
-// [AI] 끝
+// AI 끝
 }
-// [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현
+// AI 시작
 void UAbyssUIComponent::SendState()
 {
     auto G=Game();if(!G || !G->bWorldReady || !Browser.IsValid() || !bReady)return;
-// [AI: ChatGPT] 시작 - UI 상태 전송 경량화
     if(G->Cargo)G->Cargo->Sync(G->Inventory);
-// [AI] 끝
     auto O=MakeShared<FJsonObject>();
     O->SetBoolField(TEXT("adminOpen"),G->bAdminOpen);O->SetNumberField(TEXT("adminTimeScale"),G->AdminTimeScale);
     O->SetBoolField(TEXT("safeBay"),G->IsInRepairBay());
@@ -53,29 +51,61 @@ void UAbyssUIComponent::SendState()
     O->SetNumberField(TEXT("battery"),G->BatteryRemaining);O->SetNumberField(TEXT("tanks"),G->Inventory[3]);
     O->SetNumberField(TEXT("elapsed"),G->Elapsed);O->SetNumberField(TEXT("repair"),G->RepairProgress);
     O->SetNumberField(TEXT("phase"),G->SalvageTime/G->SalvageDuration);O->SetNumberField(TEXT("salvageTarget"),G->SalvageTarget);O->SetNumberField(TEXT("salvageWindow"),G->SalvageWindow);
-    // [AI: ChatGPT] 시작 - 실제 QTE 속도를 화면에 표시
     O->SetNumberField(TEXT("salvageSpeed"),G->SalvageSpeed);
-    // [AI] 끝
-    O->SetBoolField(TEXT("inventory"),G->bInventory);O->SetBoolField(TEXT("mapOpen"),G->Exploration&&G->Exploration->bMapOpen);O->SetBoolField(TEXT("menu"),G->bMenu);O->SetBoolField(TEXT("hasSave"),HasSave());
-// [AI: ChatGPT] 시작 - 시작 로딩·잠수함 중간 저장 구현
+// AI 끝
+
+
+    O->SetBoolField(TEXT("inventory"),G->IsInventoryOpen());O->SetBoolField(TEXT("mapOpen"),G->Exploration&&G->Exploration->bMapOpen);O->SetBoolField(TEXT("menu"),G->IsMenuOpen());O->SetBoolField(TEXT("hasSave"),HasSave());
+    if(G->Exploration&&G->Exploration->bMapOpen)
+    {
+        const auto& Map=*G->Exploration;
+        const APawn* Player=UGameplayStatics::GetPlayerPawn(this,0);
+        const FVector At=Player?Player->GetActorLocation():FVector::ZeroVector;
+        O->SetNumberField(TEXT("mapRadius"),FMath::RoundToInt(Map.RevealRadius()/100.f));
+        O->SetNumberField(TEXT("mapExplored"),FMath::RoundToInt(Map.ExploredRatio()*1000.f)/10.f);
+        O->SetNumberField(TEXT("mapBattery"),FMath::RoundToInt(100.f*G->BatteryRemaining/FMath::Max(1.f,G->FlashlightDuration)));
+        TArray<TSharedPtr<FJsonValue>> Buildings;
+        for(int32 Id:Map.KnownBuildings())
+        {
+            const auto& B=Map.Buildings[Id];
+            const auto Item=MakeShared<FJsonObject>();
+            Item->SetNumberField(TEXT("id"),Id);
+            Item->SetStringField(TEXT("name"),B.Name);
+            Item->SetNumberField(TEXT("distance"),FMath::RoundToInt(FVector::Dist2D(At,B.Location)/100.f));
+            Buildings.Add(MakeShared<FJsonValueObject>(Item));
+        }
+        O->SetArrayField(TEXT("mapBuildings"),Buildings);
+        if(const auto Target=Map.WaypointLocation())
+        {
+            const auto Item=MakeShared<FJsonObject>();
+            Item->SetNumberField(TEXT("id"),Map.Waypoint);
+            Item->SetStringField(TEXT("name"),Map.WaypointName());
+            Item->SetNumberField(TEXT("distance"),FMath::RoundToInt(FVector::Dist2D(At,*Target)/100.f));
+            Item->SetNumberField(TEXT("x"),FMath::RoundToInt(Target->X/100.f));
+            Item->SetNumberField(TEXT("y"),FMath::RoundToInt(Target->Y/100.f));
+            O->SetObjectField(TEXT("mapWaypoint"),Item);
+        }
+    }
+
+
+    // AI 시작
     O->SetBoolField(TEXT("hasCheckpoint"),HasCheckpoint());
     auto Saves=MakeShared<FJsonObject>();Saves->SetObjectField(TEXT("auto"),AutoSaveInfo);Saves->SetObjectField(TEXT("checkpoint"),CheckpointSaveInfo);Saves->SetArrayField(TEXT("history"),SaveHistory);O->SetObjectField(TEXT("saves"),Saves);
-    O->SetBoolField(TEXT("pauseMenu"),G->bPauseMenu);O->SetBoolField(TEXT("hasStarted"),G->bHasStarted);
+    O->SetBoolField(TEXT("pauseMenu"),G->IsPauseMenu());O->SetBoolField(TEXT("hasStarted"),G->HasStarted());
     O->SetStringField(TEXT("tutorial"),G->Experience->Tutorial());O->SetBoolField(TEXT("tutorialSkipped"),G->Experience->Progress.bSkipped);
     O->SetStringField(TEXT("area"),G->Experience->Area());O->SetStringField(TEXT("roomStatus"),G->Experience->RoomStatus());
     auto Strings=[](const TArray<FString>& Values){TArray<TSharedPtr<FJsonValue>> Result;for(const auto& V:Values)Result.Add(MakeShared<FJsonValueString>(V));return Result;};
     O->SetArrayField(TEXT("landmarks"),Strings(G->Experience->NearbyLandmarks()));O->SetArrayField(TEXT("journal"),Strings(G->Experience->Journal()));
-    O->SetStringField(TEXT("failureTip"),G->bEnded&&!G->bWon ? G->Ending.Contains(TEXT("OXYGEN")) ? TEXT("산소가 소진됐습니다. 다음 잠수에서는 30% 경고가 뜰 때 보급 위치와 예비 산소통 [Q]를 확인하세요.") : G->Ending.Contains(TEXT("짓눌")) ? TEXT("조타 시간이 끝나 촉수가 선체를 짓눌렀습니다. 다음에는 [A]와 [D]를 쉬지 말고 번갈아 눌러 게이지를 끝까지 채우세요.") : TEXT("적의 공격으로 체력이 소진됐습니다. 시야를 끊고, 걷거나 손전등을 꺼 노출을 줄이세요. 피난처 표지도 활용할 수 있습니다.") : FString());
-// [AI] 끝
-    O->SetBoolField(TEXT("hidden"),G->bHidden);O->SetBoolField(TEXT("light"),G->bLight);O->SetBoolField(TEXT("inside"),G->bInsideBuilding);
+    O->SetStringField(TEXT("failureTip"),G->IsEnded()&&!G->bWon ? G->Ending.Contains(TEXT("OXYGEN")) ? TEXT("산소가 소진됐습니다. 다음 잠수에서는 30% 경고가 뜰 때 보급 위치와 예비 산소통 [Q]를 확인하세요.") : G->Ending.Contains(TEXT("짓눌")) ? TEXT("조타 시간이 끝나 촉수가 선체를 짓눌렀습니다. 다음에는 [A]와 [D]를 쉬지 말고 번갈아 눌러 게이지를 끝까지 채우세요.") : TEXT("적의 공격으로 체력이 소진됐습니다. 시야를 끊고, 걷거나 손전등을 꺼 노출을 줄이세요. 피난처 표지도 활용할 수 있습니다.") : FString());
+
+    O->SetBoolField(TEXT("hidden"),G->IsDiverHidden());O->SetBoolField(TEXT("light"),G->bLight);O->SetBoolField(TEXT("inside"),G->bInsideBuilding);
     O->SetBoolField(TEXT("alert"),G->Alert>0.15f);O->SetBoolField(TEXT("chasing"),G->bChasing);
-    O->SetBoolField(TEXT("salvage"),G->SalvageSite!=INDEX_NONE);O->SetBoolField(TEXT("ended"),G->bEnded);O->SetBoolField(TEXT("won"),G->bWon);
-// [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현
+    O->SetBoolField(TEXT("salvage"),G->GetSalvageSite()!=INDEX_NONE);O->SetBoolField(TEXT("ended"),G->IsEnded());O->SetBoolField(TEXT("won"),G->bWon);
+
     O->SetStringField(TEXT("reason"),G->Ending);
     O->SetStringField(TEXT("prompt"),G->InteractionPrompt());
-    O->SetNumberField(TEXT("escapePhase"),G->EscapePhase);O->SetBoolField(TEXT("escapeCapturing"),G->EscapePhase==1&&G->EscapeClock>G->EscapeGrabStart-.2f);O->SetNumberField(TEXT("escapeProgress"),G->EscapeProgress);O->SetNumberField(TEXT("escapeTime"),G->EscapeTimeLeft);O->SetNumberField(TEXT("escapeSide"),G->EscapeLastSide);
-    auto D=G->DroneSupport->ToJson();D->SetBoolField(TEXT("open"),G->DroneSupport->bChoiceOpen);D->SetBoolField(TEXT("aiming"),G->DroneSupport->bAiming);D->SetStringField(TEXT("status"),G->DroneSupport->Status);D->SetStringField(TEXT("guidance"),G->DroneSupport->Guidance);O->SetObjectField(TEXT("drone"),D);
-// [AI] 끝
+    O->SetNumberField(TEXT("escapePhase"),G->GetEscapePhase());O->SetBoolField(TEXT("escapeCapturing"),G->GetEscapePhase()==1&&G->EscapeClock>G->EscapeGrabStart-.2f);O->SetNumberField(TEXT("escapeProgress"),G->EscapeProgress);O->SetNumberField(TEXT("escapeTime"),G->EscapeTimeLeft);O->SetNumberField(TEXT("escapeSide"),G->EscapeLastSide);
+    // AI 끝
     FString Guide;
     const FAbyssSite* Supply=G->SurvivalTarget();
     if (const FAbyssSite* Target=Supply ? Supply : G->FirstDiveTarget())
@@ -96,9 +126,7 @@ void UAbyssUIComponent::SendState()
     O->SetArrayField(TEXT("parts"),Parts);O->SetArrayField(TEXT("repaired"),Repaired);
     O->SetNumberField(TEXT("missingPart"), G->MissingPartsUntil>G->Elapsed ? G->MissingPart : INDEX_NONE);
     const FString Cargo=G->Cargo ? G->Cargo->ToJson() : TEXT("[]");
-// [AI: ChatGPT] 시작 - UI 상태 전송 경량화
     FString Payload=TEXT("window.abyssRuntime && window.abyssRuntime.receive(")+EncodeUIState(O)+TEXT(",")+Cargo+TEXT(");");
     if(Payload!=LastStatePayload){LastStatePayload=MoveTemp(Payload);Browser->ExecuteJavascript(LastStatePayload);}
-// [AI] 끝
+
 }
-// [AI] 끝

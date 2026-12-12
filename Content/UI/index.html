@@ -1,4 +1,6 @@
 <!doctype html>
+<!-- AI 시작 -->
+<!-- 역할 — 화면의 기본 구조와 스타일·스크립트 로드 순서를 정의한다. -->
 <html lang="ko">
 <head>
   <meta charset="utf-8">
@@ -30,23 +32,19 @@
     </aside>
   </main>
   <div id="hitFeedback" aria-hidden="true"></div>
-  <script src="scripts/ko.js"></script>
+  <script src="scripts/korean-text.js"></script>
   <script src="scripts/inventory.js"></script>
+  <script src="scripts/settings-range.js"></script>
   <script src="scripts/audio.js"></script>
-  <script src="scripts/menu.js"></script>
-  <!-- [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현 -->
-  <script src="scripts/experience.js"></script>
-  <!-- [AI] 끝 -->
-  <!-- [AI: ChatGPT] 시작 - 탐사 보조 드론 기능 구현 -->
-  <!-- [AI: ChatGPT] 시작 - 플레이 편의·튜토리얼·일시정지 UI 구현 -->
-  <!-- [AI] 끝 -->
-  <script src="scripts/drone.js"></script>
-  <!-- [AI] 끝 -->
+  <script src="scripts/main-menu.js"></script>
+  <script src="scripts/pause-hud.js"></script>
+  <script src="scripts/escape-map.js"></script>
   <script src="scripts/buffs.js"></script>
-<script src="scripts/app.js"></script>
+<script src="scripts/game-ui.js"></script>
   <script src="scripts/ending.js"></script>
-  <script src="scripts/runtime.js"></script>
+  <script src="scripts/game-bridge.js"></script>
   <script src="scripts/opening.js"></script>
   <script src="scripts/admin.js"></script>
 </body>
 </html>
+<!-- AI 끝 -->

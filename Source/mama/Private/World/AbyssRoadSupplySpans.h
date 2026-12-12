@@ -1,4 +1,7 @@
+// 역할 — 도로 보급품을 배치할 수 있는 후보 구간 좌표를 정의한다.
 // Approved Harbor_Mk2 asphalt rectangles (x0, x1, y0, y1). Update when the road layout changes.
+
+// AI 시작
 static const FVector4d RoadSupplySpans[]={
     FVector4d(-25000.0,-18800.0,-17635.0,-16365.0),
     FVector4d(-25000.0,-18800.0,-11735.0,-10265.0),
@@ -61,3 +64,4 @@ static const FVector4d RoadSupplySpans[]={
     FVector4d(18800.0,25000.0,10265.0,11735.0),
     FVector4d(18800.0,25000.0,16365.0,17635.0),
 };
+// AI 끝

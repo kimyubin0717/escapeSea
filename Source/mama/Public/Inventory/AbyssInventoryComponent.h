@@ -1,3 +1,4 @@
+
 #pragma once
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
@@ -24,10 +25,8 @@ public:
     void Sync(const int32* Counts);
     FString ToJson() const;
     bool Restore(const FString& Json,const int32* Counts);
-// [AI: ChatGPT] 시작 - 인벤토리 직렬화·임시 할당 경량화
 private:
     uint32 Revision=0;
     mutable uint32 CachedRevision=MAX_uint32;
     mutable FString CachedJson;
-// [AI] 끝
 };

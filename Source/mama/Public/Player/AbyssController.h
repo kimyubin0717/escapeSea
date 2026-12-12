@@ -1,5 +1,5 @@
 #pragma once
-
+// 역할 — 키보드·마우스 입력을 잠수부와 게임 UI에 전달한다.
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "AbyssController.generated.h"
