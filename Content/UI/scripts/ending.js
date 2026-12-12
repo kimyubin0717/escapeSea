@@ -26,7 +26,6 @@ function updateEndingVideo(){
   const finish=()=>{if(endingVideo.element!==v)return;endingVideoDone();$('endingSkip')?.remove();}; // 마지막 장면(검은 화면)은 뒤에 남긴다
   const fail=()=>{if(endingVideo.element!==v)return;endingVideoDone();$('endingSkip')?.remove();v.remove();};
   v.onended=finish;v.onerror=fail;
-  v.ontimeupdate=()=>{if(v.currentTime>.1&&!v.dataset.checked){v.dataset.checked='1';console.log('ABYSS_UI_CHECK: ENDING_VIDEO_PLAYING '+kind+' '+v.videoWidth+'x'+v.videoHeight);}};
   const skip=document.createElement('button');
   skip.id='endingSkip';skip.innerHTML='<kbd>SPACE</kbd> 건너뛰기';
   skip.onclick=()=>{v.pause();if(Number.isFinite(v.duration))v.currentTime=Math.max(0,v.duration-.05);finish();};

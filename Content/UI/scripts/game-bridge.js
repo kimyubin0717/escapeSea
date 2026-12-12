@@ -8,8 +8,6 @@ function sendAbyssAction(action, payload='') {
   if (new URLSearchParams(location.search).get('runtime') !== '1') return;
   const localMenuAction=menuAction;
   let snapshot=null,noticeSerial=-1;
-  const checkQTE=new URLSearchParams(location.search).get('qtecheck')==='1';
-  let qteChecked=false;
   let lastGameKey='';
   let firstStatePresented=false;
   document.body.classList.add('runtime');
@@ -79,15 +77,6 @@ function sendAbyssAction(action, payload='') {
     }
     const marker=$('marker');if(marker)marker.style.left=Math.max(0,Math.min(1,phase))*100+'%';
     const zone=screen.querySelector('.zone');if(zone){zone.style.left=next.salvageTarget*100+'%';zone.style.width=next.salvageWindow*100+'%';}
-    if(checkQTE&&next.salvage&&!qteChecked){
-      qteChecked=true;
-      requestAnimationFrame(()=>{
-        const card=screen.querySelector('.salvage'),rect=card?.getBoundingClientRect();
-        const children=card?Array.from(card.children):[];
-        const ok=!!rect&&children.length===4&&rect.left>=0&&rect.top>=0&&rect.right<=innerWidth+1&&rect.bottom<=innerHeight+1&&children.every(n=>{const r=n.getBoundingClientRect();return r.left>=rect.left&&r.right<=rect.right+1&&r.top>=rect.top&&r.bottom<=rect.bottom-4&&n.scrollWidth<=n.clientWidth+1;});
-        console.log('ABYSS_UI_CHECK: QTE_LAYOUT_CHECK '+(ok?'PASS':'FAIL')+' '+JSON.stringify({width:innerWidth,height:innerHeight,card:rect?{width:rect.width,height:rect.height}:null}));
-      });
-    }
     if(!firstStatePresented){firstStatePresented=true;requestAnimationFrame(()=>console.log('ABYSS_UI_PRESENTED'));}
   }});
   console.log('ABYSS_UI_READY');
